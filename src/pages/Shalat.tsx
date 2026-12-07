@@ -276,7 +276,7 @@ export default function Shalat() {
           </div>
         </header>
 
-        <section aria-label="Pilih waktu shalat" className="prayer-times">
+        <section aria-label="Pilih waktu shalat" className="prayer-list">
           {SHALAT.map((s) => {
             const doneCount = shalatRaports.filter((r) => r.title.includes(s.name)).length;
             const meta = TIME_META[s.id] ?? TIME_META.subuh;
@@ -284,15 +284,19 @@ export default function Shalat() {
               <button
                 key={s.id}
                 type="button"
-                className={`time-arch arch-${s.id}`}
+                className={`prayer-row row-${s.id}`}
                 onClick={() => startShalat(s)}
                 onMouseEnter={() => speak(`Shalat ${s.name}, ${s.rakaat} rakaat.`)}
               >
                 <SkyIcon id={s.id} />
-                <span className="arch-sub">{meta.sky}</span>
-                <strong>Shalat {s.name}</strong>
-                <span className="arch-desc">{meta.desc}</span>
-                <span className="arch-cta">
+                <div className="prayer-row-info">
+                  <div className="prayer-row-top">
+                    <strong>Shalat {s.name}</strong>
+                    <span className="arch-sub">{meta.sky}</span>
+                  </div>
+                  <span className="arch-desc">{meta.desc}</span>
+                </div>
+                <span className={`prayer-row-cta ${doneCount > 0 ? 'is-done' : ''}`}>
                   {doneCount > 0 ? `Lulus ${doneCount}× ⭐` : 'Mulai Praktek →'}
                 </span>
               </button>

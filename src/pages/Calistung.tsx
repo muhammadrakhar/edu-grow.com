@@ -169,18 +169,21 @@ export default function Calistung() {
     return (
       <div className="page page-calistung">
         <header className="page-head">
-          <TunasSays text="Mau main apa di Pohon Calistung?" size={100} />
+          <TunasSays text="Mau latihan apa hari ini? Pilih salah satu permainan Calistung!" size={88} />
         </header>
-        <div className="fruit-doors">
+        <div className="track-cards">
           {TRACKS.map((t) => (
-            <button key={t.t} className={`fruit-door door-${t.t}`} onClick={() => start(t.t)} onMouseEnter={() => speak(t.name)}>
-              <span className="door-glyph" aria-hidden="true">{t.t === 'baca' ? 'Aa' : t.t === 'tulis' ? '✎' : '1+2'}</span>
-              <strong>{t.name}</strong>
-              <small>{t.line}</small>
+            <button key={t.t} className={`track-card door-${t.t}`} onClick={() => start(t.t)} onMouseEnter={() => speak(t.name)}>
+              <span className="track-badge" aria-hidden="true">{t.t === 'baca' ? 'Aa' : t.t === 'tulis' ? '✎' : '1+2'}</span>
+              <div className="track-copy">
+                <strong>Latihan {t.name}</strong>
+                <small>{t.line} · Hadiah: {t.badge}</small>
+              </div>
+              <span className="track-go"><Icon name="play" size={17} /></span>
             </button>
           ))}
         </div>
-        {!profile && <p className="empty-note">Soal disesuaikan umur. <Link to="/">Kenalan dulu dengan Kak Tunas</Link> supaya pas.</p>}
+        {!profile && <p className="empty-note">Soal otomatis menyesuaikan umurmu.</p>}
       </div>
     );
 

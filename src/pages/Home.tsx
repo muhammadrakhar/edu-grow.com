@@ -23,55 +23,55 @@ const STOPS: {
     kind: 'calistung',
     icon: 'abc',
     to: '/calistung',
-    name: 'Taman Calistung',
-    hint: 'Baca, Tulis & Hitung (3 Mode)',
+    name: 'Calistung Ceria',
+    hint: 'Baca, tulis di kanvas & berhitung',
     color: '#34C759',
     ring: 75,
-    say: 'Taman Calistung! Ayo membaca, menulis di kanvas, dan berhitung bersama!',
+    say: 'Calistung Ceria! Ayo membaca, menulis di kanvas, dan berhitung bersama!',
   },
   {
     kind: 'shalat',
     icon: 'mosque',
     to: '/shalat',
-    name: 'Masjid Shalat Kids',
-    hint: 'Alur Niat → Salam & Kamera AI',
+    name: 'Shalat Kids',
+    hint: 'Praktik berurutan & kamera AI',
     color: '#22B8A7',
     ring: 60,
-    say: 'Masjid Shalat Kids! Kita praktek gerakan shalat langsung dari takbir sampai salam.',
+    say: 'Shalat Kids! Kita praktek gerakan shalat langsung dari takbir sampai salam.',
   },
   {
     kind: 'ngaji',
     icon: 'lantern',
     to: '/ngaji',
-    name: 'Lentera Ngaji Iqro',
-    hint: '5 Jilid Bertahap & Rekam Suara',
+    name: 'Ngaji Kids (Iqro)',
+    hint: '5 tahap lentera & rekam bacaan',
     color: '#8465FF',
     ring: 45,
-    say: 'Lentera Ngaji Iqro! Nyalakan lentera bacaan hijaiyah bertahap.',
+    say: 'Ngaji Kids! Nyalakan lentera bacaan hijaiyah bertahap.',
   },
   {
     kind: 'modul',
     icon: 'bag',
     to: '/modul',
-    name: 'Rak Modul & Bahan Ajar',
-    hint: 'Materi Guru & Platform Klien',
+    name: 'Modul Pembelajaran',
+    hint: 'Materi guru & bahan ajar lengkap',
     color: '#FF952B',
     ring: 90,
-    say: 'Rak Modul Pembelajaran! Semua buku dan bahan ajar dari guru ada di sini.',
+    say: 'Modul Pembelajaran! Semua buku dan bahan ajar dari guru ada di sini.',
   },
 ];
 
 const LEAGUES = [
-  { name: 'Tunas Muda', minXp: 0, outer: '#B8C4D4', inner: '#8C9BB0' },
+  { name: 'Tunas', minXp: 0, outer: '#B8C4D4', inner: '#8C9BB0' },
   { name: 'Perunggu', minXp: 80, outer: '#D98A4E', inner: '#AD622B' },
-  { name: 'Liga Emas', minXp: 200, outer: '#FFD13B', inner: '#EE9B00' },
+  { name: 'Emas', minXp: 200, outer: '#FFD13B', inner: '#EE9B00' },
   { name: 'Zamrud', minXp: 450, outer: '#39D376', inner: '#1F9D55' },
   { name: 'Berlian', minXp: 800, outer: '#52B7FF', inner: '#1E88E5' },
 ];
 
 export const AGES: { v: AgeGroup; label: string; desc: string }[] = [
   { v: '4-5', label: '4–5 Tahun', desc: 'PAUD / TK Awal' },
-  { v: '6-7', label: '6–7 Tahun', desc: 'TK Besar / SD Kelas 1' },
+  { v: '6-7', label: '6–7 Tahun', desc: 'TK Besar / SD 1' },
   { v: '8-9', label: '8–9 Tahun', desc: 'SD Kelas 2–3' },
 ];
 
@@ -108,7 +108,7 @@ export function ProfileForm({ onDone }: { onDone?: () => void }) {
               onClick={() => setAvatar(a.id)}
               aria-pressed={a.id === avatar}
             >
-              <AvatarArt id={a.id} size={44} />
+              <AvatarArt id={a.id} size={40} />
               <small>{a.label.split(' ')[0]}</small>
             </button>
           ))}
@@ -133,8 +133,8 @@ export function ProfileForm({ onDone }: { onDone?: () => void }) {
         </div>
       </div>
 
-      <button className="btn btn-big btn-leaf" type="submit">
-        Simpan Perubahan Profil
+      <button className="btn btn-leaf" type="submit">
+        Simpan Profil
       </button>
     </form>
   );
@@ -166,17 +166,17 @@ export default function Home() {
   const activeLeague = LEAGUES[activeLeagueIdx];
 
   const greetText = user
-    ? `${greetingByHour()}, ${user.name.split(' ')[0]}! Pilih pos di jalan taman untuk mulai bermain dan belajar.`
-    : `${greetingByHour()}! Selamat datang di Taman Belajar EduGrow. Jelajahi petanya, lalu masuk akun untuk mulai bermain!`;
+    ? `${greetingByHour()}, ${user.name.split(' ')[0]}! Pilih kegiatan belajar yang kamu suka hari ini.`
+    : `${greetingByHour()}! Selamat datang di EduGrow. Masuk akun dulu yuk untuk mulai berlatih!`;
 
   return (
     <div className="home-modern">
-      {/* Top Sky Greeting & Unit Card (clean modern app feel) */}
+      {/* Compact Greeting & Unit Header */}
       <section className="sky-banner">
         <div className="sky-banner-top">
           <div>
             <span className="sky-sub">
-              {user ? `Kelompok Usia ${user.age} Tahun · Taman EduGrow` : 'Mode Pratinjau Tamu · EduGrow Indonesia'}
+              {user ? `Usia ${user.age} Tahun · Ruang Belajar Anak` : 'Pratinjau Tamu · EduGrow Indonesia'}
             </span>
             <h1 className="sky-greeting">
               {greetingByHour()}
@@ -186,11 +186,11 @@ export default function Home() {
 
           <div className="sky-pills">
             <span className="stat-cap is-gem">
-              <Icon name="gem" size={17} />
+              <Icon name="gem" size={16} />
               <b>{user ? gems : 0}</b>
             </span>
             <span className="stat-cap is-heart">
-              <Icon name="star" size={17} className="star-on" />
+              <Icon name="star" size={16} className="star-on" />
               <b>{user ? totalStars : 0}</b>
             </span>
           </div>
@@ -198,14 +198,14 @@ export default function Home() {
 
         <div className="unit-banner-card">
           <div className="unit-icon-circle">
-            <img src="/favicon.svg" alt="" width={34} height={34} />
+            <img src="/favicon.svg" alt="" width={30} height={30} />
           </div>
           <div className="unit-copy">
-            <small>{user ? 'Jalur Belajar Aktif' : 'Akses Fitur Lengkap'}</small>
+            <small>{user ? 'Misi Hari Ini' : 'Selamat Datang di EduGrow'}</small>
             <strong>
               {user
-                ? 'Taman Tumbuh Ceria: Calistung, Shalat & Iqro'
-                : 'Masuk untuk membuka latihan interaktif & menyimpan Raport'}
+                ? 'Pilih pos di Taman Belajar untuk mengumpulkan bintang!'
+                : 'Beranda dapat dilihat bebas — masuk akun untuk mulai latihan'}
             </strong>
           </div>
           {user ? (
@@ -215,7 +215,7 @@ export default function Home() {
               onClick={() => speak(greetText)}
               aria-label="Dengarkan sapaan Kak Tunas"
             >
-              <Icon name="sound" size={20} />
+              <Icon name="sound" size={19} />
             </button>
           ) : (
             <Link to="/masuk" className="btn btn-leaf btn-sm">
@@ -225,132 +225,113 @@ export default function Home() {
         </div>
       </section>
 
-      {/* Main 2-Column Modern Dashboard: Scenic Park Path (Left) + Golden League & Progress (Right) */}
+      {/* Natural 2-Column Feed + Sticky Sidebar (align-items: start — zero artificial stretching!) */}
       <div className="park-layout">
-        {/* LEFT: Scenic Illustrated Park with Winding 3D Earth Footpath & Circular Nodes */}
-        <section className="scenic-park" aria-label="Peta Jalur Belajar">
-          {/* Sky & Clouds Horizon */}
+        {/* LEFT MAIN COLUMN: Scenic Park Path + Feature Cards */}
+        <section className="scenic-park" aria-label="Jalur Taman Belajar">
           <div className="scenic-sky">
-            <svg className="scenic-sky-svg" viewBox="0 0 800 210" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
-              {/* Soft Fluffy Clouds */}
+            <svg className="scenic-sky-svg" viewBox="0 0 760 165" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
               <g className="cloud-drift" fill="#FFFFFF" opacity="0.92">
-                <path d="M55 72h92a19 19 0 0 0 0-38 27 27 0 0 0-51-9 21 21 0 0 0-41 47z" />
-                <path d="M560 58h86a17 17 0 0 0 0-34 24 24 0 0 0-46-8 19 19 0 0 0-40 42z" />
-                <path d="M330 92h64a13 13 0 0 0 0-26 19 19 0 0 0-36-6 15 15 0 0 0-28 32z" opacity="0.7" />
+                <path d="M50 58h80a16 16 0 0 0 0-32 23 23 0 0 0-44-8 18 18 0 0 0-36 40z" />
+                <path d="M540 48h74a14 14 0 0 0 0-28 20 20 0 0 0-39-7 16 16 0 0 0-35 35z" />
               </g>
-              {/* Distant Park Trees */}
               <g>
-                <rect x="86" y="138" width="14" height="44" rx="4" fill="#7D4E2D" />
-                <ellipse cx="66" cy="134" rx="28" ry="22" fill="#4EB63E" />
-                <ellipse cx="116" cy="136" rx="26" ry="20" fill="#45A636" />
-                <ellipse cx="92" cy="116" rx="38" ry="28" fill="#6AD457" />
+                <rect x="76" y="106" width="12" height="38" rx="4" fill="#7D4E2D" />
+                <ellipse cx="60" cy="104" rx="24" ry="18" fill="#4EB63E" />
+                <ellipse cx="102" cy="106" rx="22" ry="17" fill="#45A636" />
+                <ellipse cx="82" cy="90" rx="32" ry="23" fill="#6AD457" />
 
-                <rect x="684" y="132" width="16" height="50" rx="4" fill="#7D4E2D" />
-                <ellipse cx="662" cy="130" rx="30" ry="24" fill="#45A636" />
-                <ellipse cx="714" cy="132" rx="28" ry="22" fill="#4EB63E" />
-                <ellipse cx="690" cy="110" rx="42" ry="30" fill="#6AD457" />
+                <rect x="656" y="102" width="13" height="42" rx="4" fill="#7D4E2D" />
+                <ellipse cx="638" cy="102" rx="25" ry="19" fill="#45A636" />
+                <ellipse cx="682" cy="104" rx="24" ry="18" fill="#4EB63E" />
+                <ellipse cx="662" cy="86" rx="35" ry="24" fill="#6AD457" />
               </g>
-              {/* Wooden Park Fence along the meadow horizon */}
               <g fill="#8F5934">
-                <rect x="150" y="156" width="500" height="7" rx="3.5" />
-                <rect x="150" y="170" width="500" height="6" rx="3" fill="#784827" />
-                {[170, 235, 300, 365, 430, 495, 560, 625].map((x) => (
-                  <rect key={x} x={x} y="144" width="11" height="40" rx="4" />
+                <rect x="135" y="122" width="490" height="6" rx="3" />
+                <rect x="135" y="134" width="490" height="5" rx="2.5" fill="#784827" />
+                {[155, 220, 285, 350, 415, 480, 545, 605].map((x) => (
+                  <rect key={x} x={x} y="112" width="10" height="34" rx="3.5" />
                 ))}
               </g>
-              {/* Rolling Green Meadow Crest */}
-              <path d="M0 182Q200 164 400 178T800 176V215H0Z" fill="#58C347" />
+              <path d="M0 144Q190 130 380 142T760 140V170H0Z" fill="#58C347" />
             </svg>
 
-            {/* Kak Tunas waving right at the entrance of the park trail! */}
             <div className="park-mascot-entry">
-              <Mascot mood="cheer" talking={v.speaking} size={108} />
+              <Mascot mood="cheer" talking={v.speaking} size={88} />
             </div>
           </div>
 
-          {/* Green Meadow Turf with Winding 3D Earth Path & Interactive Nodes */}
           <div className="scenic-turf">
-            {/* Straight-centered symmetrical S-curve path */}
-            <svg className="winding-road-svg" viewBox="0 0 500 660" preserveAspectRatio="none" aria-hidden="true">
-              <ellipse cx="64" cy="145" rx="42" ry="26" fill="#3FA131" />
-              <ellipse cx="64" cy="136" rx="38" ry="22" fill="#6FE05B" />
-              <ellipse cx="436" cy="315" rx="44" ry="28" fill="#3FA131" />
-              <ellipse cx="436" cy="306" rx="40" ry="24" fill="#6FE05B" />
-              <ellipse cx="64" cy="495" rx="42" ry="26" fill="#3FA131" />
-              <ellipse cx="64" cy="486" rx="38" ry="22" fill="#6FE05B" />
-              <rect x="400" y="120" width="20" height="13" rx="5" fill="#D5BE9F" />
-              <rect x="82" y="315" width="18" height="12" rx="5" fill="#D5BE9F" />
-              <rect x="402" y="520" width="22" height="14" rx="5" fill="#D5BE9F" />
-
+            {/* Subtle centered park trail behind clean uniform cards */}
+            <svg className="winding-road-svg" viewBox="0 0 500 520" preserveAspectRatio="none" aria-hidden="true">
               <path
-                d="M250 0 C 250 85, 210 115, 210 185 C 210 255, 290 275, 290 345 C 290 415, 210 435, 210 505 C 210 575, 250 605, 250 660"
+                d="M250 0 C 250 75, 215 100, 215 160 C 215 220, 285 245, 285 305 C 285 365, 215 390, 215 450 C 215 490, 250 505, 250 520"
                 fill="none"
                 stroke="#7D6043"
-                strokeWidth="86"
+                strokeWidth="76"
                 strokeLinecap="round"
               />
               <path
-                d="M250 0 C 250 85, 210 115, 210 185 C 210 255, 290 275, 290 345 C 290 415, 210 435, 210 505 C 210 575, 250 605, 250 660"
+                d="M250 0 C 250 75, 215 100, 215 160 C 215 220, 285 245, 285 305 C 285 365, 215 390, 215 450 C 215 490, 250 505, 250 520"
                 fill="none"
                 stroke="#B29373"
-                strokeWidth="70"
+                strokeWidth="62"
                 strokeLinecap="round"
               />
               <path
-                d="M250 0 C 250 85, 210 115, 210 185 C 210 255, 290 275, 290 345 C 290 415, 210 435, 210 505 C 210 575, 250 605, 250 660"
+                d="M250 0 C 250 75, 215 100, 215 160 C 215 220, 285 245, 285 305 C 285 365, 215 390, 215 450 C 215 490, 250 505, 250 520"
                 fill="none"
                 stroke="#C8AC8E"
-                strokeWidth="4"
-                strokeDasharray="11 15"
+                strokeWidth="3.5"
+                strokeDasharray="10 14"
                 strokeLinecap="round"
               />
             </svg>
 
             <ol className="path-nodes">
-              {STOPS.map((s, idx) => {
+              {STOPS.map((s) => {
                 const targetUrl = user ? s.to : `/masuk?next=${encodeURIComponent(s.to)}`;
-                const side = idx % 2 === 0 ? 'is-left' : 'is-right';
                 return (
-                  <li key={s.kind} className={`path-step ${side}`}>
+                  <li key={s.kind} className="path-step">
                     <Link
                       to={targetUrl}
-                      className="path-node-card"
+                      className="path-row-card"
                       onMouseEnter={() => speak(s.say)}
                       onFocus={() => speak(s.say)}
                     >
                       <div className="node-medallion" style={{ '--node-c': s.color } as React.CSSProperties}>
-                        <svg className="node-ring" viewBox="0 0 88 88" aria-hidden="true">
-                          <circle cx="44" cy="44" r="39" fill="none" stroke="rgba(255,255,255,0.45)" strokeWidth="6" />
+                        <svg className="node-ring" viewBox="0 0 76 76" aria-hidden="true">
+                          <circle cx="38" cy="38" r="34" fill="none" stroke="#E8F0F8" strokeWidth="5" />
                           <circle
-                            cx="44"
-                            cy="44"
-                            r="39"
+                            cx="38"
+                            cy="38"
+                            r="34"
                             fill="none"
-                            stroke="#FFFFFF"
-                            strokeWidth="6"
+                            stroke={s.color}
+                            strokeWidth="5"
                             strokeLinecap="round"
-                            strokeDasharray={`${(s.ring / 100) * 245} 245`}
-                            transform="rotate(-90 44 44)"
+                            strokeDasharray={`${(s.ring / 100) * 213} 213`}
+                            transform="rotate(-90 38 38)"
                           />
                         </svg>
                         <div className="node-circle">
-                          <Icon name={s.icon} size={30} />
+                          <PlaceArt kind={s.kind} size={46} />
                           {!user && (
-                            <span className="node-lock-pill" title="Wajib login untuk membuka fitur">
-                              <Icon name="lock" size={12} />
+                            <span className="node-lock-pill" title="Masuk untuk membuka">
+                              <Icon name="lock" size={11} />
                             </span>
                           )}
                         </div>
                       </div>
 
-                      <div className="node-caption">
-                        <PlaceArt kind={s.kind} size={68} />
-                        <div>
-                          <strong>{s.name}</strong>
-                          <small>{s.hint}</small>
-                          {!user && <span className="node-guest-cta">Masuk untuk mulai →</span>}
-                        </div>
+                      <div className="path-row-copy">
+                        <strong>{s.name}</strong>
+                        <small>{s.hint}</small>
                       </div>
+
+                      <span className="path-row-go" style={{ background: s.color }}>
+                        <Icon name={user ? 'play' : 'lock'} size={16} />
+                      </span>
                     </Link>
                   </li>
                 );
@@ -359,43 +340,39 @@ export default function Home() {
           </div>
         </section>
 
-        {/* RIGHT: Golden League Shield Trophies, Quick Auth / Student Progress & Stickers */}
+        {/* RIGHT SIDEBAR: Natural intrinsic height cards, clean 14px gap */}
         <aside className="park-sidebar">
-          {/* Guest Auth Gate Card (shown when visitor hasn't logged in yet) */}
           {!user && (
             <div className="clean-card guest-gate-card">
               <div className="gate-head">
-                <span className="pill-tag is-sky">Akses Penuh EduGrow</span>
-                <h2>Siap Mulai Petualangan?</h2>
+                <span className="pill-tag is-sky">Mulai Belajar</span>
+                <h2>Masuk untuk Membuka Fitur</h2>
                 <p>
-                  Beranda ini dapat dijelajahi bebas. Untuk membuka latihan <strong>Calistung</strong>,{' '}
-                  <strong>Shalat Kids (Kamera AI)</strong>, <strong>Ngaji Iqro</strong>, dan menyimpan <strong>Raport Anak</strong>,
-                  silakan masuk atau daftar akun terlebih dahulu.
+                  Simpan bintang XP, latihan kamera Shalat Kids, rekaman Iqro, dan Raport Anak di perangkat ini.
                 </p>
               </div>
               <div className="gate-btns">
-                <Link to="/masuk" className="btn btn-leaf btn-big">
+                <Link to="/masuk" className="btn btn-leaf">
                   Masuk Akun Siswa
                 </Link>
-                <Link to="/masuk?mode=register" className="btn btn-white btn-big">
-                  Daftar Siswa Baru
+                <Link to="/masuk?mode=register" className="btn btn-white">
+                  Daftar Baru
                 </Link>
               </div>
               <div className="gate-admin-link">
-                <span>Anda Pendidik / Pengelola?</span>
+                <span>Pendidik / Pengelola?</span>
                 <Link to={admin ? '/admin' : '/masuk?role=admin'}>
-                  {admin ? 'Buka Dashboard Admin →' : 'Login Portal Admin →'}
+                  {admin ? 'Dashboard Admin →' : 'Login Admin →'}
                 </Link>
               </div>
             </div>
           )}
 
-          {/* Golden League Shield Card (inspired directly by reference right screen!) */}
           <div className="clean-card league-card">
             <div className="league-head">
               <div>
-                <small>Pencapaian Mingguan</small>
-                <h2>{activeLeague.name}</h2>
+                <small>Peringkat Belajar</small>
+                <h2>Liga {activeLeague.name}</h2>
               </div>
               <span className="pill-tag is-warm">
                 <Icon name="bolt" size={14} /> {xp} XP
@@ -407,8 +384,12 @@ export default function Home() {
                 const unlocked = user ? i <= activeLeagueIdx : i === 0;
                 const current = i === activeLeagueIdx && !!user;
                 return (
-                  <div key={lg.name} className={`shield-slot ${current ? 'is-current' : ''} ${unlocked ? 'is-open' : 'is-locked'}`} title={`${lg.name} (${lg.minXp} XP)`}>
-                    <svg width={current ? 58 : 44} height={current ? 64 : 50} viewBox="0 0 48 52" aria-hidden="true">
+                  <div
+                    key={lg.name}
+                    className={`shield-slot ${current ? 'is-current' : ''} ${unlocked ? 'is-open' : 'is-locked'}`}
+                    title={`${lg.name} (${lg.minXp} XP)`}
+                  >
+                    <svg width={current ? 48 : 38} height={current ? 54 : 44} viewBox="0 0 48 52" aria-hidden="true">
                       <path
                         d="M8 9c0-2.5 2-4.5 4.5-4.5h23C38 4.5 40 6.5 40 9v13c0 11.5-8 18.5-16 21-8-2.5-16-9.5-16-21z"
                         fill={unlocked ? lg.outer : '#E2E8F0'}
@@ -430,44 +411,42 @@ export default function Home() {
             </div>
           </div>
 
-          {/* Student Last Activity & Trophy Stickers (when logged in) */}
           {user && (
             <div className="clean-card activity-card">
               <div className="league-head">
                 <div>
-                  <small>Progres Anak</small>
-                  <h2>Raport & Koleksi Piala</h2>
+                  <small>Aktivitas Terakhir</small>
+                  <h2>Raport & Piala</h2>
                 </div>
-                <AvatarArt id={user.avatar} size={44} />
+                <AvatarArt id={user.avatar} size={40} />
               </div>
 
               {lastOne ? (
                 <div className="recent-box">
                   <div>
                     <strong>{lastOne.title}</strong>
-                    <span>Skor terakhir {lastOne.score}/100</span>
+                    <span>Skor {lastOne.score}/100</span>
                   </div>
-                  <Stars n={lastOne.stars} size={24} />
+                  <Stars n={lastOne.stars} size={20} />
                 </div>
               ) : (
-                <p className="muted-copy">Belum ada sesi hari ini. Yuk pilih satu pos di jalur taman!</p>
+                <p className="muted-copy">Belum ada latihan hari ini. Yuk mulai dari salah satu pos di samping!</p>
               )}
 
               {uniqueBadges.length > 0 && (
                 <div className="seal-wrap">
                   {uniqueBadges.map(([label, area]) => (
-                    <StickerSeal key={label} label={label} area={area} size={32} />
+                    <StickerSeal key={label} label={label} area={area} size={28} />
                   ))}
                 </div>
               )}
 
-              <Link to="/profil" className="btn btn-sky">
-                Lihat Raport Lengkap & Cetak PDF
+              <Link to="/profil" className="btn btn-sky btn-sm">
+                Buka Raport Lengkap
               </Link>
             </div>
           )}
 
-          {/* Educator & Parent Contact Card */}
           <div className="clean-card info-mini-card">
             <strong>Pendampingan Orang Tua & Guru</strong>
             <p>
