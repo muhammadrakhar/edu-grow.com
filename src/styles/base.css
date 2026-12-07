@@ -1,0 +1,269 @@
+:root {
+  --ink: #1F2A44;
+  --ink-soft: #435274;
+  --paper: #FFFFFF;
+  --cream: #FFFDF7;
+  --sky: #EAF7FF;
+  --leaf: #2DB36B;
+  --leaf-bright: #5FD38D;
+  --leaf-deep: #1E874E;
+  --sun: #FFC83D;
+  --sun-deep: #E09B00;
+  --berry: #FF5A87;
+  --grape: #6C5CE7;
+  --teal: #2BB3A3;
+  --tangerine: #FF8A3D;
+  --line: 3px solid var(--ink);
+  --pop: 0 5px 0 var(--ink);
+  --pop-sm: 0 3px 0 var(--ink);
+  --r-lg: 26px;
+  --r-md: 18px;
+  --r-pill: 999px;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  color: var(--ink);
+  font-family: 'Lexend', system-ui, -apple-system, sans-serif;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  background: var(--sky);
+}
+
+h1,
+h2,
+h3,
+strong,
+.brand,
+.btn,
+.topnav-link,
+.bottomnav-link {
+  font-family: 'Fredoka', system-ui, sans-serif;
+  letter-spacing: 0.01em;
+}
+
+.ar {
+  font-family: 'Scheherazade New', serif;
+  line-height: 1.85;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+a {
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 3px dashed var(--grape);
+  outline-offset: 3px;
+}
+
+.skip-link {
+  position: absolute;
+  left: -9999px;
+  top: 8px;
+  z-index: 999;
+  padding: 0.6rem 1rem;
+  background: var(--sun);
+  border: var(--line);
+  border-radius: var(--r-md);
+  font-weight: 700;
+}
+.skip-link:focus {
+  left: 12px;
+}
+
+/* Tactile paper-cut buttons */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 46px;
+  padding: 0.55rem 1.15rem;
+  border: var(--line);
+  border-radius: var(--r-pill);
+  background: var(--paper);
+  box-shadow: var(--pop-sm);
+  font-size: 1rem;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  user-select: none;
+  transition: transform 0.1s ease, box-shadow 0.1s ease, background-color 0.15s ease;
+}
+.btn:hover:not(:disabled) {
+  transform: translateY(-1px);
+}
+.btn:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 var(--ink);
+}
+.btn:disabled {
+  opacity: 0.48;
+  cursor: not-allowed;
+}
+
+.btn-big {
+  min-height: 54px;
+  padding: 0.72rem 1.45rem;
+  font-size: 1.1rem;
+  box-shadow: var(--pop);
+}
+
+.btn-leaf {
+  background: var(--leaf);
+  color: #FFFFFF;
+}
+.btn-leaf:hover:not(:disabled) {
+  background: #27A05F;
+}
+
+.btn-grape {
+  background: var(--grape);
+  color: #FFFFFF;
+}
+
+.btn-berry {
+  background: var(--berry);
+  color: #FFFFFF;
+}
+
+.btn-back {
+  background: var(--sun);
+  color: var(--ink);
+}
+
+.btn-ghost {
+  background: var(--paper);
+  color: var(--ink);
+}
+
+.icon-round {
+  display: inline-grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  border: var(--line);
+  background: var(--sun);
+  box-shadow: var(--pop-sm);
+  cursor: pointer;
+}
+.icon-round:active {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 var(--ink);
+}
+
+.sticker {
+  background: var(--paper);
+  border: var(--line);
+  border-radius: var(--r-lg);
+  box-shadow: var(--pop);
+}
+
+.stars {
+  display: inline-flex;
+  gap: 0.25rem;
+}
+.star-on {
+  fill: var(--sun);
+  color: var(--ink);
+}
+.star-off {
+  fill: #E6ECF5;
+  color: #9AA8C2;
+}
+
+/* Mascot subtle breathing + talking */
+.mascot {
+  flex-shrink: 0;
+  overflow: visible;
+}
+.mascot-leaves {
+  transform-origin: 65px 45px;
+  animation: sway 4.2s ease-in-out infinite;
+}
+.mascot.is-talking .mascot-mouth {
+  transform-origin: 65px 96px;
+  animation: talk 0.28s ease-in-out infinite alternate;
+}
+
+@keyframes sway {
+  0%, 100% { transform: rotate(-2deg); }
+  50% { transform: rotate(3deg); }
+}
+@keyframes talk {
+  from { transform: scaleY(0.75); }
+  to { transform: scaleY(1.45); }
+}
+
+/* Single orchestrated burst on completion */
+.burst {
+  position: relative;
+  width: 0;
+  height: 0;
+  margin: 0 auto;
+  pointer-events: none;
+}
+.burst i {
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  border-radius: 4px;
+  border: 2px solid var(--ink);
+  animation: pop-out 0.75s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+@keyframes pop-out {
+  from {
+    opacity: 1;
+    transform: rotate(var(--a)) translateY(0) scale(0.5);
+  }
+  to {
+    opacity: 0;
+    transform: rotate(var(--a)) translateY(calc(-1 * var(--d))) scale(1.1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+@media print {
+  .topbar,
+  .bottomnav,
+  .floating-voice,
+  .no-print {
+    display: none !important;
+  }
+  body,
+  .kid-app {
+    background: #FFFFFF !important;
+  }
+  .raport-card {
+    box-shadow: none !important;
+    break-inside: avoid;
+    margin-bottom: 1rem;
+  }
+}
