@@ -1,13 +1,65 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { PrayerFigure } from '../components/PrayerFigure';
+import { PrayerFigure, type Outfit } from '../components/PrayerFigure';
+import { PoseStudio, type PracticeMode } from '../components/PoseStudio';
 import { TunasSays, Burst } from '../components/Tunas';
 import { Mascot } from '../components/Mascot';
 import { Icon } from '../components/Icon';
 import { RaportCard } from '../components/RaportCard';
 import { SHALAT, buildFlow, POSE_LABEL, type ShalatKind, type Step } from '../data/shalat';
-import { addRaport, useProfile, useRaport, type RaportEntry } from '../lib/store';
+import { addRaport, useProfile, useRaport, type PoseSnapshot, type RaportEntry } from '../lib/store';
 import { chime, speak, stop, useVoice } from '../lib/voice';
+
+const TIME_META: Record<string, { sky: string; desc: string }> = {
+  subuh: { sky: 'Fajar Pagi', desc: '2 Rakaat · Udara pagi sejuk' },
+  dzuhur: { sky: 'Siang Cerah', desc: '4 Rakaat · Istirahat siang' },
+  ashar: { sky: 'Sore Hangat', desc: '4 Rakaat · Matahari condong' },
+  maghrib: { sky: 'Senja Jingga', desc: '3 Rakaat · Saat matahari terbenam' },
+  isya: { sky: 'Malam Berbintang', desc: '4 Rakaat · Sebelum tidur malam' },
+};
+
+function SkyIcon({ id }: { id: string }) {
+  return (
+    <svg width="68" height="68" viewBox="0 0 68 68" aria-hidden="true" className="sky-badge-svg">
+      {id === 'subuh' && (
+        <g stroke="#1F2A44" strokeWidth="2.8">
+          <circle cx="34" cy="34" r="30" fill="#D8ECFF" />
+          <path d="M8 46q26-10 52 0v14H8z" fill="#FFB396" />
+          <circle cx="34" cy="40" r="11" fill="#FFE066" />
+        </g>
+      )}
+      {id === 'dzuhur' && (
+        <g stroke="#1F2A44" strokeWidth="2.8">
+          <circle cx="34" cy="34" r="30" fill="#B8E8FF" />
+          <circle cx="34" cy="34" r="13" fill="#FFD43B" />
+          <path d="M34 12v5M34 51v5M12 34h5M51 34h5M19 19l3.5 3.5M45.5 45.5 49 49M49 19l-3.5 3.5M22.5 45.5 19 49" strokeLinecap="round" />
+        </g>
+      )}
+      {id === 'ashar' && (
+        <g stroke="#1F2A44" strokeWidth="2.8">
+          <circle cx="34" cy="34" r="30" fill="#FFECC2" />
+          <circle cx="42" cy="28" r="11" fill="#FFA94D" />
+          <path d="M15 44h28a6 6 0 0 0 0-12 9 9 0 0 0-17-2 7 7 0 0 0-11 14z" fill="#FFFFFF" />
+        </g>
+      )}
+      {id === 'maghrib' && (
+        <g stroke="#1F2A44" strokeWidth="2.8">
+          <circle cx="34" cy="34" r="30" fill="#E3D1FF" />
+          <circle cx="34" cy="43" r="13" fill="#FF7B54" />
+          <path d="M9 46h50" strokeLinecap="round" />
+        </g>
+      )}
+      {id === 'isya' && (
+        <g stroke="#1F2A44" strokeWidth="2.8">
+          <circle cx="34" cy="34" r="30" fill="#2A3466" />
+          <path d="M35 19a13 13 0 1 0 12 18 10.5 10.5 0 1 1-12-18z" fill="#FFE066" />
+          <circle cx="22" cy="25" r="2.2" fill="#FFF9CC" stroke="none" />
+          <circle cx="47" cy="23" r="2" fill="#FFF9CC" stroke="none" />
+        </g>
+      )}
+    </svg>
+  );
+}
 
 export default function Shalat() {
   const profile = useProfile();
@@ -15,14 +67,22 @@ export default function Shalat() {
   const allRaports = useRaport();
   const v = useVoice();
 
+  const [outfit, setOutfit] = useState<Outfit>(() => (localStorage.getItem('eg.outfit') === 'mukena' ? 'mukena' : 'koko'));
+  const [practiceMode, setPracticeMode] = useState<PracticeMode>('guide');
   const [kind, setKind] = useState<ShalatKind | null>(null);
   const [idx, setIdx] = useState(0);
   const [tasbih, setTasbih] = useState(0);
   const [autoFlow, setAutoFlow] = useState(false);
   const [showArti, setShowArti] = useState(age !== '4-5');
   const [practicedAudio, setPracticedAudio] = useState(0);
+  const [snapshots, setSnapshots] = useState<PoseSnapshot[]>([]);
   const [doneEntry, setDoneEntry] = useState<RaportEntry | null>(null);
   const startedAt = useRef(0);
+
+  const changeOutfit = (o: Outfit) => {
+    setOutfit(o);
+    localStorage.setItem('eg.outfit', o);
+  };
 
   const steps: Step[] = useMemo(() => (kind ? buildFlow(kind) : []), [kind]);
   const step = steps[idx];
@@ -33,27 +93,37 @@ export default function Shalat() {
     [allRaports, profile],
   );
 
-  const startShalat = (k: ShalatKind) => {
+  const startShalat = (k: ShalatKind, initialMode?: PracticeMode) => {
     setKind(k);
+    if (initialMode) setPracticeMode(initialMode);
     setIdx(0);
     setTasbih(0);
     setPracticedAudio(0);
+    setSnapshots([]);
     setDoneEntry(null);
     setAutoFlow(false);
     startedAt.current = Date.now();
   };
 
+  const onPoseVerified = useCallback((snap: PoseSnapshot) => {
+    setSnapshots((prev) => {
+      const withoutDup = prev.filter((p) => p.label !== snap.label);
+      return [...withoutDup, snap].slice(-6);
+    });
+  }, []);
+
   const sayStep = async (s: Step) => {
-    const intro = `Rakaat ${s.rakaat}. ${s.name}. ${s.guide}`;
-    await speak(intro);
+    await speak(`Rakaat ${s.rakaat}. ${s.name}. ${s.guide}`);
   };
 
   const sayReading = async (s: Step) => {
     if (!s.reading) return;
     setPracticedAudio((n) => n + 1);
-    const arText = s.reading.ar.join(' . ');
-    const latText = s.reading.lat.join('. ');
-    await speak(arText, { lang: 'ar-SA', rate: 0.78, fallback: latText });
+    await speak(s.reading.ar.join(' . '), {
+      lang: 'ar-SA',
+      rate: 0.78,
+      fallback: s.reading.lat.join('. '),
+    });
   };
 
   useEffect(() => {
@@ -75,7 +145,6 @@ export default function Shalat() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [idx, kind, doneEntry]);
 
-  // Keyboard navigation on desktop: ArrowRight / Space = next, ArrowLeft = prev, B = bacaan
   useEffect(() => {
     if (!kind || doneEntry) return;
     const onKey = (e: KeyboardEvent) => {
@@ -95,9 +164,14 @@ export default function Shalat() {
     stop();
     const dur = Math.max(10, Math.round((Date.now() - startedAt.current) / 1000));
     const readingSteps = steps.filter((s) => s.reading).length;
-    const listenBonus = Math.min(12, Math.round((practicedAudio / Math.max(1, readingSteps)) * 12));
-    const score = Math.min(100, 88 + listenBonus);
-    const stars = score >= 92 ? 3 : 2;
+    const listenBonus = Math.min(7, Math.round((practicedAudio / Math.max(1, readingSteps)) * 7));
+    const camBonus = snapshots.length > 0 ? Math.min(6, snapshots.length * 2) : 3;
+    const score = Math.min(100, 87 + listenBonus + camBonus);
+    const stars = score >= 90 ? 3 : 2;
+    const avgPose = snapshots.length
+      ? `${Math.round(snapshots.reduce((a, s) => a + s.confidence, 0) / snapshots.length)}% (${snapshots.length} potret)`
+      : 'Mengikuti panduan ilustrasi';
+
     const entry = addRaport({
       area: 'shalat',
       title: `Shalat ${kind.name} (${kind.rakaat} Rakaat)`,
@@ -106,13 +180,15 @@ export default function Shalat() {
       durationSec: dur,
       details: [
         { label: 'Alur Gerakan', value: `${steps.length}/${steps.length} tuntas berurutan (Niat → Salam)` },
-        { label: 'Jumlah Rakaat', value: `${kind.rakaat} rakaat` },
-        { label: 'Latihan Bacaan & Tasbih', value: `${practicedAudio}x didengar / diikuti` },
-        { label: 'Penyimpanan', value: 'Tersimpan lokal di perangkat ini' },
+        { label: 'Praktek Kamera / Foto', value: avgPose },
+        { label: 'Latihan Bacaan & Tasbih', value: `${practicedAudio}× didengar / diikuti` },
+        { label: 'Penyimpanan', value: 'Lokal di perangkat ini (tanpa beban server)' },
       ],
       badge: `Sahabat Shalat ${kind.name}`,
+      snapshots: snapshots.length ? snapshots : undefined,
     });
     setDoneEntry(entry);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
     chime('good');
     speak(`Alhamdulillah! Shalat ${kind.name} selesai dari awal sampai salam. Ini raport bintangmu!`);
   };
@@ -122,6 +198,7 @@ export default function Shalat() {
     if (!fromAuto && needTasbih > 0 && tasbih < needTasbih) {
       const nextCount = tasbih + 1;
       setTasbih(nextCount);
+      setPracticedAudio((c) => c + 1);
       chime('good');
       const lat = step.reading?.lat[0] ?? '';
       speak(step.reading?.ar[0] ?? lat, { lang: 'ar-SA', fallback: lat });
@@ -136,8 +213,7 @@ export default function Shalat() {
 
   const tapBead = (n: number) => {
     if (!step?.reading) return;
-    const nextCount = Math.max(tasbih, n);
-    setTasbih(nextCount);
+    setTasbih(Math.max(tasbih, n));
     setPracticedAudio((c) => c + 1);
     chime('good');
     speak(step.reading.ar[0], { lang: 'ar-SA', fallback: step.reading.lat[0] });
@@ -146,31 +222,79 @@ export default function Shalat() {
   if (!kind) {
     return (
       <div className="page page-shalat">
-        <header className="page-head">
+        <header className="shalat-lobby-head sticker">
           <TunasSays
-            text="Selamat datang di Masjid Kecil! Pilih waktu shalat, lalu kita praktik berurutan dari niat sampai salam."
+            text="Selamat datang di Masjid Kecil! Pilih teman shalat dan cara praktekmu — bisa ikuti ilustrasi, Kamera Live AI, atau Kirim Foto gerakan!"
             mood="calm"
-            size={102}
+            size={104}
           />
+          <div className="shalat-prefs">
+            <div className="pref-group" role="group" aria-label="Pilih pakaian karakter">
+              <span className="pref-label">Teman Peraga:</span>
+              <button
+                type="button"
+                className={`pocket ${outfit === 'koko' ? 'is-on' : ''}`}
+                onClick={() => changeOutfit('koko')}
+                aria-pressed={outfit === 'koko'}
+              >
+                Koko & Peci
+              </button>
+              <button
+                type="button"
+                className={`pocket ${outfit === 'mukena' ? 'is-on' : ''}`}
+                onClick={() => changeOutfit('mukena')}
+                aria-pressed={outfit === 'mukena'}
+              >
+                Mukena
+              </button>
+            </div>
+
+            <div className="pref-group" role="group" aria-label="Pilih mode praktek awal">
+              <span className="pref-label">Mode Praktek:</span>
+              <button
+                type="button"
+                className={`pocket ${practiceMode === 'guide' ? 'is-on' : ''}`}
+                onClick={() => setPracticeMode('guide')}
+              >
+                Ilustrasi
+              </button>
+              <button
+                type="button"
+                className={`pocket ${practiceMode === 'camera' ? 'is-on' : ''}`}
+                onClick={() => setPracticeMode('camera')}
+              >
+                <Icon name="camera" size={16} /> Kamera Live
+              </button>
+              <button
+                type="button"
+                className={`pocket ${practiceMode === 'upload' ? 'is-on' : ''}`}
+                onClick={() => setPracticeMode('upload')}
+              >
+                <Icon name="photo" size={16} /> Kirim Foto
+              </button>
+            </div>
+          </div>
         </header>
 
         <section aria-label="Pilih waktu shalat" className="prayer-times">
-          {SHALAT.map((s, i) => {
+          {SHALAT.map((s) => {
             const doneCount = shalatRaports.filter((r) => r.title.includes(s.name)).length;
+            const meta = TIME_META[s.id] ?? TIME_META.subuh;
             return (
               <button
                 key={s.id}
+                type="button"
                 className={`time-arch arch-${s.id}`}
-                style={{ '--idx': i } as React.CSSProperties}
                 onClick={() => startShalat(s)}
                 onMouseEnter={() => speak(`Shalat ${s.name}, ${s.rakaat} rakaat.`)}
               >
-                <span className="arch-dome" aria-hidden="true">
-                  <b>{s.rakaat}</b>
-                  <small>rakaat</small>
-                </span>
+                <SkyIcon id={s.id} />
+                <span className="arch-sub">{meta.sky}</span>
                 <strong>Shalat {s.name}</strong>
-                <span className="arch-meta">{doneCount > 0 ? `Sudah latihan ${doneCount}x ⭐` : 'Mulai dari niat → salam'}</span>
+                <span className="arch-desc">{meta.desc}</span>
+                <span className="arch-cta">
+                  {doneCount > 0 ? `Lulus ${doneCount}× ⭐` : 'Mulai Praktek →'}
+                </span>
               </button>
             );
           })}
@@ -179,8 +303,8 @@ export default function Shalat() {
         {shalatRaports.length > 0 && (
           <section className="shalat-history">
             <div className="sec-head">
-              <h2>Raport Shalat di Perangkat Ini</h2>
-              <Link to="/profil" className="btn btn-ghost">Semua raport</Link>
+              <h2>Raport Shalat Terakhir di Perangkat Ini</h2>
+              <Link to="/profil" className="btn btn-ghost">Semua Raport</Link>
             </div>
             <RaportCard entry={shalatRaports[0]} profile={profile} />
           </section>
@@ -194,22 +318,26 @@ export default function Shalat() {
       <div className="page page-shalat">
         <section className="shalat-finish">
           <Burst show />
-          <div className="shalat-finish-top">
-            <Mascot mood="cheer" talking={v.speaking} size={120} />
-            <div>
-              <h1>Alhamdulillah, Tuntas!</h1>
-              <p>Kamu sudah mengikuti seluruh gerakan dan bacaan Shalat {kind.name} secara berurutan hingga salam. Raportmu langsung tersimpan di perangkat ini tanpa perlu mengisi ulasan.</p>
+          <div className="shalat-finish-hero sticker">
+            <Mascot mood="cheer" talking={v.speaking} size={118} />
+            <div className="shalat-finish-copy">
+              <span className="finish-eyebrow">Alhamdulillah, Selesai Sampai Salam!</span>
+              <h1>Hebat! Shalat {kind.name} Tuntas</h1>
+              <p>
+                Seluruh urutan gerakan dan bacaan Shalat {kind.name} telah kamu praktikkan. Raport lengkap beserta dokumentasi
+                gerakanmu langsung tersimpan di perangkat ini.
+              </p>
             </div>
           </div>
 
           <RaportCard entry={doneEntry} profile={profile} highlight />
 
           <div className="finish-actions no-print">
-            <button className="btn btn-leaf btn-big" onClick={() => startShalat(kind)}>
+            <button type="button" className="btn btn-leaf btn-big" onClick={() => startShalat(kind)}>
               <Icon name="replay" /> Ulangi Shalat {kind.name}
             </button>
-            <button className="btn btn-ghost btn-big" onClick={() => { stop(); setKind(null); setDoneEntry(null); }}>
-              Pilih Shalat Lain
+            <button type="button" className="btn btn-ghost btn-big" onClick={() => { stop(); setKind(null); setDoneEntry(null); }}>
+              Pilih Waktu Shalat Lain
             </button>
             <Link to="/profil" className="btn btn-ghost btn-big">Buka Buku Raport</Link>
           </div>
@@ -219,11 +347,12 @@ export default function Shalat() {
   }
 
   const rakaatList = Array.from({ length: kind.rakaat }, (_, i) => i + 1);
+  const currentVerified = snapshots.some((s) => s.label === step.name);
 
   return (
     <div className="page page-shalat in-flow">
       <div className="flow-top">
-        <button className="btn btn-back" onClick={() => { stop(); setKind(null); }}>
+        <button type="button" className="btn btn-back" onClick={() => { stop(); setKind(null); }}>
           <Icon name="back" /> Waktu Shalat
         </button>
 
@@ -235,19 +364,28 @@ export default function Shalat() {
           ))}
         </div>
 
-        <button
-          type="button"
-          className={`btn btn-ghost flow-auto ${autoFlow ? 'is-on' : ''}`}
-          aria-pressed={autoFlow}
-          onClick={() => setAutoFlow((a) => !a)}
-        >
-          <Icon name={autoFlow ? 'pause' : 'play'} size={18} />
-          <span>{autoFlow ? 'Alur Otomatis' : 'Pandu Otomatis'}</span>
-        </button>
+        <div className="flow-top-end">
+          <button
+            type="button"
+            className="btn btn-ghost"
+            onClick={() => changeOutfit(outfit === 'koko' ? 'mukena' : 'koko')}
+            title="Ganti karakter Koko / Mukena"
+          >
+            {outfit === 'koko' ? '👳 Koko' : '🧕 Mukena'}
+          </button>
+          <button
+            type="button"
+            className={`btn btn-ghost flow-auto ${autoFlow ? 'is-on' : ''}`}
+            aria-pressed={autoFlow}
+            onClick={() => setAutoFlow((a) => !a)}
+          >
+            <Icon name={autoFlow ? 'pause' : 'play'} size={18} />
+            <span>{autoFlow ? 'Otomatis Aktif' : 'Pandu Otomatis'}</span>
+          </button>
+        </div>
       </div>
 
-      {/* Continuous step river — shows where we are in the uninterrupted sequence */}
-      <ol className="step-river" aria-label="Urutan gerakan shalat">
+      <ol className="step-river" aria-label="Urutan gerakan shalat berurutan">
         {steps.map((s, i) => {
           const active = i === idx;
           const passed = i < idx;
@@ -270,10 +408,60 @@ export default function Shalat() {
       <div className="shalat-stage">
         <div className="sajadah-card">
           <div className="pose-tag">
-            <span>Gerakan {idx + 1} / {steps.length}</span>
+            <span>Langkah {idx + 1} dari {steps.length}</span>
             <strong>{step.name}</strong>
           </div>
-          <PrayerFigure pose={step.pose} size={250} />
+
+          {/* 3-Tab Practice Mode Switcher right on the Sajadah Stage */}
+          <div className="practice-tabs" role="tablist" aria-label="Mode praktek gerakan">
+            <button
+              type="button"
+              role="tab"
+              aria-selected={practiceMode === 'guide'}
+              className={`prac-tab ${practiceMode === 'guide' ? 'is-on' : ''}`}
+              onClick={() => setPracticeMode('guide')}
+            >
+              Ilustrasi
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={practiceMode === 'camera'}
+              className={`prac-tab ${practiceMode === 'camera' ? 'is-on' : ''}`}
+              onClick={() => { setAutoFlow(false); setPracticeMode('camera'); }}
+            >
+              <Icon name="camera" size={17} /> Kamera Live
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={practiceMode === 'upload'}
+              className={`prac-tab ${practiceMode === 'upload' ? 'is-on' : ''}`}
+              onClick={() => { setAutoFlow(false); setPracticeMode('upload'); }}
+            >
+              <Icon name="photo" size={17} /> Kirim Foto
+            </button>
+          </div>
+
+          <div className={`visual-duo ${practiceMode !== 'guide' ? 'is-split' : ''}`}>
+            <div className="figure-wrap">
+              <PrayerFigure
+                pose={step.pose}
+                outfit={outfit}
+                timeId={kind.id}
+                size={practiceMode === 'guide' ? 276 : 196}
+              />
+              {currentVerified && <span className="verified-pill">✓ Gerakan Terekam</span>}
+            </div>
+
+            <PoseStudio
+              pose={step.pose}
+              stepName={step.name}
+              mode={practiceMode}
+              onVerified={onPoseVerified}
+            />
+          </div>
+
           <div className="guide-strip">
             <p>{step.guide}</p>
             <button type="button" className="icon-round" onClick={() => sayStep(step)} aria-label="Dengar panduan gerakan">
@@ -341,8 +529,22 @@ export default function Shalat() {
             </>
           ) : (
             <div className="niat-only">
-              <Mascot mood="calm" talking={v.speaking} size={96} />
-              <p>Tenangkan hati, menghadap kiblat, dan bersiap mengangkat tangan takbiratul ihram.</p>
+              <Mascot mood="calm" talking={v.speaking} size={100} />
+              <div>
+                <strong>Tenangkan Hati Menghadap Kiblat</strong>
+                <p>Berdiri tegak di atas sajadah, luruskan pandangan ke tempat sujud, dan siap mengangkat tangan untuk Takbiratul Ihram.</p>
+              </div>
+            </div>
+          )}
+
+          {snapshots.length > 0 && (
+            <div className="mini-snaps-bar">
+              <span>Potret praktek tersimpan ({snapshots.length}):</span>
+              <div className="mini-snaps-row">
+                {snapshots.map((s, i) => (
+                  <img key={i} src={s.img} alt={s.label} title={`${s.label} (${s.confidence}%)`} />
+                ))}
+              </div>
             </div>
           )}
 

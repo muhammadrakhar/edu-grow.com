@@ -16,6 +16,12 @@ export interface Profile {
   createdAt: string;
 }
 
+export interface PoseSnapshot {
+  label: string;
+  img: string;
+  confidence: number;
+}
+
 export interface RaportEntry {
   id: string;
   profileId: string;
@@ -27,6 +33,7 @@ export interface RaportEntry {
   durationSec: number;
   details: { label: string; value: string }[];
   badge?: string;
+  snapshots?: PoseSnapshot[];
 }
 
 export interface Material {

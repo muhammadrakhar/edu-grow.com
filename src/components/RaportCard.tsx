@@ -1,5 +1,6 @@
 import { Icon } from './Icon';
 import { Stars } from './Tunas';
+import { AvatarArt, StickerSeal } from './ArtBadges';
 import type { Profile, RaportEntry } from '../lib/store';
 
 const AREA_LABEL: Record<RaportEntry['area'], string> = {
@@ -10,7 +11,13 @@ const AREA_LABEL: Record<RaportEntry['area'], string> = {
 
 const fmtDate = (iso: string) => {
   try {
-    return new Date(iso).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+    return new Date(iso).toLocaleDateString('id-ID', {
+      day: 'numeric',
+      month: 'short',
+      year: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit',
+    });
   } catch {
     return iso;
   }
@@ -19,9 +26,23 @@ const fmtDate = (iso: string) => {
 const fmtDur = (sec: number) => (sec < 60 ? `${Math.max(1, sec)} dtk` : `${Math.floor(sec / 60)} mnt ${sec % 60} dtk`);
 
 export function predicate(score: number) {
-  if (score >= 88) return { kid: 'Bintang Bersinar!', pro: 'Sangat Berkembang (BSB)', note: 'Mengikuti alur dengan mandiri, lancar, dan penuh semangat.' };
-  if (score >= 70) return { kid: 'Tunas Tumbuh!', pro: 'Berkembang Sesuai Harapan (BSH)', note: 'Sudah memahami urutan utama, tinggal dibiasakan setiap hari.' };
-  return { kid: 'Tunas Berani!', pro: 'Mulai Berkembang (MB)', note: 'Berani mencoba sampai tuntas. Dampingi perlahan sambil bermain.' };
+  if (score >= 88)
+    return {
+      kid: 'Bintang Bersinar!',
+      pro: 'Sangat Berkembang (BSB)',
+      note: 'Mengikuti alur dengan mandiri, lancar, dan penuh semangat.',
+    };
+  if (score >= 70)
+    return {
+      kid: 'Tunas Tumbuh!',
+      pro: 'Berkembang Sesuai Harapan (BSH)',
+      note: 'Sudah memahami urutan utama, tinggal dibiasakan setiap hari.',
+    };
+  return {
+    kid: 'Tunas Berani!',
+    pro: 'Mulai Berkembang (MB)',
+    note: 'Berani mencoba sampai tuntas. Dampingi perlahan sambil bermain.',
+  };
 }
 
 export function shareRaportWA(entry: RaportEntry, profile: Profile | null) {
@@ -39,43 +60,53 @@ export function shareRaportWA(entry: RaportEntry, profile: Profile | null) {
   window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank', 'noopener,noreferrer');
 }
 
-/** Dual-layer report card: playful sticker/badge header for the child + clean structured rubric for parents/teachers. */
-export function RaportCard({ entry, profile, highlight = false }: { entry: RaportEntry; profile: Profile | null; highlight?: boolean }) {
+/** Dual-layer report card: illustrated sticker banner for the child + structured rubric & photo proof for parents/teachers. */
+export function RaportCard({
+  entry,
+  profile,
+  highlight = false,
+}: {
+  entry: RaportEntry;
+  profile: Profile | null;
+  highlight?: boolean;
+}) {
   const p = predicate(entry.score);
   return (
     <article className={`raport-card area-${entry.area} ${highlight ? 'is-highlight' : ''}`}>
       <div className="raport-kid">
-        <div className="raport-medal" aria-hidden="true">
-          <span>{profile?.avatar ?? '🌱'}</span>
+        <div className="raport-medal">
+          <AvatarArt id={profile?.avatar} size={58} />
         </div>
         <div className="raport-kid-main">
           <span className="raport-pill">{AREA_LABEL[entry.area]}</span>
           <h3>{entry.title}</h3>
-          <p className="raport-kid-title">{p.kid}</p>
-          <Stars n={entry.stars} size={30} />
-        </div>
-        {entry.badge && (
-          <div className="raport-badge" title="Stiker pencapaian">
-            <Icon name="star" size={18} className="star-on" />
-            <span>{entry.badge}</span>
+          <div className="raport-kid-sub">
+            <span className="raport-kid-title">{p.kid}</span>
+            <Stars n={entry.stars} size={26} />
           </div>
-        )}
+        </div>
+        {entry.badge && <StickerSeal label={entry.badge} area={entry.area} size={38} />}
       </div>
 
       <div className="raport-pro">
         <div className="raport-pro-head">
           <div>
-            <strong>Ringkasan Orang Tua & Guru</strong>
-            <small>{fmtDate(entry.date)} · Durasi {fmtDur(entry.durationSec)}</small>
+            <strong>Ringkasan Perkembangan Orang Tua & Guru</strong>
+            <small>
+              {profile?.name ? `${profile.name} (${profile.age} thn) · ` : ''}
+              {fmtDate(entry.date)} · Durasi {fmtDur(entry.durationSec)}
+            </small>
           </div>
           <div className="raport-score">
             <b>{entry.score}</b>
             <span>/100</span>
           </div>
         </div>
+
         <p className="raport-pred">
-          <span>Status Perkembangan:</span> <strong>{p.pro}</strong> — {p.note}
+          <span>Status Capaian:</span> <strong>{p.pro}</strong> — {p.note}
         </p>
+
         {entry.details.length > 0 && (
           <dl className="raport-grid">
             {entry.details.map((d) => (
@@ -86,6 +117,24 @@ export function RaportCard({ entry, profile, highlight = false }: { entry: Rapor
             ))}
           </dl>
         )}
+
+        {entry.snapshots && entry.snapshots.length > 0 && (
+          <div className="raport-snaps">
+            <strong>Dokumentasi Praktek Gerakan ({entry.snapshots.length} potret):</strong>
+            <div className="snap-strip">
+              {entry.snapshots.map((s, i) => (
+                <figure key={i} className="snap-thumb">
+                  <img src={s.img} alt={s.label} />
+                  <figcaption>
+                    <span>{s.label}</span>
+                    <b>{s.confidence}%</b>
+                  </figcaption>
+                </figure>
+              ))}
+            </div>
+          </div>
+        )}
+
         <div className="raport-actions no-print">
           <button type="button" className="btn btn-ghost" onClick={() => window.print()}>
             <Icon name="print" size={18} /> Cetak / Simpan PDF

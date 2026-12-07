@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { NavLink, Outlet, useLocation } from 'react-router-dom';
 import { Icon, type IconName } from './Icon';
+import { AvatarArt } from './ArtBadges';
 import { isMuted, replay, setMuted, stop, useVoice } from '../lib/voice';
 import { useProfile } from '../lib/store';
 
@@ -69,7 +70,7 @@ export function KidLayout() {
         <div className="topbar-end">
           <VoiceControls />
           <NavLink to="/profil" className="me-chip" aria-label="Profil dan raport">
-            <span className="me-avatar">{profile?.avatar ?? '🙂'}</span>
+            <AvatarArt id={profile?.avatar} size={32} />
             <span className="me-name">{profile?.name ?? 'Profil'}</span>
           </NavLink>
         </div>
