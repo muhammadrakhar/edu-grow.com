@@ -227,95 +227,115 @@ export default function Home() {
 
       {/* Natural 2-Column Feed + Sticky Sidebar (align-items: start — zero artificial stretching!) */}
       <div className="park-layout">
-        {/* LEFT MAIN COLUMN: Scenic Park Path + Feature Cards */}
-        <section className="scenic-park" aria-label="Jalur Taman Belajar">
+        {/* LEFT MAIN COLUMN: Natural Scenic Park with Winding 3D Footpath, Bushes, Pebbles & Circular Nodes */}
+        <section className="scenic-park" aria-label="Peta Jalur Belajar">
           <div className="scenic-sky">
-            <svg className="scenic-sky-svg" viewBox="0 0 760 165" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+            <svg className="scenic-sky-svg" viewBox="0 0 800 210" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
               <g className="cloud-drift" fill="#FFFFFF" opacity="0.92">
-                <path d="M50 58h80a16 16 0 0 0 0-32 23 23 0 0 0-44-8 18 18 0 0 0-36 40z" />
-                <path d="M540 48h74a14 14 0 0 0 0-28 20 20 0 0 0-39-7 16 16 0 0 0-35 35z" />
+                <path d="M55 72h92a19 19 0 0 0 0-38 27 27 0 0 0-51-9 21 21 0 0 0-41 47z" />
+                <path d="M560 58h86a17 17 0 0 0 0-34 24 24 0 0 0-46-8 19 19 0 0 0-40 42z" />
+                <path d="M330 92h64a13 13 0 0 0 0-26 19 19 0 0 0-36-6 15 15 0 0 0-28 32z" opacity="0.7" />
               </g>
               <g>
-                <rect x="76" y="106" width="12" height="38" rx="4" fill="#7D4E2D" />
-                <ellipse cx="60" cy="104" rx="24" ry="18" fill="#4EB63E" />
-                <ellipse cx="102" cy="106" rx="22" ry="17" fill="#45A636" />
-                <ellipse cx="82" cy="90" rx="32" ry="23" fill="#6AD457" />
+                <rect x="86" y="138" width="14" height="44" rx="4" fill="#7D4E2D" />
+                <ellipse cx="66" cy="134" rx="28" ry="22" fill="#4EB63E" />
+                <ellipse cx="116" cy="136" rx="26" ry="20" fill="#45A636" />
+                <ellipse cx="92" cy="116" rx="38" ry="28" fill="#6AD457" />
 
-                <rect x="656" y="102" width="13" height="42" rx="4" fill="#7D4E2D" />
-                <ellipse cx="638" cy="102" rx="25" ry="19" fill="#45A636" />
-                <ellipse cx="682" cy="104" rx="24" ry="18" fill="#4EB63E" />
-                <ellipse cx="662" cy="86" rx="35" ry="24" fill="#6AD457" />
+                <rect x="684" y="132" width="16" height="50" rx="4" fill="#7D4E2D" />
+                <ellipse cx="662" cy="130" rx="30" ry="24" fill="#45A636" />
+                <ellipse cx="714" cy="132" rx="28" ry="22" fill="#4EB63E" />
+                <ellipse cx="690" cy="110" rx="42" ry="30" fill="#6AD457" />
               </g>
               <g fill="#8F5934">
-                <rect x="135" y="122" width="490" height="6" rx="3" />
-                <rect x="135" y="134" width="490" height="5" rx="2.5" fill="#784827" />
-                {[155, 220, 285, 350, 415, 480, 545, 605].map((x) => (
-                  <rect key={x} x={x} y="112" width="10" height="34" rx="3.5" />
+                <rect x="150" y="156" width="500" height="7" rx="3.5" />
+                <rect x="150" y="170" width="500" height="6" rx="3" fill="#784827" />
+                {[170, 235, 300, 365, 430, 495, 560, 625].map((x) => (
+                  <rect key={x} x={x} y="144" width="11" height="40" rx="4" />
                 ))}
               </g>
-              <path d="M0 144Q190 130 380 142T760 140V170H0Z" fill="#58C347" />
+              <path d="M0 182Q200 164 400 178T800 176V215H0Z" fill="#58C347" />
             </svg>
 
             <div className="park-mascot-entry">
-              <Mascot mood="cheer" talking={v.speaking} size={88} />
+              <Mascot mood="cheer" talking={v.speaking} size={104} />
             </div>
           </div>
 
           <div className="scenic-turf">
-            {/* Subtle centered park trail behind clean uniform cards */}
-            <svg className="winding-road-svg" viewBox="0 0 500 520" preserveAspectRatio="none" aria-hidden="true">
+            <svg className="winding-road-svg" viewBox="0 0 500 650" preserveAspectRatio="none" aria-hidden="true">
+              {/* Park trees, bushes & pebbles on the open green grass */}
+              <ellipse cx="74" cy="165" rx="46" ry="29" fill="#3FA131" />
+              <ellipse cx="74" cy="155" rx="42" ry="25" fill="#6FE05B" />
+              <path d="M44 152q30-10 60 0" stroke="#96EE82" strokeWidth="5" strokeLinecap="round" fill="none" />
+
+              <ellipse cx="430" cy="330" rx="48" ry="30" fill="#3FA131" />
+              <ellipse cx="430" cy="320" rx="44" ry="26" fill="#6FE05B" />
+              <path d="M398 317q32-10 64 0" stroke="#96EE82" strokeWidth="5" strokeLinecap="round" fill="none" />
+
+              <ellipse cx="72" cy="500" rx="46" ry="29" fill="#3FA131" />
+              <ellipse cx="72" cy="490" rx="42" ry="25" fill="#6FE05B" />
+              <path d="M42 487q30-10 60 0" stroke="#96EE82" strokeWidth="5" strokeLinecap="round" fill="none" />
+
+              <rect x="385" y="128" width="22" height="14" rx="6" fill="#D5BE9F" />
+              <rect x="412" y="142" width="14" height="10" rx="4" fill="#C4AB8B" />
+              <rect x="104" y="332" width="19" height="13" rx="5" fill="#D5BE9F" />
+              <rect x="394" y="528" width="23" height="14" rx="6" fill="#D5BE9F" />
+
+              {/* Winding 3D Beveled Park Footpath */}
               <path
-                d="M250 0 C 250 75, 215 100, 215 160 C 215 220, 285 245, 285 305 C 285 365, 215 390, 215 450 C 215 490, 250 505, 250 520"
+                d="M250 8 C 250 90, 155 115, 165 190 C 175 268, 340 285, 335 360 C 330 438, 165 458, 175 535 C 182 595, 250 618, 250 650"
                 fill="none"
                 stroke="#7D6043"
-                strokeWidth="76"
+                strokeWidth="90"
                 strokeLinecap="round"
               />
               <path
-                d="M250 0 C 250 75, 215 100, 215 160 C 215 220, 285 245, 285 305 C 285 365, 215 390, 215 450 C 215 490, 250 505, 250 520"
+                d="M250 8 C 250 90, 155 115, 165 190 C 175 268, 340 285, 335 360 C 330 438, 165 458, 175 535 C 182 595, 250 618, 250 650"
                 fill="none"
                 stroke="#B29373"
-                strokeWidth="62"
+                strokeWidth="74"
                 strokeLinecap="round"
               />
               <path
-                d="M250 0 C 250 75, 215 100, 215 160 C 215 220, 285 245, 285 305 C 285 365, 215 390, 215 450 C 215 490, 250 505, 250 520"
+                d="M250 8 C 250 90, 155 115, 165 190 C 175 268, 340 285, 335 360 C 330 438, 165 458, 175 535 C 182 595, 250 618, 250 650"
                 fill="none"
-                stroke="#C8AC8E"
-                strokeWidth="3.5"
-                strokeDasharray="10 14"
+                stroke="#C6A98A"
+                strokeWidth="4"
+                strokeDasharray="12 16"
                 strokeLinecap="round"
               />
             </svg>
 
             <ol className="path-nodes">
-              {STOPS.map((s) => {
+              {STOPS.map((s, idx) => {
                 const targetUrl = user ? s.to : `/masuk?next=${encodeURIComponent(s.to)}`;
+                const align = idx % 2 === 0 ? 'is-left' : 'is-right';
                 return (
-                  <li key={s.kind} className="path-step">
+                  <li key={s.kind} className={`path-step ${align}`}>
                     <Link
                       to={targetUrl}
-                      className="path-row-card"
+                      className="path-node-card"
                       onMouseEnter={() => speak(s.say)}
                       onFocus={() => speak(s.say)}
                     >
                       <div className="node-medallion" style={{ '--node-c': s.color } as React.CSSProperties}>
-                        <svg className="node-ring" viewBox="0 0 76 76" aria-hidden="true">
-                          <circle cx="38" cy="38" r="34" fill="none" stroke="#E8F0F8" strokeWidth="5" />
+                        <svg className="node-ring" viewBox="0 0 88 88" aria-hidden="true">
+                          <circle cx="44" cy="44" r="39" fill="none" stroke="rgba(255,255,255,0.45)" strokeWidth="6" />
                           <circle
-                            cx="38"
-                            cy="38"
-                            r="34"
+                            cx="44"
+                            cy="44"
+                            r="39"
                             fill="none"
-                            stroke={s.color}
-                            strokeWidth="5"
+                            stroke="#FFFFFF"
+                            strokeWidth="6"
                             strokeLinecap="round"
-                            strokeDasharray={`${(s.ring / 100) * 213} 213`}
-                            transform="rotate(-90 38 38)"
+                            strokeDasharray={`${(s.ring / 100) * 245} 245`}
+                            transform="rotate(-90 44 44)"
                           />
                         </svg>
                         <div className="node-circle">
-                          <PlaceArt kind={s.kind} size={46} />
+                          <Icon name={s.icon} size={29} />
                           {!user && (
                             <span className="node-lock-pill" title="Masuk untuk membuka">
                               <Icon name="lock" size={11} />
@@ -324,14 +344,14 @@ export default function Home() {
                         </div>
                       </div>
 
-                      <div className="path-row-copy">
-                        <strong>{s.name}</strong>
-                        <small>{s.hint}</small>
+                      <div className="node-caption">
+                        <PlaceArt kind={s.kind} size={62} />
+                        <div>
+                          <strong>{s.name}</strong>
+                          <small>{s.hint}</small>
+                          {!user && <span className="node-guest-cta">Masuk untuk mulai →</span>}
+                        </div>
                       </div>
-
-                      <span className="path-row-go" style={{ background: s.color }}>
-                        <Icon name={user ? 'play' : 'lock'} size={16} />
-                      </span>
                     </Link>
                   </li>
                 );

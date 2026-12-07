@@ -286,16 +286,16 @@
 }
 
 .scenic-park {
-  border-radius: 26px;
+  border-radius: 30px;
   overflow: hidden;
-  box-shadow: 0 12px 30px rgba(24, 62, 104, 0.1);
+  box-shadow: 0 14px 36px rgba(24, 62, 104, 0.11);
   background: #58C347;
-  border: 2px solid rgba(255, 255, 255, 0.9);
+  border: 3px solid rgba(255, 255, 255, 0.9);
 }
 .scenic-sky {
   position: relative;
-  background: linear-gradient(180deg, #BBE4FF 0%, #E6F6FF 84%, #58C347 100%);
-  height: 158px;
+  background: linear-gradient(180deg, #B8E3FF 0%, #E5F5FF 84%, #58C347 100%);
+  height: 196px;
 }
 .scenic-sky-svg {
   width: 100%;
@@ -305,15 +305,16 @@
 .park-mascot-entry {
   position: absolute;
   left: 50%;
-  bottom: -10px;
+  bottom: -14px;
   transform: translateX(-50%);
   z-index: 3;
 }
 
 .scenic-turf {
   position: relative;
-  background: linear-gradient(180deg, #58C347 0%, #48B238 65%, #3FA131 100%);
-  padding: 1.35rem 1.15rem 1.65rem;
+  background: linear-gradient(180deg, #58C347 0%, #48B238 62%, #3E9F30 100%);
+  padding: 1.7rem 1.2rem 2.4rem;
+  min-height: 580px;
 }
 .winding-road-svg {
   position: absolute;
@@ -321,44 +322,44 @@
   width: 100%;
   height: 100%;
   pointer-events: none;
-  opacity: 0.9;
 }
 
 .path-nodes {
   position: relative;
   z-index: 2;
-  max-width: 450px;
   list-style: none;
-  margin: 0 auto;
-  padding: 0;
+  margin: 0;
+  padding: 0.35rem 0 0;
   display: grid;
-  gap: 0.85rem;
+  gap: 1.95rem;
 }
 .path-step {
-  width: 100%;
+  display: flex;
+  justify-content: center;
+}
+.path-step.is-left {
+  padding-right: 64px;
+}
+.path-step.is-right {
+  padding-left: 64px;
 }
 
-.path-row-card {
-  display: flex;
+.path-node-card {
+  display: inline-flex;
   align-items: center;
   gap: 0.85rem;
-  padding: 0.6rem 0.95rem 0.6rem 0.65rem;
-  background: rgba(255, 255, 255, 0.97);
-  border-radius: 20px;
-  box-shadow: 0 6px 18px rgba(16, 52, 20, 0.15);
   text-decoration: none;
-  transition: transform 0.16s ease, box-shadow 0.16s ease;
+  transition: transform 0.2s cubic-bezier(0.2, 0.9, 0.3, 1.3);
 }
-.path-row-card:hover,
-.path-row-card:focus-visible {
-  transform: translateY(-2px);
-  box-shadow: 0 10px 22px rgba(16, 52, 20, 0.2);
+.path-node-card:hover,
+.path-node-card:focus-visible {
+  transform: translateY(-5px) scale(1.02);
 }
 
 .node-medallion {
   position: relative;
-  width: 68px;
-  height: 68px;
+  width: 84px;
+  height: 84px;
   flex-shrink: 0;
   display: grid;
   place-items: center;
@@ -371,52 +372,57 @@
 }
 .node-circle {
   position: relative;
-  width: 54px;
-  height: 54px;
+  width: 64px;
+  height: 64px;
   border-radius: 50%;
-  background: #F7FAFE;
+  background: #FFFFFF;
+  color: var(--node-c, #34C759);
+  box-shadow: 0 6px 0 rgba(25, 42, 66, 0.14), 0 8px 18px rgba(0, 0, 0, 0.12);
   display: grid;
   place-items: center;
 }
 .node-lock-pill {
   position: absolute;
-  right: -2px;
-  bottom: -2px;
-  width: 20px;
-  height: 20px;
+  right: -3px;
+  bottom: -3px;
+  width: 23px;
+  height: 23px;
   border-radius: 50%;
   background: #FFC938;
   color: #1E2D45;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.18);
   display: grid;
   place-items: center;
 }
 
-.path-row-copy {
-  flex: 1;
-  min-width: 0;
+.node-caption {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 0.95rem 0.5rem 0.45rem;
+  background: rgba(255, 255, 255, 0.96);
+  border-radius: 20px;
+  box-shadow: 0 10px 22px rgba(15, 48, 20, 0.17);
+  max-width: 265px;
 }
-.path-row-copy strong {
+.node-caption strong {
   display: block;
-  font-size: 1.02rem;
+  font-size: 0.98rem;
   color: var(--ink);
-  line-height: 1.25;
+  line-height: 1.2;
 }
-.path-row-copy small {
+.node-caption small {
   display: block;
-  font-size: 0.8rem;
+  font-size: 0.77rem;
   color: var(--ink-soft);
   margin-top: 2px;
 }
-
-.path-row-go {
-  width: 36px;
-  height: 36px;
-  flex-shrink: 0;
-  border-radius: 50%;
-  color: #FFFFFF;
-  display: grid;
-  place-items: center;
-  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.12);
+.node-guest-cta {
+  display: inline-block;
+  margin-top: 3px;
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: #1690E8;
 }
 
 /* Right Sidebar — compact, natural height, zero empty stretching */
@@ -1912,6 +1918,11 @@
 
   .topbar { padding: 0.55rem 0.95rem; }
   .kid-main { padding: 1rem 0.9rem 6.4rem; }
+
+  .path-step.is-left { padding-right: 12px; }
+  .path-step.is-right { padding-left: 12px; }
+  .node-caption { max-width: 225px; padding: 0.45rem 0.8rem 0.45rem 0.4rem; }
+  .node-caption .place-art { width: 54px; height: 54px; }
 
   .tunas-says { align-items: flex-start; }
   .tunas-says .mascot { width: 72px; height: 78px; }
