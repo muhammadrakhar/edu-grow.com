@@ -215,10 +215,10 @@
   cursor: pointer;
 }
 
-/* KPI Row */
+/* Symmetrical 4-Column KPI Row (4 on desktop, 2x2 on tablet, 1 on mobile — never 3+1!) */
 .adm-stats-row {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(215px, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 1rem;
 }
 .adm-stat-card {
@@ -375,10 +375,12 @@
   color: #FFFFFF;
 }
 
+/* Symmetrical 2-Column Module & Platform Cards */
 .adm-cards-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 1.15rem;
+  align-items: stretch;
 }
 .adm-mod-card {
   background: #FFFFFF;
@@ -500,7 +502,7 @@
 
 .adm-radio-cards {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 0.75rem;
 }
 .adm-radio-card {
@@ -646,6 +648,12 @@
 }
 
 /* Mobile & Tablet Responsive Admin */
+@media (max-width: 1120px) {
+  .adm-stats-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
 @media (max-width: 940px) {
   .adm-layout {
     grid-template-columns: 1fr;
@@ -673,8 +681,16 @@
     padding: 1.2rem 1rem 2.5rem;
   }
   .adm-overview-grid,
+  .adm-cards-grid,
+  .adm-radio-cards,
   .adm-grid-2,
   .adm-mat-line {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 540px) {
+  .adm-stats-row {
     grid-template-columns: 1fr;
   }
 }

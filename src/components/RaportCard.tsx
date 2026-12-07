@@ -108,7 +108,7 @@ export function RaportCard({
         </p>
 
         {entry.details.length > 0 && (
-          <dl className="raport-grid">
+          <dl className={`raport-grid cols-${entry.details.length}`}>
             {entry.details.map((d) => (
               <div key={d.label}>
                 <dt>{d.label}</dt>

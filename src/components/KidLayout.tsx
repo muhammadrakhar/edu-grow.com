@@ -109,6 +109,7 @@ export function KidLayout() {
 
           <VoiceControls />
 
+          {/* Profile / Auth button always stays cleanly in the top header (Desktop & Mobile) */}
           {user ? (
             <NavLink to="/profil" className="me-chip" aria-label="Profil dan raport">
               <AvatarArt id={user.avatar} size={32} />
@@ -117,7 +118,8 @@ export function KidLayout() {
           ) : (
             <div className="guest-actions">
               <Link to="/masuk" className="btn btn-leaf btn-sm">
-                Masuk / Daftar
+                <Icon name="user" size={16} />
+                <span>Masuk</span>
               </Link>
               <Link to={admin ? '/admin' : '/masuk?role=admin'} className="btn btn-white btn-sm hide-sm">
                 Admin
@@ -135,7 +137,7 @@ export function KidLayout() {
         <VoiceControls compact />
       </div>
 
-      {/* Modern Floating Capsule Bottom Dock (Mobile & Tablet) */}
+      {/* Mobile Floating Capsule Bottom Dock — strictly 5 balanced items */}
       <nav className="bottomnav" aria-label="Menu bawah">
         {NAV.map((n) => (
           <NavLink key={n.to} to={n.to} end={n.to === '/'} className="bottomnav-link">
@@ -146,12 +148,6 @@ export function KidLayout() {
             <span className="bn-label">{n.label}</span>
           </NavLink>
         ))}
-        <NavLink to={user ? '/profil' : '/masuk'} className="bottomnav-link">
-          <span className="bn-icon">
-            <Icon name={user ? 'user' : 'lock'} size={23} />
-          </span>
-          <span className="bn-label">{user ? 'Profil' : 'Masuk'}</span>
-        </NavLink>
       </nav>
     </div>
   );

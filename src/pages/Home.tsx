@@ -270,39 +270,38 @@ export default function Home() {
 
           {/* Green Meadow Turf with Winding 3D Earth Path & Interactive Nodes */}
           <div className="scenic-turf">
-            <svg className="winding-road-svg" viewBox="0 0 500 680" preserveAspectRatio="none" aria-hidden="true">
-              {/* Decorative meadow pebbles & layered round bushes */}
-              <ellipse cx="76" cy="170" rx="46" ry="30" fill="#3FA131" />
-              <ellipse cx="76" cy="160" rx="42" ry="26" fill="#6FE05B" />
-              <ellipse cx="428" cy="340" rx="50" ry="32" fill="#3FA131" />
-              <ellipse cx="428" cy="330" rx="45" ry="27" fill="#6FE05B" />
-              <ellipse cx="72" cy="520" rx="48" ry="30" fill="#3FA131" />
-              <ellipse cx="72" cy="510" rx="43" ry="25" fill="#6FE05B" />
-              <rect x="385" y="130" width="22" height="15" rx="6" fill="#D5BE9F" />
-              <rect x="108" y="340" width="18" height="13" rx="5" fill="#D5BE9F" />
-              <rect x="392" y="545" width="24" height="15" rx="6" fill="#D5BE9F" />
+            {/* Straight-centered symmetrical S-curve path */}
+            <svg className="winding-road-svg" viewBox="0 0 500 660" preserveAspectRatio="none" aria-hidden="true">
+              <ellipse cx="64" cy="145" rx="42" ry="26" fill="#3FA131" />
+              <ellipse cx="64" cy="136" rx="38" ry="22" fill="#6FE05B" />
+              <ellipse cx="436" cy="315" rx="44" ry="28" fill="#3FA131" />
+              <ellipse cx="436" cy="306" rx="40" ry="24" fill="#6FE05B" />
+              <ellipse cx="64" cy="495" rx="42" ry="26" fill="#3FA131" />
+              <ellipse cx="64" cy="486" rx="38" ry="22" fill="#6FE05B" />
+              <rect x="400" y="120" width="20" height="13" rx="5" fill="#D5BE9F" />
+              <rect x="82" y="315" width="18" height="12" rx="5" fill="#D5BE9F" />
+              <rect x="402" y="520" width="22" height="14" rx="5" fill="#D5BE9F" />
 
-              {/* 3D Beveled Park Footpath (outer wood border -> warm earth road -> subtle center track) */}
               <path
-                d="M250 10 C 250 95, 155 120, 165 200 C 175 280, 340 295, 335 375 C 330 455, 165 475, 175 555 C 182 615, 250 640, 250 680"
+                d="M250 0 C 250 85, 210 115, 210 185 C 210 255, 290 275, 290 345 C 290 415, 210 435, 210 505 C 210 575, 250 605, 250 660"
                 fill="none"
                 stroke="#7D6043"
-                strokeWidth="92"
+                strokeWidth="86"
                 strokeLinecap="round"
               />
               <path
-                d="M250 10 C 250 95, 155 120, 165 200 C 175 280, 340 295, 335 375 C 330 455, 165 475, 175 555 C 182 615, 250 640, 250 680"
+                d="M250 0 C 250 85, 210 115, 210 185 C 210 255, 290 275, 290 345 C 290 415, 210 435, 210 505 C 210 575, 250 605, 250 660"
                 fill="none"
                 stroke="#B29373"
-                strokeWidth="76"
+                strokeWidth="70"
                 strokeLinecap="round"
               />
               <path
-                d="M250 10 C 250 95, 155 120, 165 200 C 175 280, 340 295, 335 375 C 330 455, 165 475, 175 555 C 182 615, 250 640, 250 680"
+                d="M250 0 C 250 85, 210 115, 210 185 C 210 255, 290 275, 290 345 C 290 415, 210 435, 210 505 C 210 575, 250 605, 250 660"
                 fill="none"
-                stroke="#C6A98A"
+                stroke="#C8AC8E"
                 strokeWidth="4"
-                strokeDasharray="12 16"
+                strokeDasharray="11 15"
                 strokeLinecap="round"
               />
             </svg>
@@ -310,9 +309,9 @@ export default function Home() {
             <ol className="path-nodes">
               {STOPS.map((s, idx) => {
                 const targetUrl = user ? s.to : `/masuk?next=${encodeURIComponent(s.to)}`;
-                const align = idx % 2 === 0 ? 'is-left' : 'is-right';
+                const side = idx % 2 === 0 ? 'is-left' : 'is-right';
                 return (
-                  <li key={s.kind} className={`path-step ${align}`}>
+                  <li key={s.kind} className={`path-step ${side}`}>
                     <Link
                       to={targetUrl}
                       className="path-node-card"
@@ -345,7 +344,7 @@ export default function Home() {
                       </div>
 
                       <div className="node-caption">
-                        <PlaceArt kind={s.kind} size={74} />
+                        <PlaceArt kind={s.kind} size={68} />
                         <div>
                           <strong>{s.name}</strong>
                           <small>{s.hint}</small>

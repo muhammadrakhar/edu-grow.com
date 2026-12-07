@@ -57,9 +57,9 @@ export interface ShalatKind {
 }
 export const SHALAT: ShalatKind[] = [
   { id: 'subuh', name: 'Subuh', rakaat: 2, niat: 'Aku niat shalat Subuh dua rakaat karena Allah.' },
-  { id: 'maghrib', name: 'Maghrib', rakaat: 3, niat: 'Aku niat shalat Maghrib tiga rakaat karena Allah.' },
   { id: 'dzuhur', name: 'Dzuhur', rakaat: 4, niat: 'Aku niat shalat Dzuhur empat rakaat karena Allah.' },
   { id: 'ashar', name: 'Ashar', rakaat: 4, niat: 'Aku niat shalat Ashar empat rakaat karena Allah.' },
+  { id: 'maghrib', name: 'Maghrib', rakaat: 3, niat: 'Aku niat shalat Maghrib tiga rakaat karena Allah.' },
   { id: 'isya', name: 'Isya', rakaat: 4, niat: 'Aku niat shalat Isya empat rakaat karena Allah.' },
 ];
 

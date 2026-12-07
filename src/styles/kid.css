@@ -280,16 +280,18 @@
   cursor: pointer;
 }
 
-/* 2-Column Park Layout */
+/* Balanced Symmetrical 2-Column Park Layout */
 .park-layout {
   display: grid;
-  grid-template-columns: minmax(0, 1.32fr) minmax(300px, 0.88fr);
+  grid-template-columns: minmax(0, 7fr) minmax(340px, 5fr);
   gap: 1.5rem;
-  align-items: start;
+  align-items: stretch;
 }
 
 /* Scenic Park Card with Sky Horizon, Fence, Kak Tunas, and 3D Winding Earth Path */
 .scenic-park {
+  display: flex;
+  flex-direction: column;
   border-radius: 32px;
   overflow: hidden;
   box-shadow: 0 16px 40px rgba(24, 62, 104, 0.12);
@@ -299,7 +301,8 @@
 .scenic-sky {
   position: relative;
   background: linear-gradient(180deg, #B8E3FF 0%, #E5F5FF 84%, #58C347 100%);
-  height: 205px;
+  height: 195px;
+  flex-shrink: 0;
 }
 .scenic-sky-svg {
   width: 100%;
@@ -316,9 +319,12 @@
 
 .scenic-turf {
   position: relative;
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   background: linear-gradient(180deg, #58C347 0%, #48B238 60%, #3E9F30 100%);
-  padding: 1.75rem 1.25rem 2.6rem;
-  min-height: 610px;
+  padding: 2rem 1.25rem 2.4rem;
 }
 .winding-road-svg {
   position: absolute;
@@ -331,33 +337,42 @@
 .path-nodes {
   position: relative;
   z-index: 2;
+  width: 100%;
+  max-width: 560px;
   list-style: none;
-  margin: 0;
+  margin: 0 auto;
   padding: 0.4rem 0 0;
   display: grid;
-  gap: 2.1rem;
+  gap: 1.85rem;
 }
 .path-step {
   display: flex;
   justify-content: center;
 }
-.path-step.is-left {
-  padding-right: 70px;
+/* Mirror symmetry: medallions stay near the center road while cards alternate left & right */
+.path-step.is-left .path-node-card {
+  flex-direction: row-reverse;
+  transform: translateX(-44px);
 }
-.path-step.is-right {
-  padding-left: 70px;
+.path-step.is-right .path-node-card {
+  flex-direction: row;
+  transform: translateX(44px);
 }
 
 .path-node-card {
   display: inline-flex;
   align-items: center;
-  gap: 0.9rem;
+  gap: 0.85rem;
   text-decoration: none;
-  transition: transform 0.2s cubic-bezier(0.2, 0.9, 0.3, 1.3);
+  transition: filter 0.18s ease, transform 0.2s cubic-bezier(0.2, 0.9, 0.3, 1.3);
 }
-.path-node-card:hover,
-.path-node-card:focus-visible {
-  transform: translateY(-5px) scale(1.02);
+.path-step.is-left .path-node-card:hover,
+.path-step.is-left .path-node-card:focus-visible {
+  transform: translateX(-44px) translateY(-5px) scale(1.02);
+}
+.path-step.is-right .path-node-card:hover,
+.path-step.is-right .path-node-card:focus-visible {
+  transform: translateX(44px) translateY(-5px) scale(1.02);
 }
 
 .node-medallion {
@@ -403,11 +418,11 @@
   display: flex;
   align-items: center;
   gap: 0.55rem;
-  padding: 0.55rem 1rem 0.55rem 0.5rem;
+  width: 248px;
+  padding: 0.55rem 0.95rem 0.55rem 0.5rem;
   background: rgba(255, 255, 255, 0.96);
   border-radius: 20px;
   box-shadow: 0 10px 24px rgba(15, 48, 20, 0.18);
-  max-width: 280px;
 }
 .node-caption strong {
   display: block;
@@ -429,10 +444,12 @@
   color: #1690E8;
 }
 
-/* Right Companion Column: Golden League, Guest Auth Gate & Progress */
+/* Right Companion Column: stretches symmetrically to match left park height */
 .park-sidebar {
-  display: grid;
-  gap: 1.2rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 1.15rem;
 }
 .park-sidebar .clean-card {
   padding: 1.35rem;
@@ -714,12 +731,14 @@
   color: #187E3A;
 }
 .auth-av-row {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
   gap: 0.5rem;
 }
 .auth-av-row button {
-  padding: 0.35rem;
+  padding: 0.4rem 0.2rem;
+  display: grid;
+  place-items: center;
   border-radius: 16px;
   border: 2px solid transparent;
   background: #F4F8FD;
@@ -812,7 +831,7 @@
 }
 .avatar-row {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(76px, 1fr));
+  grid-template-columns: repeat(6, minmax(0, 1fr));
   gap: 0.55rem;
 }
 .avatar-pick {
@@ -832,7 +851,7 @@
 }
 .seg {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 0.55rem;
 }
 .seg button {
@@ -854,13 +873,18 @@
   gap: 0.6rem;
 }
 
-/* ---------- MODUL ---------- */
+/* ---------- MODUL: Symmetrical 2-Column Shelf ---------- */
 .shelf {
   list-style: none;
   padding: 0;
   margin: 0;
   display: grid;
-  gap: 0.95rem;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+  align-items: start;
+}
+.book.is-open {
+  grid-column: 1 / -1;
 }
 .book {
   border-radius: 22px;
@@ -951,10 +975,10 @@
 .bridge-body iframe { width: 100%; height: 100%; border: 0; background: #FFF; }
 .bridge-wait { padding: 1.5rem; text-align: center; }
 
-/* ---------- CALISTUNG ---------- */
+/* ---------- CALISTUNG: Symmetrical 3-Column Doors & 50/50 Workbench ---------- */
 .fruit-doors {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 1.25rem;
 }
 .fruit-door {
@@ -1026,7 +1050,7 @@
 
 .workspace {
   display: grid;
-  grid-template-columns: 1.12fr 1fr;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 1.4rem;
   align-items: stretch;
 }
@@ -1248,10 +1272,12 @@
 .pref-group { display: flex; flex-wrap: wrap; align-items: center; gap: 0.45rem; }
 .pref-label { font-family: 'Fredoka', sans-serif; font-weight: 600; font-size: 0.92rem; color: var(--ink-soft); }
 
+/* Symmetrical 5-Waktu Shalat Grid (5 equal columns on desktop, centered 3+2 on tablet, clean 1-col on mobile) */
 .prayer-times {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
-  gap: 1.1rem;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 1rem;
+  align-items: stretch;
 }
 .time-arch {
   padding: 1.45rem 1.1rem 1.25rem;
@@ -1336,9 +1362,9 @@
 
 .shalat-stage {
   display: grid;
-  grid-template-columns: minmax(320px, 1.05fr) 1.12fr;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 1.4rem;
-  align-items: start;
+  align-items: stretch;
 }
 .sajadah-card,
 .bacaan-card {
@@ -1383,8 +1409,9 @@
   box-shadow: 0 2px 8px rgba(20, 90, 82, 0.12);
 }
 
-.visual-duo { display: grid; justify-items: center; align-items: start; gap: 0.9rem; }
-.visual-duo.is-split { grid-template-columns: auto 1fr; align-items: center; }
+.visual-duo { display: grid; justify-items: center; align-items: center; gap: 0.9rem; }
+.visual-duo.is-split { grid-template-columns: 1fr; }
+.visual-duo.is-split .prayer-scene { width: 156px; height: 156px; }
 .figure-wrap { position: relative; display: grid; justify-items: center; }
 .verified-pill {
   margin-top: -8px;
@@ -1666,13 +1693,15 @@
   border-left: 4px solid var(--teal);
   font-size: 0.94rem;
 }
-.raport-grid { margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(185px, 1fr)); gap: 0.75rem; }
+.raport-grid { margin: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.75rem; }
+.raport-grid.cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.raport-grid.cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .raport-grid > div { padding: 0.7rem 0.9rem; border-radius: 14px; background: #F8FAFE; border: 1px solid #E6EEF8; }
 .raport-grid dt { font-size: 0.76rem; color: var(--ink-soft); }
 .raport-grid dd { margin: 0.2rem 0 0; font-weight: 600; font-size: 0.92rem; }
 
 .raport-snaps { display: grid; gap: 0.6rem; }
-.snap-strip { display: grid; grid-template-columns: repeat(auto-fill, minmax(145px, 1fr)); gap: 0.75rem; }
+.snap-strip { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.75rem; }
 .snap-thumb { margin: 0; border: 1px solid #E2ECF6; border-radius: 14px; overflow: hidden; background: #F9FBFF; }
 .snap-thumb img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; display: block; }
 .snap-thumb figcaption { padding: 0.35rem 0.55rem; display: flex; justify-content: space-between; font-size: 0.76rem; }
@@ -1763,7 +1792,7 @@
 }
 
 .station-tabs { display: flex; flex-wrap: wrap; gap: 0.45rem; }
-.ngaji-desk { display: grid; grid-template-columns: 1.3fr 0.85fr; gap: 1.4rem; align-items: start; }
+.ngaji-desk { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 1.4rem; align-items: stretch; }
 .lantern-board {
   background: #FFFFFF;
   border: var(--border-soft);
@@ -1777,8 +1806,15 @@
 .board-head h1 { margin: 0 0 0.25rem; font-size: 1.35rem; }
 .board-head p { margin: 0; max-width: 48ch; color: var(--ink-soft); }
 
-.lantern-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(112px, 1fr)); gap: 0.85rem; }
+/* Centered uniform tiles so rows of 4, 5, 6, or 7 tiles stay 100% symmetrical */
+.lantern-grid {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.85rem;
+}
 .lantern-tile {
+  flex: 0 0 132px;
   min-height: 132px;
   padding: 0.9rem 0.6rem 0.75rem;
   border: 0;
@@ -1802,9 +1838,12 @@
 .lt-beat { font-size: 0.72rem; padding: 0.1rem 0.5rem; border-radius: var(--r-pill); background: rgba(255, 255, 255, 0.8); }
 
 .drill-strip h3 { margin: 0 0 0.55rem; font-size: 0.98rem; }
-.drill-items { display: flex; flex-wrap: wrap; gap: 0.65rem; }
+.drill-items {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 0.65rem;
+}
 .drill-pill {
-  flex: 1 1 180px;
   padding: 0.65rem 1rem;
   border: 1.5px solid #E5EEF8;
   border-radius: 16px;
@@ -1833,7 +1872,8 @@
 .quiz-prompt { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem; }
 .quiz-prompt > div { flex: 1 1 220px; }
 .quiz-prompt h2 { margin: 0.2rem 0 0; }
-.quiz-choices { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 1rem; }
+.quiz-choices { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem; }
+.quiz-choices .lantern-tile { flex: initial; width: 100%; }
 .lantern-tile.is-quiz .lt-ar { font-size: 3.1rem; }
 
 .recite-box, .trace-box { padding: 1.4rem; display: grid; gap: 0.9rem; }
@@ -1853,15 +1893,37 @@
 .page-empty { justify-items: center; padding: 2rem 0; }
 
 /* ==========================================================================
-   MOBILE & TABLET: Floating Pill Bottom Dock (Matching Reference!)
+   TABLET & MOBILE: Symmetrical Breakpoints & 5-Item Floating Pill Dock
    ========================================================================== */
+@media (max-width: 1040px) {
+  /* Centered 3 + 2 podium grid for 5 daily prayers on Tablet — zero orphan card! */
+  .prayer-times {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+  .prayer-times > .time-arch {
+    grid-column: span 2;
+  }
+  .prayer-times > .time-arch:nth-child(4) {
+    grid-column: 2 / span 2;
+  }
+  .prayer-times > .time-arch:nth-child(5) {
+    grid-column: 4 / span 2;
+  }
+}
+
 @media (max-width: 960px) {
   .park-layout,
   .workspace,
   .shalat-stage,
-  .ngaji-desk,
-  .visual-duo.is-split {
+  .ngaji-desk {
     grid-template-columns: 1fr;
+  }
+
+  .raport-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .raport-grid.cols-3 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 
   .workspace { gap: 0.85rem; }
@@ -1886,13 +1948,25 @@
   }
 
   .kid-main {
-    padding: 1rem 0.95rem 6.8rem;
+    padding: 1rem 0.95rem 6.6rem;
   }
 
-  .path-step.is-left { padding-right: 12px; }
-  .path-step.is-right { padding-left: 12px; }
-  .node-caption { max-width: 235px; padding: 0.5rem 0.85rem 0.5rem 0.4rem; }
-  .node-caption .place-art { width: 58px; height: 58px; }
+  .shelf {
+    grid-template-columns: 1fr;
+  }
+
+  .fruit-doors {
+    grid-template-columns: 1fr;
+  }
+
+  .path-step.is-left .path-node-card {
+    transform: translateX(-18px);
+  }
+  .path-step.is-right .path-node-card {
+    transform: translateX(18px);
+  }
+  .node-caption { width: 224px; padding: 0.5rem 0.8rem 0.5rem 0.4rem; }
+  .node-caption .place-art { width: 56px; height: 56px; }
 
   .auth-grid2 {
     grid-template-columns: 1fr;
@@ -1916,19 +1990,19 @@
     display: block;
   }
 
-  /* Floating White Capsule Bottom Dock — exact modern rounded pill style! */
+  /* Strictly 5-item Floating White Capsule Bottom Dock */
   .bottomnav {
     position: fixed;
     left: 14px;
     right: 14px;
     bottom: calc(12px + env(safe-area-inset-bottom, 0px));
     z-index: 45;
-    max-width: 500px;
+    max-width: 440px;
     margin: 0 auto;
     display: grid;
-    grid-template-columns: repeat(6, 1fr);
-    gap: 0.2rem;
-    padding: 0.42rem 0.5rem;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 0.25rem;
+    padding: 0.42rem 0.55rem;
     background: rgba(255, 255, 255, 0.96);
     backdrop-filter: blur(12px);
     border: 1px solid rgba(226, 236, 248, 0.95);
@@ -1940,18 +2014,18 @@
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 0.1rem;
+    gap: 0.12rem;
     padding: 0.35rem 0.15rem;
     border-radius: 999px;
     text-decoration: none;
-    font-size: 0.68rem;
+    font-size: 0.7rem;
     font-weight: 600;
     color: #6B7E99;
     transition: all 0.15s ease;
   }
   .bn-icon {
     position: relative;
-    width: 36px;
+    width: 40px;
     height: 30px;
     border-radius: 999px;
     display: grid;
@@ -1960,7 +2034,7 @@
   .bn-dot-lock {
     position: absolute;
     top: 2px;
-    right: 3px;
+    right: 4px;
     width: 6px;
     height: 6px;
     border-radius: 50%;
@@ -1972,5 +2046,48 @@
   .bottomnav-link.active .bn-icon {
     background: #DFF2FF;
     color: #1591EA;
+  }
+}
+
+@media (max-width: 620px) {
+  .prayer-times {
+    grid-template-columns: 1fr;
+  }
+  .prayer-times > .time-arch,
+  .prayer-times > .time-arch:nth-child(4),
+  .prayer-times > .time-arch:nth-child(5) {
+    grid-column: 1 / -1;
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    text-align: left;
+    padding: 1rem 1.15rem;
+  }
+
+  .path-step.is-left .path-node-card,
+  .path-step.is-right .path-node-card {
+    flex-direction: row;
+    transform: none;
+    width: min(330px, 100%);
+  }
+  .node-caption {
+    flex: 1;
+    width: auto;
+  }
+
+  .avatar-row,
+  .auth-av-row {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .seg,
+  .raport-grid.cols-3 {
+    grid-template-columns: 1fr;
+  }
+  .quiz-choices,
+  .snap-strip {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .lantern-tile {
+    flex: 0 0 calc(50% - 0.5rem);
   }
 }
