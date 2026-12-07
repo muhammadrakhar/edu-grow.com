@@ -1,6 +1,7 @@
-import { useState } from 'react';
-import { Link, NavLink, Route, Routes } from 'react-router-dom';
+import { useMemo, useState } from 'react';
+import { Link, NavLink, Route, Routes, useNavigate } from 'react-router-dom';
 import { Icon } from '../components/Icon';
+import { AvatarArt, AVATAR_LIST } from '../components/ArtBadges';
 import {
   exportAll,
   importAll,
@@ -8,7 +9,6 @@ import {
   savePeserta,
   savePlatforms,
   saveSettings,
-  sha256,
   uid,
   useModules,
   usePeserta,
@@ -18,35 +18,192 @@ import {
   type AgeGroup,
   type Material,
   type Module,
-  type Peserta,
   type Platform,
 } from '../lib/store';
+import {
+  logoutAdmin,
+  registerUser,
+  updateAdminCredentials,
+  useAdminSession,
+  useUserAccounts,
+} from '../lib/auth';
 import '../styles/admin.css';
 
 const AGE_OPTS: AgeGroup[] = ['4-5', '6-7', '8-9'];
-const INTERNAL_ROUTES = [
-  { label: '— Tidak ada (Gunakan Platform Eksternal / Bahan Ajar) —', value: '' },
-  { label: 'Calistung Interaktif (/calistung)', value: '/calistung' },
-  { label: 'Shalat Kids Seflow (/shalat)', value: '/shalat' },
-  { label: 'Ngaji Kids Lentera Iqro (/ngaji)', value: '/ngaji' },
-];
+const CAT_META: Record<Module['category'], { label: string; color: string; bg: string }> = {
+  calistung: { label: 'Calistung', color: '#16793B', bg: '#DCFCE7' },
+  shalat: { label: 'Shalat Kids', color: '#0F766E', bg: '#CCFBF1' },
+  ngaji: { label: 'Ngaji Kids', color: '#5B21B6', bg: '#EDE9FE' },
+  tahsin: { label: 'Tahsin', color: '#B45309', bg: '#FEF3C7' },
+  umum: { label: 'Tematik / Umum', color: '#1D4ED8', bg: '#DBEAFE' },
+};
+
+/* ==================== 1. DASHBOARD OVERVIEW ==================== */
+function DashboardHome() {
+  const admin = useAdminSession();
+  const modules = useModules();
+  const platforms = usePlatforms();
+  const peserta = usePeserta();
+  const accounts = useUserAccounts();
+  const raports = useRaport();
+
+  const totalStudents = Math.max(peserta.length, accounts.length);
+  const avgScore = raports.length
+    ? Math.round(raports.reduce((a, r) => a + r.score, 0) / raports.length)
+    : 91;
+
+  return (
+    <div className="adm-page">
+      <section className="adm-welcome">
+        <div>
+          <span className="adm-eyebrow">Dashboard Pendidik EduGrow</span>
+          <h1>Selamat bertugas, {admin?.name.split(',')[0] ?? 'Admin'}!</h1>
+          <p>Kelola modul belajar, tautan bahan ajar, platform eksternal klien, serta pantau perkembangan siswa dari satu tempat.</p>
+        </div>
+        <div className="adm-quick-btns">
+          <Link to="/admin/modul?new=1" className="adm-btn is-primary">
+            <Icon name="plus" size={17} /> Tambah Modul
+          </Link>
+          <Link to="/admin/peserta" className="adm-btn is-soft">
+            <Icon name="users" size={17} /> Data Siswa
+          </Link>
+        </div>
+      </section>
+
+      <section className="adm-stats-row">
+        <div className="adm-stat-card is-blue">
+          <div className="adm-stat-icon"><Icon name="users" size={22} /></div>
+          <div>
+            <span>Siswa Terdaftar</span>
+            <strong>{totalStudents}</strong>
+            <small>{accounts.length} akun login aktif</small>
+          </div>
+        </div>
+        <div className="adm-stat-card is-green">
+          <div className="adm-stat-icon"><Icon name="bag" size={22} /></div>
+          <div>
+            <span>Modul Tayang</span>
+            <strong>{modules.filter((m) => m.published).length}</strong>
+            <small>Dari {modules.length} total modul</small>
+          </div>
+        </div>
+        <div className="adm-stat-card is-purple">
+          <div className="adm-stat-icon"><Icon name="out" size={22} /></div>
+          <div>
+            <span>Platform Eksternal</span>
+            <strong>{platforms.length}</strong>
+            <small>Terhubung tombol Back</small>
+          </div>
+        </div>
+        <div className="adm-stat-card is-amber">
+          <div className="adm-stat-icon"><Icon name="trophy" size={22} /></div>
+          <div>
+            <span>Rata-Rata Skor</span>
+            <strong>{avgScore}/100</strong>
+            <small>{raports.length} raport tersimpan di perangkat ini</small>
+          </div>
+        </div>
+      </section>
+
+      <div className="adm-overview-grid">
+        <section className="adm-panel">
+          <div className="adm-panel-head">
+            <h2>Modul Pembelajaran Aktif</h2>
+            <Link to="/admin/modul" className="adm-link">Kelola semua →</Link>
+          </div>
+          <div className="adm-compact-list">
+            {modules.slice(0, 4).map((m) => {
+              const cm = CAT_META[m.category];
+              return (
+                <div key={m.id} className="adm-compact-row">
+                  <div>
+                    <span className="adm-pill" style={{ background: cm.bg, color: cm.color }}>{cm.label}</span>
+                    <strong>{m.title}</strong>
+                    <small>Usia {m.ages.join(', ')} thn · {m.materials.length} link bahan ajar</small>
+                  </div>
+                  <span className={`adm-status-dot ${m.published ? 'is-live' : ''}`}>
+                    {m.published ? 'Tayang' : 'Draf'}
+                  </span>
+                </div>
+              );
+            })}
+          </div>
+        </section>
+
+        <section className="adm-panel">
+          <div className="adm-panel-head">
+            <h2>Akun Siswa Terbaru</h2>
+            <Link to="/admin/peserta" className="adm-link">Lihat semua →</Link>
+          </div>
+          <div className="adm-compact-list">
+            {accounts.slice(0, 4).map((u) => (
+              <div key={u.id} className="adm-compact-row is-user">
+                <AvatarArt id={u.avatar} size={40} />
+                <div className="adm-grow">
+                  <strong>{u.name}</strong>
+                  <small>@{u.username} · Usia {u.age} thn {u.parentName ? `· ${u.parentName}` : ''}</small>
+                </div>
+                <span className="adm-pill">Aktif</span>
+              </div>
+            ))}
+          </div>
+        </section>
+      </div>
+    </div>
+  );
+}
+
+/* ==================== 2. MODUL & BAHAN AJAR (GUIDED UX) ==================== */
+type DestKind = 'internal' | 'external' | 'materials';
 
 function ModulManager() {
   const modules = useModules();
   const platforms = usePlatforms();
-  const emptyForm = (): Omit<Module, 'id' | 'updatedAt'> & { id?: string } => ({
+  const [search, setSearch] = useState('');
+  const [catFilter, setCatFilter] = useState<'all' | Module['category']>('all');
+  const [editing, setEditing] = useState<boolean>(() => new URLSearchParams(window.location.search).get('new') === '1');
+  const [toast, setToast] = useState('');
+
+  const emptyForm = () => ({
+    id: '' as string,
     title: '',
-    category: 'calistung',
-    ages: ['4-5', '6-7'],
+    category: 'calistung' as Module['category'],
+    ages: ['4-5', '6-7'] as AgeGroup[],
     summary: '',
-    internalPath: '',
-    platformId: '',
-    materials: [{ label: '', url: '' }],
+    destKind: 'internal' as DestKind,
+    internalPath: '/calistung',
+    platformId: platforms[0]?.id ?? '',
+    materials: [{ label: '', url: '' }] as Material[],
     published: true,
   });
 
   const [form, setForm] = useState(emptyForm);
-  const [notice, setNotice] = useState('');
+
+  const openNew = () => {
+    setForm(emptyForm());
+    setEditing(true);
+  };
+
+  const openEdit = (m: Module) => {
+    const destKind: DestKind = m.platformId ? 'external' : m.internalPath ? 'internal' : 'materials';
+    setForm({
+      id: m.id,
+      title: m.title,
+      category: m.category,
+      ages: m.ages,
+      summary: m.summary,
+      destKind,
+      internalPath: m.internalPath || '/calistung',
+      platformId: m.platformId || platforms[0]?.id || '',
+      materials: m.materials.length ? m.materials : [{ label: '', url: '' }],
+      published: m.published,
+    });
+    setEditing(true);
+  };
+
+  const togglePublish = (m: Module) => {
+    saveModules(modules.map((x) => (x.id === m.id ? { ...x, published: !x.published } : x)));
+  };
 
   const toggleAge = (a: AgeGroup) =>
     setForm((f) => ({
@@ -65,485 +222,676 @@ function ModulManager() {
       .filter((m) => m.url.length > 0);
 
     const item: Module = {
-      id: form.id ?? `m-${uid()}`,
+      id: form.id || `m-${uid()}`,
       title: form.title.trim(),
       category: form.category,
       ages: form.ages,
       summary: form.summary.trim(),
-      internalPath: form.internalPath || undefined,
-      platformId: form.platformId || undefined,
+      internalPath: form.destKind === 'internal' ? form.internalPath : undefined,
+      platformId: form.destKind === 'external' ? form.platformId : undefined,
       materials: cleanMaterials,
       published: form.published,
       updatedAt: new Date().toISOString(),
     };
 
-    const next = form.id ? modules.map((m) => (m.id === form.id ? item : m)) : [item, ...modules];
-    saveModules(next);
-    setForm(emptyForm());
-    setNotice(`Modul “${item.title}” tersimpan.`);
+    saveModules(form.id ? modules.map((m) => (m.id === form.id ? item : m)) : [item, ...modules]);
+    setEditing(false);
+    setToast(`Modul “${item.title}” berhasil disimpan.`);
   };
 
-  const editItem = (m: Module) => {
-    setForm({
-      id: m.id,
-      title: m.title,
-      category: m.category,
-      ages: m.ages,
-      summary: m.summary,
-      internalPath: m.internalPath ?? '',
-      platformId: m.platformId ?? '',
-      materials: m.materials.length ? m.materials : [{ label: '', url: '' }],
-      published: m.published,
-    });
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  };
+  const shown = modules.filter(
+    (m) =>
+      (catFilter === 'all' || m.category === catFilter) &&
+      (m.title.toLowerCase().includes(search.toLowerCase()) || m.summary.toLowerCase().includes(search.toLowerCase())),
+  );
 
   return (
-    <div className="adm-split">
-      <form className="adm-card adm-form" onSubmit={onSave}>
-        <div className="adm-card-head">
-          <h2>{form.id ? 'Edit Modul Pembelajaran' : 'Input Modul & Bahan Ajar Baru'}</h2>
-          {form.id && (
-            <button type="button" className="adm-btn-ghost" onClick={() => setForm(emptyForm())}>
-              Batal Edit
-            </button>
-          )}
+    <div className="adm-page">
+      <div className="adm-page-head">
+        <div>
+          <h1>Modul & Link Bahan Ajar</h1>
+          <p>Atur materi yang tampil di halaman Tas Modul Anak beserta lampiran PDF, Video, atau pengalihan platform klien.</p>
         </div>
+        {!editing && (
+          <button type="button" className="adm-btn is-primary" onClick={openNew}>
+            <Icon name="plus" size={18} /> Tambah Modul Baru
+          </button>
+        )}
+      </div>
 
-        {notice && <p className="adm-toast" role="status">{notice}</p>}
+      {toast && <div className="adm-toast" role="status">{toast}</div>}
 
-        <label className="adm-field">
-          <span>Judul Modul *</span>
-          <input
-            value={form.title}
-            onChange={(e) => setForm({ ...form, title: e.target.value })}
-            placeholder="Contoh: Mengenal Huruf Vokal & Angka 1–10"
-            required
-          />
-        </label>
+      {editing ? (
+        <form className="adm-panel adm-wizard" onSubmit={onSave}>
+          <div className="adm-panel-head">
+            <h2>{form.id ? 'Edit Modul Pembelajaran' : 'Buat Modul Pembelajaran Baru'}</h2>
+            <button type="button" className="adm-btn is-soft" onClick={() => setEditing(false)}>
+              Kembali ke Daftar
+            </button>
+          </div>
 
-        <div className="adm-row2">
-          <label className="adm-field">
-            <span>Kategori</span>
-            <select value={form.category} onChange={(e) => setForm({ ...form, category: e.target.value as Module['category'] })}>
-              <option value="calistung">Calistung</option>
-              <option value="shalat">Shalat Kids</option>
-              <option value="ngaji">Ngaji Kids</option>
-              <option value="tahsin">Tahsin</option>
-              <option value="umum">Umum / Tematik</option>
-            </select>
-          </label>
+          {/* Step 1 */}
+          <div className="adm-step-block">
+            <span className="adm-step-num">Langkah 1 · Identitas Modul</span>
+            <div className="adm-grid-2">
+              <label className="adm-input">
+                <span>Judul Modul *</span>
+                <input
+                  value={form.title}
+                  onChange={(e) => setForm({ ...form, title: e.target.value })}
+                  placeholder="Contoh: Mengenal Huruf & Angka Ceria"
+                  required
+                />
+              </label>
 
-          <div className="adm-field">
-            <span>Rentang Usia Anak</span>
-            <div className="adm-checks">
-              {AGE_OPTS.map((a) => (
-                <label key={a} className="adm-check">
-                  <input type="checkbox" checked={form.ages.includes(a)} onChange={() => toggleAge(a)} />
-                  <span>{a} thn</span>
-                </label>
+              <label className="adm-input">
+                <span>Kategori Pelajaran</span>
+                <select value={form.category} onChange={(e) => setForm({ ...form, category: e.target.value as Module['category'] })}>
+                  {Object.entries(CAT_META).map(([k, v]) => (
+                    <option key={k} value={k}>{v.label}</option>
+                  ))}
+                </select>
+              </label>
+            </div>
+
+            <div className="adm-input">
+              <span>Rentang Usia yang Sesuai (bisa pilih lebih dari satu)</span>
+              <div className="adm-chip-group">
+                {AGE_OPTS.map((a) => (
+                  <button
+                    type="button"
+                    key={a}
+                    className={`adm-choice-chip ${form.ages.includes(a) ? 'is-on' : ''}`}
+                    onClick={() => toggleAge(a)}
+                  >
+                    {form.ages.includes(a) ? '✓ ' : ''}Usia {a} Tahun
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <label className="adm-input">
+              <span>Deskripsi Singkat untuk Anak & Orang Tua *</span>
+              <textarea
+                rows={2}
+                value={form.summary}
+                onChange={(e) => setForm({ ...form, summary: e.target.value })}
+                placeholder="Ceritakan apa yang akan dipelajari di modul ini…"
+                required
+              />
+            </label>
+          </div>
+
+          {/* Step 2 */}
+          <div className="adm-step-block">
+            <span className="adm-step-num">Langkah 2 · Tujuan Saat Anak Menekan Tombol Mulai</span>
+            <div className="adm-radio-cards">
+              <button
+                type="button"
+                className={`adm-radio-card ${form.destKind === 'internal' ? 'is-on' : ''}`}
+                onClick={() => setForm({ ...form, destKind: 'internal' })}
+              >
+                <strong>Fitur Interaktif EduGrow</strong>
+                <small>Arahkan langsung ke latihan Calistung, Shalat Kids, atau Ngaji Kids.</small>
+              </button>
+              <button
+                type="button"
+                className={`adm-radio-card ${form.destKind === 'external' ? 'is-on' : ''}`}
+                onClick={() => setForm({ ...form, destKind: 'external' })}
+              >
+                <strong>Platform Eksternal Klien</strong>
+                <small>Buka web/aplikasi eksternal klien lengkap dengan tombol Back ke EduGrow.</small>
+              </button>
+              <button
+                type="button"
+                className={`adm-radio-card ${form.destKind === 'materials' ? 'is-on' : ''}`}
+                onClick={() => setForm({ ...form, destKind: 'materials' })}
+              >
+                <strong>Khusus Bahan Ajar</strong>
+                <small>Hanya menampilkan daftar tautan PDF / Video / Lembar Kerja di bawah.</small>
+              </button>
+            </div>
+
+            {form.destKind === 'internal' && (
+              <label className="adm-input">
+                <span>Pilih Halaman Interaktif Tujuan</span>
+                <select value={form.internalPath} onChange={(e) => setForm({ ...form, internalPath: e.target.value })}>
+                  <option value="/calistung">Calistung (Baca, Tulis, Hitung — 3 Mode)</option>
+                  <option value="/shalat">Shalat Kids (Alur Berurutan + Kamera AI)</option>
+                  <option value="/ngaji">Ngaji Kids (Lentera Iqro 5 Jilid)</option>
+                </select>
+              </label>
+            )}
+
+            {form.destKind === 'external' && (
+              <label className="adm-input">
+                <span>Pilih Platform Eksternal Klien</span>
+                <select value={form.platformId} onChange={(e) => setForm({ ...form, platformId: e.target.value })}>
+                  {platforms.map((p) => (
+                    <option key={p.id} value={p.id}>{p.name} ({p.url})</option>
+                  ))}
+                </select>
+              </label>
+            )}
+          </div>
+
+          {/* Step 3 */}
+          <div className="adm-step-block">
+            <span className="adm-step-num">Langkah 3 · Lampiran Link Bahan Ajar (Opsional)</span>
+            <div className="adm-mat-stack">
+              {form.materials.map((mt, i) => (
+                <div key={i} className="adm-mat-line">
+                  <input
+                    value={mt.label}
+                    onChange={(e) => updateMat(i, { label: e.target.value })}
+                    placeholder="Judul bahan (mis. Buku PDF Iqro / Video Lagu)"
+                  />
+                  <input
+                    type="url"
+                    value={mt.url}
+                    onChange={(e) => updateMat(i, { url: e.target.value })}
+                    placeholder="https://..."
+                  />
+                  <button
+                    type="button"
+                    className="adm-del-btn"
+                    aria-label="Hapus link"
+                    onClick={() =>
+                      setForm((f) => ({
+                        ...f,
+                        materials: f.materials.length > 1 ? f.materials.filter((_, idx) => idx !== i) : [{ label: '', url: '' }],
+                      }))
+                    }
+                  >
+                    <Icon name="trash" size={17} />
+                  </button>
+                </div>
+              ))}
+            </div>
+            <button
+              type="button"
+              className="adm-btn is-soft"
+              onClick={() => setForm((f) => ({ ...f, materials: [...f.materials, { label: '', url: '' }] }))}
+            >
+              <Icon name="plus" size={16} /> Tambah Baris Bahan Ajar
+            </button>
+          </div>
+
+          <div className="adm-wizard-foot">
+            <label className="adm-switch-label">
+              <input
+                type="checkbox"
+                checked={form.published}
+                onChange={(e) => setForm({ ...form, published: e.target.checked })}
+              />
+              <span>Langsung tayangkan di halaman Modul Anak</span>
+            </label>
+
+            <div className="adm-quick-btns">
+              <button type="button" className="adm-btn is-soft" onClick={() => setEditing(false)}>
+                Batal
+              </button>
+              <button type="submit" className="adm-btn is-primary">
+                <Icon name="check" size={18} /> Simpan Modul
+              </button>
+            </div>
+          </div>
+        </form>
+      ) : (
+        <>
+          <div className="adm-filter-bar">
+            <input
+              className="adm-search"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder="Cari judul atau isi modul…"
+            />
+            <div className="adm-chip-group">
+              <button
+                type="button"
+                className={`adm-choice-chip ${catFilter === 'all' ? 'is-on' : ''}`}
+                onClick={() => setCatFilter('all')}
+              >
+                Semua ({modules.length})
+              </button>
+              {Object.entries(CAT_META).map(([k, v]) => (
+                <button
+                  type="button"
+                  key={k}
+                  className={`adm-choice-chip ${catFilter === k ? 'is-on' : ''}`}
+                  onClick={() => setCatFilter(k as Module['category'])}
+                >
+                  {v.label}
+                </button>
               ))}
             </div>
           </div>
-        </div>
 
-        <label className="adm-field">
-          <span>Ringkasan Modul (ditampilkan ke anak & orang tua)</span>
-          <textarea
-            rows={3}
-            value={form.summary}
-            onChange={(e) => setForm({ ...form, summary: e.target.value })}
-            placeholder="Jelaskan secara singkat kegiatan belajar di modul ini…"
-            required
-          />
-        </label>
-
-        <div className="adm-row2">
-          <label className="adm-field">
-            <span>Fitur Internal EduGrow (opsional)</span>
-            <select value={form.internalPath} onChange={(e) => setForm({ ...form, internalPath: e.target.value })}>
-              {INTERNAL_ROUTES.map((r) => (
-                <option key={r.value} value={r.value}>{r.label}</option>
-              ))}
-            </select>
-          </label>
-
-          <label className="adm-field">
-            <span>Pengalihan Platform Eksternal Klien (opsional)</span>
-            <select value={form.platformId} onChange={(e) => setForm({ ...form, platformId: e.target.value })}>
-              <option value="">— Tidak dialihkan —</option>
-              {platforms.map((p) => (
-                <option key={p.id} value={p.id}>{p.name}</option>
-              ))}
-            </select>
-          </label>
-        </div>
-
-        <fieldset className="adm-fieldset">
-          <legend>Link Bahan Ajar (PDF, Video, Google Drive, Lembar Kerja)</legend>
-          {form.materials.map((mt, i) => (
-            <div key={i} className="adm-mat-row">
-              <input
-                value={mt.label}
-                onChange={(e) => updateMat(i, { label: e.target.value })}
-                placeholder="Nama bahan (mis. Modul PDF Jilid 1)"
-              />
-              <input
-                type="url"
-                value={mt.url}
-                onChange={(e) => updateMat(i, { url: e.target.value })}
-                placeholder="https://..."
-              />
-              <button
-                type="button"
-                className="adm-icon-btn"
-                aria-label="Hapus baris bahan ajar"
-                onClick={() =>
-                  setForm((f) => ({
-                    ...f,
-                    materials: f.materials.length > 1 ? f.materials.filter((_, idx) => idx !== i) : [{ label: '', url: '' }],
-                  }))
-                }
-              >
-                <Icon name="trash" size={18} />
-              </button>
-            </div>
-          ))}
-          <button
-            type="button"
-            className="adm-btn-ghost"
-            onClick={() => setForm((f) => ({ ...f, materials: [...f.materials, { label: '', url: '' }] }))}
-          >
-            <Icon name="plus" size={16} /> Tambah Link Bahan Ajar
-          </button>
-        </fieldset>
-
-        <label className="adm-check">
-          <input type="checkbox" checked={form.published} onChange={(e) => setForm({ ...form, published: e.target.checked })} />
-          <span>Tampilkan langsung di halaman Tas Modul Anak</span>
-        </label>
-
-        <button type="submit" className="adm-btn-primary">
-          <Icon name="check" size={18} /> {form.id ? 'Simpan Perubahan Modul' : 'Tambahkan Modul'}
-        </button>
-      </form>
-
-      <section className="adm-card">
-        <div className="adm-card-head">
-          <h2>Daftar Modul ({modules.length})</h2>
-          <Link to="/modul" className="adm-btn-ghost">Lihat di Tampilan Anak</Link>
-        </div>
-
-        <div className="adm-list">
-          {modules.map((m) => {
-            const plat = platforms.find((p) => p.id === m.platformId);
-            return (
-              <article key={m.id} className="adm-item">
-                <div className="adm-item-main">
-                  <div className="adm-badges">
-                    <span className={`adm-tag tag-${m.category}`}>{m.category}</span>
-                    <span className="adm-tag">Usia {m.ages.join(', ')}</span>
-                    {!m.published && <span className="adm-tag is-draft">Draf</span>}
+          <div className="adm-cards-grid">
+            {shown.map((m) => {
+              const cm = CAT_META[m.category];
+              const plat = platforms.find((p) => p.id === m.platformId);
+              return (
+                <article key={m.id} className="adm-mod-card">
+                  <div className="adm-mod-top">
+                    <span className="adm-pill" style={{ background: cm.bg, color: cm.color }}>{cm.label}</span>
+                    <button
+                      type="button"
+                      className={`adm-toggle-pill ${m.published ? 'is-live' : ''}`}
+                      onClick={() => togglePublish(m)}
+                      title="Klik untuk mengubah status tayang"
+                    >
+                      {m.published ? '● Tayang' : '○ Draf'}
+                    </button>
                   </div>
+
                   <h3>{m.title}</h3>
                   <p>{m.summary}</p>
-                  <div className="adm-links-meta">
-                    {m.internalPath && <span>Rute: <code>{m.internalPath}</code></span>}
-                    {plat && (
-                      <Link to={`/jelajah/${plat.id}?from=/admin`}>
-                        Platform: {plat.name} ↗
-                      </Link>
-                    )}
-                    <span>{m.materials.length} link bahan ajar</span>
+
+                  <div className="adm-mod-meta">
+                    <span>👶 Usia {m.ages.join(', ')} thn</span>
+                    <span>📎 {m.materials.length} bahan ajar</span>
+                    {m.internalPath && <span>🎯 Fitur: {m.internalPath}</span>}
+                    {plat && <span>🌐 Platform: {plat.name}</span>}
                   </div>
-                </div>
-                <div className="adm-item-actions">
-                  <button type="button" className="adm-btn-ghost" onClick={() => editItem(m)}>
-                    <Icon name="edit" size={16} /> Edit
-                  </button>
-                  <button
-                    type="button"
-                    className="adm-btn-ghost is-danger"
-                    onClick={() => saveModules(modules.filter((x) => x.id !== m.id))}
-                  >
-                    <Icon name="trash" size={16} /> Hapus
-                  </button>
-                </div>
-              </article>
-            );
-          })}
-        </div>
-      </section>
+
+                  <div className="adm-mod-actions">
+                    <button type="button" className="adm-btn is-soft" onClick={() => openEdit(m)}>
+                      <Icon name="edit" size={16} /> Edit Modul
+                    </button>
+                    <button
+                      type="button"
+                      className="adm-btn is-danger-soft"
+                      onClick={() => saveModules(modules.filter((x) => x.id !== m.id))}
+                    >
+                      <Icon name="trash" size={16} /> Hapus
+                    </button>
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+        </>
+      )}
     </div>
   );
 }
 
+/* ==================== 3. EXTERNAL CLIENT PLATFORMS ==================== */
 function PlatformManager() {
   const platforms = usePlatforms();
+  const [showForm, setShowForm] = useState(false);
+  const [editId, setEditId] = useState<string | null>(null);
   const [name, setName] = useState('');
   const [url, setUrl] = useState('');
   const [note, setNote] = useState('');
-  const [editId, setEditId] = useState<string | null>(null);
+
+  const openNew = () => {
+    setEditId(null);
+    setName('');
+    setUrl('');
+    setNote('');
+    setShowForm(true);
+  };
 
   const onSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!name.trim() || !url.trim()) return;
     const item: Platform = { id: editId ?? uid(), name: name.trim(), url: url.trim(), note: note.trim() };
-    savePlatforms(editId ? platforms.map((p) => (p.id === editId ? item : p)) : [...platforms, item]);
-    setName('');
-    setUrl('');
-    setNote('');
-    setEditId(null);
+    savePlatforms(editId ? platforms.map((p) => (p.id === editId ? item : p)) : [item, ...platforms]);
+    setShowForm(false);
   };
 
   return (
-    <div className="adm-split">
-      <form className="adm-card adm-form" onSubmit={onSubmit}>
-        <h2>{editId ? 'Edit Platform Eksternal' : 'Tambah Platform Eksternal Klien'}</h2>
-        <p className="adm-help">
-          Setiap platform yang didaftarkan di sini otomatis dibuka lewat jembatan <code>/jelajah/:id</code> yang memiliki bar
-          <strong> “Kembali ke EduGrow”</strong> tetap di bagian atas layar.
-        </p>
-        <label className="adm-field">
-          <span>Nama Platform *</span>
-          <input value={name} onChange={(e) => setName(e.target.value)} placeholder="Mis. Portal Kuis Sekolah / LMS Klien" required />
-        </label>
-        <label className="adm-field">
-          <span>URL Tujuan (https://) *</span>
-          <input type="url" value={url} onChange={(e) => setUrl(e.target.value)} placeholder="https://..." required />
-        </label>
-        <label className="adm-field">
-          <span>Catatan Pendamping</span>
-          <input value={note} onChange={(e) => setNote(e.target.value)} placeholder="Keterangan singkat penggunaan platform" />
-        </label>
-        <div className="adm-btn-row">
-          <button type="submit" className="adm-btn-primary">
-            <Icon name="check" size={18} /> {editId ? 'Simpan' : 'Tambah Platform'}
+    <div className="adm-page">
+      <div className="adm-page-head">
+        <div>
+          <h1>Platform Eksternal Klien</h1>
+          <p>Setiap tautan yang ditambahkan otomatis dibungkus dengan bar navigasi <strong>“Kembali ke EduGrow”</strong> saat dibuka siswa.</p>
+        </div>
+        {!showForm && (
+          <button type="button" className="adm-btn is-primary" onClick={openNew}>
+            <Icon name="plus" size={18} /> Hubungkan Platform Baru
           </button>
-          {editId && (
-            <button type="button" className="adm-btn-ghost" onClick={() => { setEditId(null); setName(''); setUrl(''); setNote(''); }}>
-              Batal
-            </button>
-          )}
-        </div>
-      </form>
+        )}
+      </div>
 
-      <section className="adm-card">
-        <h2>Platform Terdaftar ({platforms.length})</h2>
-        <div className="adm-list">
-          {platforms.map((p) => (
-            <article key={p.id} className="adm-item">
-              <div className="adm-item-main">
-                <h3>{p.name}</h3>
-                <p>{p.note || 'Tanpa catatan'}</p>
-                <code>{p.url}</code>
-              </div>
-              <div className="adm-item-actions">
-                <Link to={`/jelajah/${p.id}?from=/admin/platform`} className="adm-btn-ghost">
-                  <Icon name="out" size={16} /> Tes + Tombol Back
-                </Link>
-                <button
-                  type="button"
-                  className="adm-btn-ghost"
-                  onClick={() => { setEditId(p.id); setName(p.name); setUrl(p.url); setNote(p.note); }}
-                >
-                  Edit
-                </button>
-                <button
-                  type="button"
-                  className="adm-btn-ghost is-danger"
-                  onClick={() => savePlatforms(platforms.filter((x) => x.id !== p.id))}
-                >
-                  Hapus
-                </button>
-              </div>
-            </article>
-          ))}
-        </div>
-      </section>
+      {showForm && (
+        <form className="adm-panel adm-wizard" onSubmit={onSubmit}>
+          <div className="adm-panel-head">
+            <h2>{editId ? 'Edit Platform Eksternal' : 'Tambah Platform Eksternal Klien'}</h2>
+            <button type="button" className="adm-btn is-soft" onClick={() => setShowForm(false)}>Tutup</button>
+          </div>
+          <div className="adm-grid-2">
+            <label className="adm-input">
+              <span>Nama Platform / Layanan *</span>
+              <input value={name} onChange={(e) => setName(e.target.value)} placeholder="Mis. Edugrow Tahsin / Portal Kuis" required />
+            </label>
+            <label className="adm-input">
+              <span>Alamat URL Lengkap (https://) *</span>
+              <input type="url" value={url} onChange={(e) => setUrl(e.target.value)} placeholder="https://..." required />
+            </label>
+          </div>
+          <label className="adm-input">
+            <span>Keterangan Singkat</span>
+            <input value={note} onChange={(e) => setNote(e.target.value)} placeholder="Penjelasan fungsi platform bagi siswa/guru" />
+          </label>
+          <div className="adm-quick-btns">
+            <button type="submit" className="adm-btn is-primary">
+              <Icon name="check" size={17} /> Simpan Platform
+            </button>
+            <button type="button" className="adm-btn is-soft" onClick={() => setShowForm(false)}>Batal</button>
+          </div>
+        </form>
+      )}
+
+      <div className="adm-cards-grid">
+        {platforms.map((p) => (
+          <article key={p.id} className="adm-mod-card">
+            <div className="adm-mod-top">
+              <span className="adm-pill" style={{ background: '#E0F2FE', color: '#0369A1' }}>Platform Klien</span>
+            </div>
+            <h3>{p.name}</h3>
+            <p>{p.note || 'Terhubung ke jembatan eksternal EduGrow.'}</p>
+            <code className="adm-url-code">{p.url}</code>
+            <div className="adm-mod-actions">
+              <Link to={`/jelajah/${p.id}?from=/admin/platform`} className="adm-btn is-primary">
+                <Icon name="out" size={16} /> Tes Buka + Tombol Back
+              </Link>
+              <button
+                type="button"
+                className="adm-btn is-soft"
+                onClick={() => { setEditId(p.id); setName(p.name); setUrl(p.url); setNote(p.note); setShowForm(true); }}
+              >
+                Edit
+              </button>
+              <button
+                type="button"
+                className="adm-btn is-danger-soft"
+                onClick={() => savePlatforms(platforms.filter((x) => x.id !== p.id))}
+              >
+                Hapus
+              </button>
+            </div>
+          </article>
+        ))}
+      </div>
     </div>
   );
 }
 
+/* ==================== 4. DATA SISWA & AKUN PESERTA ==================== */
 function PesertaViewer() {
   const peserta = usePeserta();
-  const raports = useRaport();
-  const modules = useModules();
+  const accounts = useUserAccounts();
   const [q, setQ] = useState('');
   const [ageFilter, setAgeFilter] = useState<'all' | AgeGroup>('all');
-  const [newName, setNewName] = useState('');
-  const [newAge, setNewAge] = useState<AgeGroup>('6-7');
+  const [adding, setAdding] = useState(false);
 
-  const filtered = peserta.filter(
-    (p) => (ageFilter === 'all' || p.age === ageFilter) && p.name.toLowerCase().includes(q.toLowerCase()),
-  );
+  // Quick register student account from Admin
+  const [sName, setSName] = useState('');
+  const [sUser, setSUser] = useState('');
+  const [sPin, setSPin] = useState('1234');
+  const [sAge, setSAge] = useState<AgeGroup>('6-7');
+  const [sAvatar, setSAvatar] = useState('kucing');
+  const [msg, setMsg] = useState('');
 
-  const addManualPeserta = (e: React.FormEvent) => {
+  // Merge accounts + peserta cleanly
+  const rows = useMemo(() => {
+    const map = new Map<string, {
+      id: string;
+      name: string;
+      username?: string;
+      parentName?: string;
+      age: AgeGroup;
+      avatar: string;
+      lastActive: string;
+      cal: number;
+      sha: number;
+      nga: number;
+    }>();
+
+    peserta.forEach((p) => {
+      const getAvg = (a: 'calistung' | 'shalat' | 'ngaji') => p.summary?.find((s) => s.area === a)?.avg ?? 0;
+      map.set(p.id, {
+        id: p.id,
+        name: p.name,
+        age: p.age,
+        avatar: p.avatar,
+        lastActive: p.lastActive.slice(0, 10),
+        cal: getAvg('calistung'),
+        sha: getAvg('shalat'),
+        nga: getAvg('ngaji'),
+      });
+    });
+
+    accounts.forEach((u) => {
+      const ex = map.get(u.id);
+      map.set(u.id, {
+        id: u.id,
+        name: u.name,
+        username: u.username,
+        parentName: u.parentName,
+        age: u.age,
+        avatar: u.avatar,
+        lastActive: ex?.lastActive ?? u.createdAt.slice(0, 10),
+        cal: ex?.cal ?? 0,
+        sha: ex?.sha ?? 0,
+        nga: ex?.nga ?? 0,
+      });
+    });
+
+    return Array.from(map.values()).filter(
+      (r) =>
+        (ageFilter === 'all' || r.age === ageFilter) &&
+        (r.name.toLowerCase().includes(q.toLowerCase()) || (r.username ?? '').toLowerCase().includes(q.toLowerCase())),
+    );
+  }, [peserta, accounts, ageFilter, q]);
+
+  const createStudent = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!newName.trim()) return;
-    const now = new Date().toISOString();
-    const item: Peserta = {
-      id: uid(),
-      name: newName.trim(),
-      age: newAge,
-      avatar: '🧒',
-      createdAt: now,
-      lastActive: now,
-      source: 'impor',
-      summary: [
-        { area: 'calistung', sessions: 0, avg: 0 },
-        { area: 'shalat', sessions: 0, avg: 0 },
-        { area: 'ngaji', sessions: 0, avg: 0 },
-      ],
-    };
-    savePeserta([item, ...peserta]);
-    setNewName('');
+    const res = registerUser({
+      name: sName,
+      username: sUser,
+      password: sPin,
+      age: sAge,
+      avatar: sAvatar,
+    });
+    if (!res.ok) {
+      setMsg(res.error);
+      return;
+    }
+    setMsg(`Akun siswa ${res.user.name} (@${res.user.username}) berhasil dibuat!`);
+    setSName('');
+    setSUser('');
+    setAdding(false);
   };
 
   const downloadCsv = () => {
-    const header = 'Nama,Usia,Sumber,Terakhir Aktif,Sesi Calistung,Rata Calistung,Sesi Shalat,Rata Shalat,Sesi Ngaji,Rata Ngaji';
-    const rows = peserta.map((p) => {
-      const getS = (a: 'calistung' | 'shalat' | 'ngaji') => p.summary?.find((s) => s.area === a) ?? { sessions: 0, avg: 0 };
-      const c = getS('calistung');
-      const s = getS('shalat');
-      const n = getS('ngaji');
-      return `"${p.name.replace(/"/g, '""')}",${p.age},${p.source},${p.lastActive.slice(0, 10)},${c.sessions},${c.avg},${s.sessions},${s.avg},${n.sessions},${n.avg}`;
-    });
-    const blob = new Blob([[header, ...rows].join('\n')], { type: 'text/csv;charset=utf-8;' });
+    const header = 'Nama,Username,Usia,Rata Calistung,Rata Shalat,Rata Ngaji,Terakhir Aktif';
+    const csvRows = rows.map(
+      (r) => `"${r.name.replace(/"/g, '""')}",${r.username ?? '-'},${r.age},${r.cal},${r.sha},${r.nga},${r.lastActive}`,
+    );
+    const blob = new Blob([[header, ...csvRows].join('\n')], { type: 'text/csv;charset=utf-8;' });
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
-    a.download = `peserta-edugrow-${new Date().toISOString().slice(0, 10)}.csv`;
+    a.download = `data-siswa-edugrow-${new Date().toISOString().slice(0, 10)}.csv`;
     a.click();
   };
 
   return (
-    <div className="adm-stack">
-      <section className="adm-kpi-grid" aria-label="Ringkasan data pendukung">
-        <div className="adm-kpi">
-          <span>Total Peserta Terdata</span>
-          <strong>{peserta.length}</strong>
-          <small>Perangkat lokal & daftar kelas</small>
+    <div className="adm-page">
+      <div className="adm-page-head">
+        <div>
+          <h1>Data Siswa & Capaian Belajar</h1>
+          <p>Pantau daftar akun siswa terdaftar, kelompok usia, serta ringkasan nilai rata-rata tiap bidang belajar.</p>
         </div>
-        <div className="adm-kpi">
-          <span>Modul Aktif</span>
-          <strong>{modules.filter((m) => m.published).length}</strong>
-          <small>Dari {modules.length} total modul</small>
-        </div>
-        <div className="adm-kpi">
-          <span>Sesi Raport Lokal</span>
-          <strong>{raports.length}</strong>
-          <small>Tersimpan tanpa beban server</small>
-        </div>
-        <div className="adm-kpi">
-          <span>Rata-Rata Capaian</span>
-          <strong>{raports.length ? `${Math.round(raports.reduce((a, r) => a + r.score, 0) / raports.length)}/100` : '—'}</strong>
-          <small>Gabungan seluruh kegiatan</small>
-        </div>
-      </section>
-
-      <section className="adm-card">
-        <div className="adm-card-head">
-          <h2>Data Peserta & Rekap Capaian</h2>
-          <button type="button" className="adm-btn-ghost" onClick={downloadCsv} disabled={!peserta.length}>
-            Unduh CSV Kelas
+        <div className="adm-quick-btns">
+          <button type="button" className="adm-btn is-soft" onClick={downloadCsv} disabled={!rows.length}>
+            Unduh CSV
+          </button>
+          <button type="button" className="adm-btn is-primary" onClick={() => setAdding((a) => !a)}>
+            <Icon name="plus" size={18} /> Buat Akun Siswa
           </button>
         </div>
+      </div>
 
-        <div className="adm-toolbar">
-          <input
-            value={q}
-            onChange={(e) => setQ(e.target.value)}
-            placeholder="Cari nama peserta…"
-            aria-label="Cari nama peserta"
-          />
-          <select value={ageFilter} onChange={(e) => setAgeFilter(e.target.value as 'all' | AgeGroup)} aria-label="Filter kelompok usia">
-            <option value="all">Semua Usia</option>
-            {AGE_OPTS.map((a) => (
-              <option key={a} value={a}>Usia {a} tahun</option>
-            ))}
-          </select>
+      {msg && <div className="adm-toast">{msg}</div>}
 
-          <form className="adm-inline-add" onSubmit={addManualPeserta}>
-            <input value={newName} onChange={(e) => setNewName(e.target.value)} placeholder="Tambah peserta kelas…" />
-            <select value={newAge} onChange={(e) => setNewAge(e.target.value as AgeGroup)}>
-              {AGE_OPTS.map((a) => (
-                <option key={a} value={a}>{a} thn</option>
-              ))}
-            </select>
-            <button type="submit" className="adm-btn-primary">
-              <Icon name="plus" size={16} /> Tambah
-            </button>
-          </form>
-        </div>
-
-        {filtered.length === 0 ? (
-          <p className="adm-help">Belum ada data peserta yang cocok. Saat anak membuat profil di Beranda atau guru menambahkan nama di atas, datanya muncul di sini.</p>
-        ) : (
-          <div className="adm-table-wrap">
-            <table className="adm-table">
-              <thead>
-                <tr>
-                  <th>Peserta</th>
-                  <th>Usia</th>
-                  <th>Sumber</th>
-                  <th>Calistung</th>
-                  <th>Shalat Kids</th>
-                  <th>Ngaji Kids</th>
-                  <th>Aktivitas Terakhir</th>
-                  <th></th>
-                </tr>
-              </thead>
-              <tbody>
-                {filtered.map((p) => {
-                  const cell = (area: 'calistung' | 'shalat' | 'ngaji') => {
-                    const s = p.summary?.find((x) => x.area === area);
-                    return s && s.sessions > 0 ? `${s.sessions}× (rata ${s.avg})` : '—';
-                  };
-                  return (
-                    <tr key={p.id}>
-                      <td><strong>{p.avatar} {p.name}</strong></td>
-                      <td>{p.age} thn</td>
-                      <td><span className="adm-tag">{p.source}</span></td>
-                      <td>{cell('calistung')}</td>
-                      <td>{cell('shalat')}</td>
-                      <td>{cell('ngaji')}</td>
-                      <td>{p.lastActive.slice(0, 10)}</td>
-                      <td>
-                        <button
-                          type="button"
-                          className="adm-icon-btn"
-                          aria-label={`Hapus ${p.name}`}
-                          onClick={() => savePeserta(peserta.filter((x) => x.id !== p.id))}
-                        >
-                          <Icon name="trash" size={16} />
-                        </button>
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
+      {adding && (
+        <form className="adm-panel adm-wizard" onSubmit={createStudent}>
+          <div className="adm-panel-head">
+            <h2>Daftarkan Akun Login Siswa Baru</h2>
+            <button type="button" className="adm-btn is-soft" onClick={() => setAdding(false)}>Tutup</button>
           </div>
-        )}
+          <div className="adm-grid-2">
+            <label className="adm-input">
+              <span>Nama Lengkap / Panggilan Siswa *</span>
+              <input value={sName} onChange={(e) => setSName(e.target.value)} placeholder="Contoh: Zahra Humaira" required />
+            </label>
+            <label className="adm-input">
+              <span>Username Login *</span>
+              <input value={sUser} onChange={(e) => setSUser(e.target.value)} placeholder="contoh: zahra01" required />
+            </label>
+            <label className="adm-input">
+              <span>PIN Login Siswa *</span>
+              <input value={sPin} onChange={(e) => setSPin(e.target.value)} placeholder="1234" required />
+            </label>
+            <label className="adm-input">
+              <span>Kelompok Usia</span>
+              <select value={sAge} onChange={(e) => setSAge(e.target.value as AgeGroup)}>
+                {AGE_OPTS.map((a) => (
+                  <option key={a} value={a}>Usia {a} Tahun</option>
+                ))}
+              </select>
+            </label>
+          </div>
+          <div className="adm-input">
+            <span>Karakter Avatar</span>
+            <div className="adm-chip-group">
+              {AVATAR_LIST.map((av) => (
+                <button
+                  type="button"
+                  key={av.id}
+                  className={`adm-choice-chip ${sAvatar === av.id ? 'is-on' : ''}`}
+                  onClick={() => setSAvatar(av.id)}
+                >
+                  {av.label}
+                </button>
+              ))}
+            </div>
+          </div>
+          <button type="submit" className="adm-btn is-primary">Simpan Akun Siswa</button>
+        </form>
+      )}
+
+      <div className="adm-filter-bar">
+        <input
+          className="adm-search"
+          value={q}
+          onChange={(e) => setQ(e.target.value)}
+          placeholder="Cari nama atau username siswa…"
+        />
+        <div className="adm-chip-group">
+          <button type="button" className={`adm-choice-chip ${ageFilter === 'all' ? 'is-on' : ''}`} onClick={() => setAgeFilter('all')}>
+            Semua Usia
+          </button>
+          {AGE_OPTS.map((a) => (
+            <button key={a} type="button" className={`adm-choice-chip ${ageFilter === a ? 'is-on' : ''}`} onClick={() => setAgeFilter(a)}>
+              {a} Tahun
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <section className="adm-panel">
+        <div className="adm-table-wrap">
+          <table className="adm-table">
+            <thead>
+              <tr>
+                <th>Siswa</th>
+                <th>Usia</th>
+                <th>Calistung</th>
+                <th>Shalat Kids</th>
+                <th>Ngaji Kids</th>
+                <th>Terakhir Aktif</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody>
+              {rows.map((r) => (
+                <tr key={r.id}>
+                  <td>
+                    <div className="adm-student-cell">
+                      <AvatarArt id={r.avatar} size={38} />
+                      <div>
+                        <strong>{r.name}</strong>
+                        <small>{r.username ? `@${r.username}` : 'Profil lokal'} {r.parentName ? `· ${r.parentName}` : ''}</small>
+                      </div>
+                    </div>
+                  </td>
+                  <td><span className="adm-pill">{r.age} thn</span></td>
+                  <td><ScoreBar val={r.cal} color="#22C55E" /></td>
+                  <td><ScoreBar val={r.sha} color="#14B8A6" /></td>
+                  <td><ScoreBar val={r.nga} color="#8B5CF6" /></td>
+                  <td>{r.lastActive}</td>
+                  <td>
+                    <button
+                      type="button"
+                      className="adm-del-btn"
+                      title="Hapus dari rekap peserta"
+                      onClick={() => savePeserta(peserta.filter((x) => x.id !== r.id))}
+                    >
+                      <Icon name="trash" size={16} />
+                    </button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       </section>
     </div>
   );
 }
 
+function ScoreBar({ val, color }: { val: number; color: string }) {
+  if (!val) return <span className="adm-muted">Belum mulai</span>;
+  return (
+    <div className="adm-scorebar">
+      <div className="adm-scorebar-track">
+        <div className="adm-scorebar-fill" style={{ width: `${val}%`, background: color }} />
+      </div>
+      <b>{val}</b>
+    </div>
+  );
+}
+
+/* ==================== 5. PENGATURAN & AKUN ADMIN ==================== */
 function PengaturanAdmin() {
   const settings = useSettings();
+  const admin = useAdminSession();
+
   const [teacher, setTeacher] = useState(settings.teacher);
   const [address, setAddress] = useState(settings.address);
   const [phone, setPhone] = useState(settings.phone);
-  const [pin, setPin] = useState('');
+
+  const [admName, setAdmName] = useState(admin?.name ?? settings.teacher);
+  const [admEmail, setAdmEmail] = useState(admin?.email ?? 'admin@edugrow.id');
+  const [admPass, setAdmPass] = useState('');
   const [msg, setMsg] = useState('');
 
-  const saveInfo = async (e: React.FormEvent) => {
+  const saveLembaga = (e: React.FormEvent) => {
     e.preventDefault();
-    const pinHash = pin.trim() ? await sha256(pin.trim()) : settings.pinHash;
-    saveSettings({ teacher: teacher.trim(), address: address.trim(), phone: phone.trim(), pinHash });
-    setPin('');
-    setMsg('Data pendukung & pengaturan berhasil disimpan.');
+    saveSettings({ ...settings, teacher: teacher.trim(), address: address.trim(), phone: phone.trim() });
+    setMsg('Informasi lembaga berhasil diperbarui.');
+  };
+
+  const saveAkun = (e: React.FormEvent) => {
+    e.preventDefault();
+    updateAdminCredentials({ name: admName, email: admEmail, newPassword: admPass });
+    setAdmPass('');
+    setMsg('Kredensial akun Admin berhasil diperbarui.');
   };
 
   const downloadBackup = () => {
@@ -560,59 +908,71 @@ function PengaturanAdmin() {
     file.text().then((txt) => {
       try {
         importAll(JSON.parse(txt));
-        setMsg('Data cadangan JSON berhasil dipulihkan.');
+        setMsg('Cadangan data JSON berhasil dipulihkan.');
       } catch {
-        setMsg('Format berkas JSON tidak valid.');
+        setMsg('Berkas JSON tidak valid.');
       }
     });
   };
 
   return (
-    <div className="adm-split">
-      <form className="adm-card adm-form" onSubmit={saveInfo}>
-        <h2>Data Pendukung Lembaga & Keamanan Portal</h2>
-        {msg && <p className="adm-toast">{msg}</p>}
-        <label className="adm-field">
-          <span>Penanggung Jawab / Pendidik</span>
-          <input value={teacher} onChange={(e) => setTeacher(e.target.value)} />
-        </label>
-        <label className="adm-field">
-          <span>Alamat Lembaga</span>
-          <input value={address} onChange={(e) => setAddress(e.target.value)} />
-        </label>
-        <label className="adm-field">
-          <span>Nomor WhatsApp / Kontak</span>
-          <input value={phone} onChange={(e) => setPhone(e.target.value)} />
-        </label>
-        <label className="adm-field">
-          <span>{settings.pinHash ? 'Ganti PIN Portal Admin (kosongkan jika tetap)' : 'Pasang PIN Portal Admin (opsional, mencegah anak masuk)'}</span>
-          <input type="password" value={pin} onChange={(e) => setPin(e.target.value)} placeholder="Contoh: 2468" maxLength={12} />
-        </label>
-        <div className="adm-btn-row">
-          <button type="submit" className="adm-btn-primary">Simpan Pengaturan</button>
-          {settings.pinHash && (
-            <button
-              type="button"
-              className="adm-btn-ghost is-danger"
-              onClick={() => { saveSettings({ ...settings, pinHash: undefined }); setMsg('PIN dinonaktifkan.'); }}
-            >
-              Nonaktifkan PIN
-            </button>
-          )}
+    <div className="adm-page">
+      <div className="adm-page-head">
+        <div>
+          <h1>Pengaturan Lembaga & Akun Admin</h1>
+          <p>Sesuaikan kontak lembaga, akun login pendidik, serta pencadangan paket modul dan data pendukung.</p>
         </div>
-      </form>
+      </div>
 
-      <section className="adm-card adm-form">
-        <h2>Ekspor & Impor Paket Modul / Data Pendukung</h2>
-        <p className="adm-help">
-          Gunakan fitur ini untuk menyalin susunan modul, link bahan ajar, platform eksternal, dan daftar peserta antar-perangkat guru atau mencadangkan data.
-        </p>
-        <div className="adm-btn-row">
-          <button type="button" className="adm-btn-primary" onClick={downloadBackup}>
-            Ekspor JSON Lengkap
+      {msg && <div className="adm-toast">{msg}</div>}
+
+      <div className="adm-overview-grid">
+        <form className="adm-panel adm-wizard" onSubmit={saveLembaga}>
+          <h2>Profil & Kontak Lembaga</h2>
+          <label className="adm-input">
+            <span>Nama Pendidik / Penanggung Jawab</span>
+            <input value={teacher} onChange={(e) => setTeacher(e.target.value)} />
+          </label>
+          <label className="adm-input">
+            <span>Kota / Alamat Lembaga</span>
+            <input value={address} onChange={(e) => setAddress(e.target.value)} />
+          </label>
+          <label className="adm-input">
+            <span>Nomor WhatsApp Pendamping</span>
+            <input value={phone} onChange={(e) => setPhone(e.target.value)} />
+          </label>
+          <button type="submit" className="adm-btn is-primary">Simpan Kontak Lembaga</button>
+        </form>
+
+        <form className="adm-panel adm-wizard" onSubmit={saveAkun}>
+          <h2>Keamanan Akun Login Admin</h2>
+          <label className="adm-input">
+            <span>Nama Admin</span>
+            <input value={admName} onChange={(e) => setAdmName(e.target.value)} required />
+          </label>
+          <label className="adm-input">
+            <span>Email Login Admin</span>
+            <input value={admEmail} onChange={(e) => setAdmEmail(e.target.value)} required />
+          </label>
+          <label className="adm-input">
+            <span>Kata Sandi Baru (kosongkan jika tidak diganti)</span>
+            <input type="password" value={admPass} onChange={(e) => setAdmPass(e.target.value)} placeholder="Minimal 6 karakter" />
+          </label>
+          <button type="submit" className="adm-btn is-primary">Perbarui Akun Admin</button>
+        </form>
+      </div>
+
+      <section className="adm-panel adm-backup-bar">
+        <div>
+          <h2>Cadangkan / Pindahkan Paket Data</h2>
+          <p>Ekspor seluruh susunan modul, link bahan ajar, platform eksternal, dan rekap peserta ke berkas JSON.</p>
+        </div>
+        <div className="adm-quick-btns">
+          <button type="button" className="adm-btn is-soft" onClick={downloadBackup}>
+            Ekspor JSON
           </button>
-          <label className="adm-btn-ghost adm-upload">
-            Impor Berkas JSON
+          <label className="adm-btn is-soft adm-file-label">
+            Impor JSON
             <input type="file" accept="application/json" onChange={onImport} hidden />
           </label>
         </div>
@@ -621,64 +981,67 @@ function PengaturanAdmin() {
   );
 }
 
+/* ==================== MAIN ADMIN SHELL ==================== */
 export default function AdminApp() {
-  const settings = useSettings();
-  const [unlocked, setUnlocked] = useState(() => !settings.pinHash || sessionStorage.getItem('eg.adm') === '1');
-  const [tryPin, setTryPin] = useState('');
-  const [err, setErr] = useState('');
-
-  if (settings.pinHash && !unlocked) {
-    return (
-      <div className="adm-shell adm-gate">
-        <form
-          className="adm-card adm-login"
-          onSubmit={async (e) => {
-            e.preventDefault();
-            if ((await sha256(tryPin)) === settings.pinHash) {
-              sessionStorage.setItem('eg.adm', '1');
-              setUnlocked(true);
-            } else {
-              setErr('PIN tidak sesuai. Silakan coba kembali.');
-            }
-          }}
-        >
-          <h1>Portal Pendidik & Admin EduGrow</h1>
-          <p className="adm-help">Halaman ini khusus pengelola modul dan data peserta.</p>
-          <label className="adm-field">
-            <span>Masukkan PIN Admin</span>
-            <input type="password" value={tryPin} onChange={(e) => setTryPin(e.target.value)} autoFocus required />
-          </label>
-          {err && <p className="adm-err">{err}</p>}
-          <div className="adm-btn-row">
-            <button type="submit" className="adm-btn-primary">Buka Portal</button>
-            <Link to="/" className="adm-btn-ghost">Kembali ke Ruang Anak</Link>
-          </div>
-        </form>
-      </div>
-    );
-  }
+  const admin = useAdminSession();
+  const nav = useNavigate();
 
   return (
-    <div className="adm-shell">
-      <header className="adm-header">
-        <div className="adm-brand">
-          <strong>EduGrow</strong>
-          <span>Portal Admin & Pendidik</span>
+    <div className="adm-layout">
+      <aside className="adm-sidebar">
+        <div className="adm-logo">
+          <img src="/favicon.svg" alt="" width={36} height={36} />
+          <div>
+            <strong>EduGrow</strong>
+            <span>Portal Admin</span>
+          </div>
         </div>
-        <nav className="adm-nav" aria-label="Menu portal admin">
-          <NavLink to="/admin" end><Icon name="bag" size={18} /> Modul & Bahan Ajar</NavLink>
-          <NavLink to="/admin/platform"><Icon name="out" size={18} /> Platform Eksternal</NavLink>
-          <NavLink to="/admin/peserta"><Icon name="chart" size={18} /> Data Peserta & Pendukung</NavLink>
-          <NavLink to="/admin/pengaturan"><Icon name="gear" size={18} /> Pengaturan</NavLink>
-        </nav>
-        <Link to="/" className="adm-btn-ghost">
-          <Icon name="back" size={16} /> Ruang Belajar Anak
-        </Link>
-      </header>
 
-      <main className="adm-main">
+        <nav className="adm-menu" aria-label="Menu portal admin">
+          <NavLink to="/admin" end>
+            <Icon name="grid" size={19} /> Ringkasan
+          </NavLink>
+          <NavLink to="/admin/modul">
+            <Icon name="bag" size={19} /> Modul & Bahan Ajar
+          </NavLink>
+          <NavLink to="/admin/platform">
+            <Icon name="out" size={19} /> Platform Eksternal
+          </NavLink>
+          <NavLink to="/admin/peserta">
+            <Icon name="users" size={19} /> Data Siswa
+          </NavLink>
+          <NavLink to="/admin/pengaturan">
+            <Icon name="gear" size={19} /> Pengaturan
+          </NavLink>
+        </nav>
+
+        <div className="adm-side-foot">
+          <div className="adm-user-box">
+            <strong>{admin?.name ?? 'Admin EduGrow'}</strong>
+            <small>{admin?.email}</small>
+          </div>
+          <div className="adm-foot-btns">
+            <Link to="/" className="adm-btn is-soft">
+              <Icon name="home" size={16} /> Beranda Anak
+            </Link>
+            <button
+              type="button"
+              className="adm-btn is-danger-soft"
+              onClick={() => {
+                logoutAdmin();
+                nav('/masuk?role=admin', { replace: true });
+              }}
+            >
+              <Icon name="logout" size={16} /> Keluar
+            </button>
+          </div>
+        </div>
+      </aside>
+
+      <main className="adm-content">
         <Routes>
-          <Route index element={<ModulManager />} />
+          <Route index element={<DashboardHome />} />
+          <Route path="modul" element={<ModulManager />} />
           <Route path="platform" element={<PlatformManager />} />
           <Route path="peserta" element={<PesertaViewer />} />
           <Route path="pengaturan" element={<PengaturanAdmin />} />

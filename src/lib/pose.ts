@@ -325,7 +325,7 @@ export function drawPoseOverlay(
 
   ctx.save();
   ctx.lineCap = 'round';
-  ctx.strokeStyle = '#1F2A44';
+  ctx.strokeStyle = 'rgba(255, 255, 255, 0.9)';
   ctx.lineWidth = 8;
   for (const [a, b] of PAIRS) {
     if (!vis(landmarks[a]) || !vis(landmarks[b])) continue;
@@ -350,10 +350,10 @@ export function drawPoseOverlay(
     if (!vis(p)) continue;
     ctx.beginPath();
     ctx.arc(mapX(p.x), mapY(p.y), idx === 0 ? 8 : 6, 0, Math.PI * 2);
-    ctx.fillStyle = idx === 15 || idx === 16 ? '#FF5A87' : '#FFF6CC';
+    ctx.fillStyle = idx === 15 || idx === 16 ? '#FF5B84' : '#FFFFFF';
     ctx.fill();
     ctx.lineWidth = 2.5;
-    ctx.strokeStyle = '#1F2A44';
+    ctx.strokeStyle = ribbon;
     ctx.stroke();
   }
   ctx.restore();
