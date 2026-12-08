@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Mascot } from '../components/Mascot';
 import { PlaceArt, type PlaceKind } from '../components/PlaceArt';
+import { FestiveGarland } from '../components/IslamicDecor';
 import { Icon } from '../components/Icon';
 import { useModules, usePlatforms, useProfile, type Module } from '../lib/store';
 import { speak, useVoice } from '../lib/voice';
@@ -74,7 +75,8 @@ export default function Modul() {
   return (
     <div className="page page-modul">
       {/* Illustrated Kids' Library & Satchel Hero */}
-      <section className="modul-library-hero">
+      <section className="modul-library-hero has-garland">
+        <FestiveGarland />
         <div className="library-hero-main">
           <Mascot character="aisyah" mood="happy" talking={v.speaking} size={96} />
           <div className="library-copy">

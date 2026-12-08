@@ -1,7 +1,9 @@
 /**
  * Animated Chibi Muslim Kid Guides — Kak Zidan (kopiah motif, baju koko, sarung kotak & buku Iqro)
- * and Kak Aisyah (hijab hangat & gamis), inspired directly by the client's Islamic storybook style.
+ * and Kak Aisyah (hijab hangat, jepit manis & gamis), crafted in a rich painterly Islamic storybook style.
  */
+import { useId } from 'react';
+
 export type Mood = 'happy' | 'think' | 'cheer' | 'calm';
 
 export function Mascot({
@@ -17,6 +19,7 @@ export function Mascot({
   character?: 'zidan' | 'aisyah';
   className?: string;
 }) {
+  const uid = useId().replace(/:/g, '');
   const isGirl = character === 'aisyah';
 
   const eyes =
@@ -27,16 +30,21 @@ export function Mascot({
       </g>
     ) : mood === 'cheer' ? (
       <g stroke="#2C221E" strokeWidth="3" fill="none" strokeLinecap="round">
-        <path d="M51 65q5-6 10 0" />
-        <path d="M75 65q5-6 10 0" />
+        <path d="M50 65q5.5-6.5 11 0" />
+        <path d="M75 65q5.5-6.5 11 0" />
       </g>
     ) : (
       <g className="mascot-eyes">
-        <ellipse cx="56" cy="65" rx="4.8" ry="5.6" fill="#2C221E" />
-        <ellipse cx="80" cy="65" rx="4.8" ry="5.6" fill="#2C221E" />
-        <circle cx="57.6" cy="63" r="1.9" fill="#FFFFFF" />
-        <circle cx="81.6" cy="63" r="1.9" fill="#FFFFFF" />
-        <path d="M50 56q6-3 11 0M75 56q6-3 11 0" stroke="#4A3525" strokeWidth="2.2" fill="none" strokeLinecap="round" />
+        {/* Expressive Storybook Double-Catchlight Eyes */}
+        <ellipse cx="56" cy="65" rx="5" ry="5.8" fill="#2A1E1A" />
+        <ellipse cx="80" cy="65" rx="5" ry="5.8" fill="#2A1E1A" />
+        <ellipse cx="56" cy="66.5" rx="3.3" ry="2.2" fill="#5B3A29" opacity="0.55" />
+        <ellipse cx="80" cy="66.5" rx="3.3" ry="2.2" fill="#5B3A29" opacity="0.55" />
+        <circle cx="57.8" cy="62.8" r="2.1" fill="#FFFFFF" />
+        <circle cx="81.8" cy="62.8" r="2.1" fill="#FFFFFF" />
+        <circle cx="54.3" cy="67.5" r="0.95" fill="#FFFFFF" opacity="0.85" />
+        <circle cx="78.3" cy="67.5" r="0.95" fill="#FFFFFF" opacity="0.85" />
+        <path d="M50 55.5q6-3.2 11.5 0M74.5 55.5q6-3.2 11.5 0" stroke="#4A3323" strokeWidth="2.2" fill="none" strokeLinecap="round" />
       </g>
     );
 
@@ -50,59 +58,76 @@ export function Mascot({
       aria-label={isGirl ? 'Kak Aisyah' : 'Kak Zidan'}
     >
       <defs>
-        <radialGradient id="cheek-glow" cx="50%" cy="50%" r="50%">
-          <stop offset="0%" stopColor="#FF7B8B" stopOpacity="0.65" />
-          <stop offset="100%" stopColor="#FF7B8B" stopOpacity="0" />
+        <radialGradient id={`cheek-${uid}`} cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stopColor="#FF6B81" stopOpacity="0.7" />
+          <stop offset="100%" stopColor="#FF6B81" stopOpacity="0" />
         </radialGradient>
-        <linearGradient id="skin-grad" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor="#FFE0C8" />
-          <stop offset="100%" stopColor="#F7C5A3" />
+        <linearGradient id={`skin-${uid}`} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="#FFE5CF" />
+          <stop offset="100%" stopColor="#F5C09A" />
         </linearGradient>
-        <pattern id="sarung-plaid" width="10" height="10" patternUnits="userSpaceOnUse">
-          <rect width="10" height="10" fill="#5D8C3E" />
-          <path d="M0 5h10M5 0v10" stroke="#365920" strokeWidth="1.6" />
-          <path d="M0 2h10M2 0v10" stroke="#A3D177" strokeWidth="0.9" opacity="0.7" />
+        <linearGradient id={`koko-${uid}`} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="#FFFFFF" />
+          <stop offset="100%" stopColor="#EEF4FA" />
+        </linearGradient>
+        <linearGradient id={`hijab-${uid}`} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="#C8A292" />
+          <stop offset="100%" stopColor="#9C7364" />
+        </linearGradient>
+        <linearGradient id={`gamis-${uid}`} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="#855E52" />
+          <stop offset="100%" stopColor="#65453B" />
+        </linearGradient>
+        <pattern id={`sarung-${uid}`} width="10" height="10" patternUnits="userSpaceOnUse">
+          <rect width="10" height="10" fill="#5D923B" />
+          <path d="M0 5h10M5 0v10" stroke="#355B1E" strokeWidth="1.6" />
+          <path d="M0 2h10M2 0v10" stroke="#B6E289" strokeWidth="0.95" opacity="0.78" />
         </pattern>
       </defs>
 
-      <ellipse className="mascot-shadow" cx="68" cy="148" rx="32" ry="5.5" fill="#1E3A2F" opacity="0.14" />
+      <ellipse className="mascot-shadow" cx="68" cy="148" rx="33" ry="5.5" fill="#1E3A2F" opacity="0.15" />
 
       <g className="mascot-float">
         {!isGirl ? (
-          /* ========== CHIBI MUSLIM BOY (KAK ZIDAN — Kopiah Motif, Baju Koko, Sarung Kotak) ========== */
+          /* ========== CHIBI MUSLIM BOY (KAK ZIDAN — Kopiah Motif, Baju Koko, Sarung Kotak & Iqro) ========== */
           <g>
-            {/* White trousers & cute sandals */}
+            {/* White trousers & leather strap sandals */}
             <rect x="50" y="128" width="13" height="14" rx="5" fill="#F1F5F9" />
             <rect x="73" y="128" width="13" height="14" rx="5" fill="#F1F5F9" />
-            <ellipse cx="56" cy="143" rx="9" ry="4.5" fill="#C68652" />
-            <ellipse cx="80" cy="143" rx="9" ry="4.5" fill="#C68652" />
+            <ellipse cx="56" cy="143" rx="9.2" ry="4.6" fill="#C4824E" />
+            <path d="M51 141q5-3 10 0" stroke="#8C5226" strokeWidth="1.8" fill="none" />
+            <ellipse cx="80" cy="143" rx="9.2" ry="4.6" fill="#C4824E" />
+            <path d="M75 141q5-3 10 0" stroke="#8C5226" strokeWidth="1.8" fill="none" />
 
-            {/* Plaid Green Sarung */}
-            <rect x="46" y="108" width="44" height="24" rx="6" fill="url(#sarung-plaid)" stroke="#33531E" strokeWidth="1.5" />
+            {/* Plaid Green Sarung with Waist Fold */}
+            <rect x="46" y="107" width="44" height="25" rx="6" fill={`url(#sarung-${uid})`} stroke="#33531E" strokeWidth="1.5" />
+            <rect x="46" y="106" width="44" height="4.5" rx="2" fill="#3E6B24" />
 
-            {/* Crisp White Baju Koko Torso with Emerald Trim */}
-            <path d="M44 86c0-6 10-10 24-10s24 4 24 10v25H44z" fill="#FFFFFF" stroke="#DCE5EE" strokeWidth="1.5" />
-            <path d="M60 77l8 7 8-7" fill="none" stroke="#3B8754" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
-            <line x1="68" y1="84" x2="68" y2="108" stroke="#4CA368" strokeWidth="2.4" />
+            {/* Crisp White Baju Koko Torso with Emerald Mandarin Collar & Gold Buttons */}
+            <path d="M44 86c0-6.5 10-10.5 24-10.5s24 4 24 10.5v23H44z" fill={`url(#koko-${uid})`} stroke="#D8E3EE" strokeWidth="1.5" />
+            <path d="M60 77l8 7 8-7" fill="none" stroke="#2F855A" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round" />
+            <line x1="68" y1="84" x2="68" y2="108" stroke="#38A169" strokeWidth="2.4" />
+            <circle cx="68" cy="90" r="1.4" fill="#F6AD55" />
+            <circle cx="68" cy="97" r="1.4" fill="#F6AD55" />
 
             {/* Left & Right Chibi Arms */}
             {mood === 'calm' ? (
-              /* Praying / Du'a hands raised together in front of chest (like Reference Image 2!) */
               <g>
                 <path d="M45 88c-6 8-2 18 12 14" fill="none" stroke="#FFFFFF" strokeWidth="11" strokeLinecap="round" />
                 <path d="M91 88c6 8 2 18-12 14" fill="none" stroke="#FFFFFF" strokeWidth="11" strokeLinecap="round" />
-                <circle cx="60" cy="99" r="6" fill="url(#skin-grad)" />
-                <circle cx="76" cy="99" r="6" fill="url(#skin-grad)" />
+                <circle cx="60" cy="99" r="6" fill={`url(#skin-${uid})`} />
+                <circle cx="76" cy="99" r="6" fill={`url(#skin-${uid})`} />
               </g>
             ) : (
               <g>
-                {/* Left arm holding green Iqro/Qur'an book against chest */}
+                {/* Left arm hugging golden-embossed green Iqro / Mushaf book */}
                 <path d="M44 88c-9 6-9 18 4 20" fill="none" stroke="#FFFFFF" strokeWidth="11" strokeLinecap="round" />
-                <rect x="47" y="90" width="18" height="22" rx="3.5" fill="#4E8A3B" stroke="#2F5B21" strokeWidth="1.5" />
-                <rect x="51" y="94" width="10" height="14" rx="1.5" fill="#DCEFC8" opacity="0.6" />
-                <circle cx="50" cy="104" r="5.5" fill="url(#skin-grad)" />
+                <rect x="47" y="89" width="19" height="23" rx="3.8" fill="#3F8536" stroke="#275821" strokeWidth="1.5" />
+                <rect x="50" y="92" width="13" height="17" rx="2" fill="none" stroke="#FACC15" strokeWidth="1" opacity="0.85" />
+                <circle cx="56.5" cy="100.5" r="3" fill="#FDE047" />
+                <circle cx="50" cy="104" r="5.6" fill={`url(#skin-${uid})`} />
 
-                {/* Right arm waving cheerfully! */}
+                {/* Right arm waving cheerfully */}
                 <g className="mascot-arm-r">
                   <path
                     d={mood === 'cheer' ? 'M92 88c11-8 16-20 13-26' : 'M92 88c10 3 15 10 17 16'}
@@ -111,87 +136,104 @@ export function Mascot({
                     strokeWidth="11"
                     strokeLinecap="round"
                   />
-                  <circle cx={mood === 'cheer' ? 105 : 109} cy={mood === 'cheer' ? 60 : 105} r="6" fill="url(#skin-grad)" />
+                  <circle cx={mood === 'cheer' ? 105 : 109} cy={mood === 'cheer' ? 60 : 105} r="6" fill={`url(#skin-${uid})`} />
                 </g>
               </g>
             )}
 
             {/* Ears & Chibi Head */}
-            <circle cx="38" cy="66" r="6" fill="#F5BE9B" />
-            <circle cx="98" cy="66" r="6" fill="#F5BE9B" />
-            <ellipse cx="68" cy="63" rx="30" ry="27" fill="url(#skin-grad)" />
+            <circle cx="38" cy="66" r="6" fill="#F3BA95" />
+            <circle cx="98" cy="66" r="6" fill="#F3BA95" />
+            <ellipse cx="68" cy="63" rx="30" ry="27" fill={`url(#skin-${uid})`} />
 
-            {/* Soft Dark Brown Hair Bangs under Kopiah */}
+            {/* Soft Dark Brown Hair Bangs + Warm Gloss Highlight */}
             <path
               d="M38 56c2-14 14-22 30-22s28 8 30 22c-5-5-10-4-14-1-4-5-11-5-16 0-5-5-12-5-16 0-4-3-9-4-14 1z"
-              fill="#3E2A1E"
+              fill="#3B261A"
             />
+            <path d="M48 49q10-4 20-1" stroke="#6B4835" strokeWidth="2.2" strokeLinecap="round" fill="none" opacity="0.65" />
 
-            {/* White Embroidered Kopiah / Peci with Green Geometric Motif (like Reference 2 & 3!) */}
+            {/* White Embroidered Kopiah / Peci with Emerald & Gold Geometric Trim */}
             <path d="M39 49c2-17 14-26 29-26s27 9 29 26c-10-4-20-6-29-6s-19 2-29 6z" fill="#FFFFFF" stroke="#CBD5E1" strokeWidth="1.5" />
+            <path d="M41 47q27-5 54 0" fill="none" stroke="#EAB308" strokeWidth="1.5" opacity="0.85" />
             <path
-              d="M42 45l4-4 4 4 4-4 4 4 4-4 5 4 5-4 4 4 4-4 4 4 4-4 4 4"
+              d="M42 44l4-4 4 4 4-4 4 4 4-4 5 4 5-4 4 4 4-4 4 4 4-4 4 4"
               fill="none"
-              stroke="#4C9A52"
+              stroke="#389E54"
               strokeWidth="2"
               strokeLinecap="round"
               strokeLinejoin="round"
             />
           </g>
         ) : (
-          /* ========== CHIBI MUSLIM GIRL (KAK AISYAH — Hijab Hangat & Gamis Pastel) ========== */
+          /* ========== CHIBI MUSLIM GIRL (KAK AISYAH — Hijab Hangat, Jepit Bintang & Gamis) ========== */
           <g>
-            <ellipse cx="58" cy="143" rx="8" ry="4" fill="#8D5B4C" />
-            <ellipse cx="78" cy="143" rx="8" ry="4" fill="#8D5B4C" />
+            <ellipse cx="58" cy="143" rx="8.2" ry="4.2" fill="#8D5B4C" />
+            <ellipse cx="78" cy="143" rx="8.2" ry="4.2" fill="#8D5B4C" />
 
-            {/* Warm Mocha/Rose Gamis Dress */}
-            <path d="M46 88h44l8 52H38z" fill="#7D5A50" />
-            <path d="M54 90h28l5 50H49z" fill="#926C60" opacity="0.45" />
+            {/* Warm Mocha/Rose Overall Gamis Dress with Pleat Shading */}
+            <path d="M46 88h44l8.5 52H37.5z" fill={`url(#gamis-${uid})`} />
+            <path d="M55 92h26l4.5 48h-35z" fill="#9A7265" opacity="0.38" />
 
-            {/* White Long Sleeves + Waving Arm */}
+            {/* Crisp White Long Sleeves + Waving Arm */}
             <g className="mascot-arm-l">
-              <path d="M44 88c-11-6-16-16-14-23" fill="none" stroke="#FFFFFF" strokeWidth="10" strokeLinecap="round" />
-              <circle cx="30" cy="63" r="5.8" fill="url(#skin-grad)" />
+              <path d="M44 88c-11-6-16-16-14-23" fill="none" stroke="#FFFFFF" strokeWidth="10.5" strokeLinecap="round" />
+              <circle cx="30" cy="63" r="5.8" fill={`url(#skin-${uid})`} />
             </g>
-            <path d="M92 88c9 5 12 14 12 21" fill="none" stroke="#FFFFFF" strokeWidth="10" strokeLinecap="round" />
-            <circle cx="104" cy="110" r="5.8" fill="url(#skin-grad)" />
+            <path d="M92 88c9 5 12 14 12 21" fill="none" stroke="#FFFFFF" strokeWidth="10.5" strokeLinecap="round" />
+            <circle cx="104" cy="110" r="5.8" fill={`url(#skin-${uid})`} />
 
-            {/* Flowing Hijab Drape & Hood */}
-            <path d="M34 62c0-24 15-38 34-38s34 14 34 38c0 22-10 35-34 35S34 84 34 62z" fill="#B48E7E" />
-            <path d="M40 90c8 10 18 14 28 14s20-4 28-14" fill="#9C7667" />
-            {/* White inner ciput headband */}
+            {/* Flowing Hijab Drape & Hood with Soft Folds */}
+            <path d="M33.5 62c0-24.5 15-38.5 34.5-38.5S102.5 37.5 102.5 62c0 22.5-10 35.5-34.5 35.5S33.5 84.5 33.5 62z" fill={`url(#hijab-${uid})`} />
+            <path d="M40 90c8 10.5 18 14.5 28 14.5S88 100.5 96 90" fill="#8F6758" />
+            <path d="M48 93q20 9 40 0" fill="none" stroke="#D8B8A9" strokeWidth="1.8" strokeLinecap="round" opacity="0.65" />
+            {/* Cute Side Hairclip / Hijab Pin (inspired by Reference Image 3!) */}
+            <rect x="89" y="53" width="9.5" height="3.4" rx="1.7" fill="#5D4037" transform="rotate(-12 93 55)" />
+            <circle cx="90" cy="55" r="2.2" fill="#FACC15" />
+            {/* Crisp White Inner Ciput Headband */}
             <path d="M43 53c6-11 15-16 25-16s19 5 25 16" fill="#FFFFFF" />
 
             {/* Sweet Chibi Face */}
-            <ellipse cx="68" cy="65" rx="25" ry="23" fill="url(#skin-grad)" />
+            <ellipse cx="68" cy="65" rx="25" ry="23" fill={`url(#skin-${uid})`} />
           </g>
         )}
 
         {/* Warm Rosy Watercolor Cheeks */}
-        <circle cx="46" cy="72" r="7.5" fill="url(#cheek-glow)" />
-        <circle cx="90" cy="72" r="7.5" fill="url(#cheek-glow)" />
+        <circle cx="46" cy="72" r="7.8" fill={`url(#cheek-${uid})`} />
+        <circle cx="90" cy="72" r="7.8" fill={`url(#cheek-${uid})`} />
 
         {eyes}
 
-        {/* Tiny Nose & Expressive Mouth */}
-        <path d="M67 69q1.5 2 3 0" fill="none" stroke="#D49572" strokeWidth="1.8" strokeLinecap="round" />
+        {/* Tiny Nose & Expressive Smiling Mouth */}
+        <path d="M66.8 69q1.5 2 3 0" fill="none" stroke="#D08E6B" strokeWidth="1.8" strokeLinecap="round" />
         {mood === 'think' ? (
           <path className="mascot-mouth" d="M63 77q5-2 10 1" fill="none" stroke="#5A3327" strokeWidth="2.6" strokeLinecap="round" />
         ) : mood === 'calm' && !talking ? (
           <ellipse className="mascot-mouth" cx="68" cy="77" rx="3.2" ry="3.8" fill="#B83B48" />
         ) : mood === 'cheer' || talking ? (
           <g className="mascot-mouth">
-            <path d="M59 74q9 13 18 0z" fill="#C93B4E" />
-            <ellipse cx="68" cy="79" rx="4.8" ry="2.4" fill="#FF8FA3" />
+            <path d="M58.5 73.5q9.5 13.5 19 0z" fill="#C93B4E" />
+            <path d="M61 74h14" stroke="#FFFFFF" strokeWidth="1.8" strokeLinecap="round" />
+            <ellipse cx="68" cy="79" rx="5" ry="2.5" fill="#FF8FA3" />
           </g>
         ) : (
-          <path className="mascot-mouth" d="M60 75q8 7 16 0" fill="none" stroke="#5A3327" strokeWidth="2.7" strokeLinecap="round" />
+          <path className="mascot-mouth" d="M60 75q8 7.5 16 0" fill="none" stroke="#5A3327" strokeWidth="2.7" strokeLinecap="round" />
         )}
 
-        {/* Islamic Golden Crescent & 8-Point Star Sparkle */}
+        {/* Islamic Golden 8-Point Star Sparkle */}
         <g className="art-twinkle" transform="translate(106 18)">
           <path d="M8 0l2.2 5.8L16 8l-5.8 2.2L8 16l-2.2-5.8L0 8l5.8-2.2z" fill="#FFD43B" />
         </g>
+
+        {/* Cheerful Speaking Soundwave & Musical Note Aura when talking! */}
+        {talking && (
+          <g className="mascot-voice-aura">
+            <path d="M108 54a12 12 0 0 1 0 16" fill="none" stroke="#38BDF8" strokeWidth="2.6" strokeLinecap="round" />
+            <path d="M114 49a19 19 0 0 1 0 26" fill="none" stroke="#60A5FA" strokeWidth="2.2" strokeLinecap="round" opacity="0.8" />
+            <circle cx="22" cy="34" r="4" fill="#FACC15" />
+            <path d="M25 34V22l7-2v4l-7 2" fill="none" stroke="#F59E0B" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+          </g>
+        )}
       </g>
     </svg>
   );

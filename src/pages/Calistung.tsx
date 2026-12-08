@@ -4,6 +4,7 @@ import { Stars, Burst } from '../components/Tunas';
 import { Mascot, type Mood } from '../components/Mascot';
 import { AnswerPanel, type Mode } from '../components/AnswerPanel';
 import { StickerSeal } from '../components/ArtBadges';
+import { FestiveGarland } from '../components/IslamicDecor';
 import { Icon } from '../components/Icon';
 import { makeRound, isCorrect, type Question, type Track } from '../data/calistung';
 import { addRaport, useProfile, useRaport } from '../lib/store';
@@ -52,8 +53,18 @@ const WARMUP_BUBBLES = [
   { label: '3', say: 'Angka tiga!', bg: '#54A0FF' },
 ];
 
-const PRAISE = ['Hebat sekali!', 'Pintar! Kamu berhasil!', 'Yeay, betul!', 'Mantap, terus semangat!', 'Keren, jawabanmu tepat!'];
-const SOFT = ['Hampir! Coba sekali lagi, ya.', 'Tidak apa-apa, ayo coba lagi.', 'Sedikit lagi! Dengarkan baik-baik.'];
+const PRAISE = [
+  'MasyaAllah, hebat sekali!',
+  'Alhamdulillah, pintar! Kamu berhasil!',
+  'Yeay, betul sekali! Keren!',
+  'Barakallah, jawabanmu tepat! Terus semangat ya!',
+  'Hore, mantap sekali sahabat pintar!',
+];
+const SOFT = [
+  'Hampir tepat! Yuk kita coba sekali lagi dengan semangat!',
+  'Tidak apa-apa, ayo coba lagi pelan-pelan ya!',
+  'Sedikit lagi berhasil! Dengarkan baik-baik yuk!',
+];
 
 function TrackSceneArt({ track }: { track: Track }) {
   if (track === 'baca') {
@@ -307,7 +318,8 @@ export default function Calistung() {
       });
       setState('done');
       setMood('cheer');
-      const msg = `Selesai! Kamu dapat ${stars} bintang. ${stars >= 2 ? `Stiker ${tr.badge} untukmu!` : 'Besok kita main lagi, ya!'}`;
+      chime('fanfare');
+      const msg = `Alhamdulillah, selesai! Kamu dapat ${stars} bintang! ${stars >= 2 ? `Yeay, medali ${tr.badge} untukmu!` : 'Terus semangat, besok kita main lagi ya!'}`;
       setLine(msg);
       speak(msg);
       return;
@@ -323,7 +335,8 @@ export default function Calistung() {
     return (
       <div className="page page-calistung">
         {/* Scenic Orchard Adventure Banner */}
-        <section className="cal-hero">
+        <section className="cal-hero has-garland">
+          <FestiveGarland />
           <div className="cal-hero-main">
             <Mascot mood="cheer" talking={v.speaking} size={104} />
             <div className="cal-hero-copy">

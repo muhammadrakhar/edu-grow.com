@@ -2,7 +2,8 @@ import { useEffect } from 'react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
 import { Icon, type IconName } from './Icon';
 import { AvatarArt } from './ArtBadges';
-import { isMuted, replay, setMuted, stop, useVoice } from '../lib/voice';
+import { SoundWaveBars } from './IslamicDecor';
+import { isMuted, replay, setMuted, stop, toggleVoiceStyle, useVoice } from '../lib/voice';
 import { useProfile, useRaport } from '../lib/store';
 import { useAdminSession, useUserSession } from '../lib/auth';
 
@@ -17,8 +18,21 @@ const NAV: { to: string; label: string; icon: IconName; zone: string; public?: b
 export function VoiceControls({ compact = false }: { compact?: boolean }) {
   const v = useVoice();
   return (
-    <div className={`voice-ctl ${compact ? 'is-compact' : ''}`} role="group" aria-label="Kontrol suara">
+    <div className={`voice-ctl ${compact ? 'is-compact' : ''} ${v.speaking ? 'is-speaking' : ''}`} role="group" aria-label="Kontrol suara">
+      {!compact && (
+        <button
+          type="button"
+          className={`voice-btn voice-mood-btn ${v.style === 'ceria' ? 'is-ceria' : 'is-hangat'}`}
+          onClick={() => toggleVoiceStyle()}
+          disabled={v.muted}
+          title={`Gaya suara: ${v.voiceLabel} — Klik untuk ganti Ceria / Hangat`}
+          aria-label={`Gaya suara ${v.style === 'ceria' ? 'Ceria' : 'Hangat'}`}
+        >
+          <span>{v.style === 'ceria' ? '✨ Ceria' : '🌙 Hangat'}</span>
+        </button>
+      )}
       <button
+        type="button"
         className="voice-btn"
         onClick={() => replay()}
         disabled={!v.hasLast || v.muted}
@@ -29,14 +43,15 @@ export function VoiceControls({ compact = false }: { compact?: boolean }) {
         {!compact && <span>Ulang</span>}
       </button>
       <button
-        className={`voice-btn ${v.muted ? 'is-off' : ''}`}
+        type="button"
+        className={`voice-btn ${v.muted ? 'is-off' : ''} ${v.speaking ? 'is-live-voice' : ''}`}
         onClick={() => setMuted(!v.muted)}
         aria-pressed={v.muted}
         aria-label={v.muted ? 'Nyalakan suara' : 'Matikan suara'}
         title="Suara (M)"
       >
-        <Icon name={v.muted ? 'mute' : 'sound'} size={18} />
-        {!compact && <span>{v.muted ? 'Senyap' : 'Suara'}</span>}
+        {v.speaking && !v.muted ? <SoundWaveBars active /> : <Icon name={v.muted ? 'mute' : 'sound'} size={18} />}
+        {!compact && <span>{v.muted ? 'Senyap' : v.speaking ? 'Bicara' : 'Suara'}</span>}
       </button>
     </div>
   );

@@ -3,11 +3,12 @@ import { Link } from 'react-router-dom';
 import { Mascot } from '../components/Mascot';
 import { PlaceArt, type PlaceKind } from '../components/PlaceArt';
 import { AvatarArt, AVATAR_LIST, resolveAvatar, StickerSeal } from '../components/ArtBadges';
+import { FestiveGarland, SoundWaveBars } from '../components/IslamicDecor';
 import { Icon, type IconName } from '../components/Icon';
 import { Stars } from '../components/Tunas';
 import { useRaport, useSettings, type AgeGroup } from '../lib/store';
 import { updateCurrentUserProfile, useAdminSession, useUserSession } from '../lib/auth';
-import { speak, useVoice } from '../lib/voice';
+import { chime, speak, useVoice } from '../lib/voice';
 
 const STOPS: {
   kind: PlaceKind;
@@ -166,13 +167,14 @@ export default function Home() {
   const activeLeague = LEAGUES[activeLeagueIdx];
 
   const greetText = user
-    ? `Assalamu’alaikum, ${greetingByHour()} ${user.name.split(' ')[0]}! Pilih kegiatan belajar yang kamu suka hari ini.`
-    : `Assalamu’alaikum! Selamat datang di Taman Belajar Islami EduGrow. Masuk akun dulu yuk untuk mulai berlatih!`;
+    ? `Assalamu’alaikum! ${greetingByHour()} ${user.name.split(' ')[0]}! Yuk pilih petualangan belajar seru hari ini!`
+    : `Assalamu’alaikum! Selamat datang di Taman Belajar Islami EduGrow! Masuk akun dulu yuk supaya kita bisa mulai bermain dan belajar!`;
 
   return (
     <div className="home-modern">
-      {/* Compact Greeting & Unit Header */}
-      <section className="sky-banner">
+      {/* Compact Greeting & Unit Header with Festive Islamic Garland */}
+      <section className="sky-banner has-garland">
+        <FestiveGarland />
         <div className="sky-banner-top">
           <div>
             <span className="sky-sub">
@@ -211,11 +213,14 @@ export default function Home() {
           {user ? (
             <button
               type="button"
-              className="unit-audio-btn"
-              onClick={() => speak(greetText)}
-              aria-label="Dengarkan sapaan Kak Tunas"
+              className={`unit-audio-btn ${v.speaking ? 'is-live' : ''}`}
+              onClick={() => {
+                chime('pop');
+                speak(greetText);
+              }}
+              aria-label="Dengarkan sapaan ceria"
             >
-              <Icon name="sound" size={19} />
+              {v.speaking ? <SoundWaveBars active /> : <Icon name="sound" size={19} />}
             </button>
           ) : (
             <Link to="/masuk" className="btn btn-leaf btn-sm">
@@ -234,6 +239,14 @@ export default function Home() {
               <g className="cloud-drift" fill="#FFFFFF" opacity="0.92">
                 <path d="M45 64h88a18 18 0 0 0 0-36 25 25 0 0 0-48-8 20 20 0 0 0-40 44z" />
                 <path d="M585 56h82a16 16 0 0 0 0-32 23 23 0 0 0-44-7 18 18 0 0 0-38 39z" />
+              </g>
+
+              {/* Warm Golden Sunburst & Fluttering Garden Doves behind the Grand Mosque */}
+              <circle cx="400" cy="118" r="96" fill="#FFF7C2" opacity="0.35" />
+              <circle cx="400" cy="118" r="68" fill="#FFE680" opacity="0.28" />
+              <g className="cloud-drift" stroke="#FFFFFF" strokeWidth="2.2" fill="none" strokeLinecap="round">
+                <path d="M210 56q6-7 12 0q6-7 12 0" />
+                <path d="M558 44q5-6 10 0q5-6 10 0" />
               </g>
 
               {/* Grand Golden-Domed Mosque Complex on the Horizon (matching Reference Image 3!) */}
@@ -285,18 +298,25 @@ export default function Home() {
 
           <div className="scenic-turf">
             <svg className="winding-road-svg" viewBox="0 0 500 650" preserveAspectRatio="none" aria-hidden="true">
-              {/* Park trees, bushes & pebbles on the open green grass */}
+              {/* Park trees, flowering bushes & pebbles on the open green grass */}
               <ellipse cx="74" cy="165" rx="46" ry="29" fill="#3FA131" />
               <ellipse cx="74" cy="155" rx="42" ry="25" fill="#6FE05B" />
               <path d="M44 152q30-10 60 0" stroke="#96EE82" strokeWidth="5" strokeLinecap="round" fill="none" />
+              <circle cx="58" cy="162" r="4" fill="#FF85A1" />
+              <circle cx="88" cy="156" r="3.8" fill="#FFE066" />
+              <circle cx="73" cy="170" r="3.5" fill="#FFFFFF" />
 
               <ellipse cx="430" cy="330" rx="48" ry="30" fill="#3FA131" />
               <ellipse cx="430" cy="320" rx="44" ry="26" fill="#6FE05B" />
               <path d="M398 317q32-10 64 0" stroke="#96EE82" strokeWidth="5" strokeLinecap="round" fill="none" />
+              <circle cx="414" cy="328" r="4" fill="#FFE066" />
+              <circle cx="445" cy="322" r="4" fill="#FF85A1" />
 
               <ellipse cx="72" cy="500" rx="46" ry="29" fill="#3FA131" />
               <ellipse cx="72" cy="490" rx="42" ry="25" fill="#6FE05B" />
               <path d="M42 487q30-10 60 0" stroke="#96EE82" strokeWidth="5" strokeLinecap="round" fill="none" />
+              <circle cx="56" cy="498" r="4" fill="#FFF3BF" />
+              <circle cx="88" cy="492" r="4" fill="#FF85A1" />
 
               <rect x="385" y="128" width="22" height="14" rx="6" fill="#D5BE9F" />
               <rect x="412" y="142" width="14" height="10" rx="4" fill="#C4AB8B" />
@@ -337,6 +357,7 @@ export default function Home() {
                     <Link
                       to={targetUrl}
                       className="path-node-card"
+                      onClick={() => chime('pop')}
                       onMouseEnter={() => speak(s.say)}
                       onFocus={() => speak(s.say)}
                     >

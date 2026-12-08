@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import type { Pose } from '../data/shalat';
 
 export type Outfit = 'koko' | 'mukena';
@@ -114,7 +114,7 @@ function ChibiLimb({ pts, w, color, trim }: { pts: [number, number][]; w: number
 
 /**
  * Cozy Home Mushola Scene + Adorable Chibi Muslim Child Animation
- * (Curtained sky window, bookshelf, indoor potted plants, warm wood floor, green-gold sajadah)
+ * (Curtained sky window, Islamic calligraphy frame, hanging lantern, bookshelf, potted plants, wood floor, green-gold sajadah)
  */
 export function PrayerFigure({
   pose,
@@ -127,6 +127,7 @@ export function PrayerFigure({
   outfit?: Outfit;
   timeId?: string;
 }) {
+  const uid = useId().replace(/:/g, '');
   const s = useTween(pose);
   const [hx, hy] = s.head;
   const front = pose === 'salamKanan';
@@ -144,18 +145,41 @@ export function PrayerFigure({
       aria-label={`Ilustrasi gerakan ${pose}`}
     >
       <defs>
-        <clipPath id="room-clip">
+        <clipPath id={`room-clip-${uid}`}>
           <rect x="4" y="4" width="272" height="248" rx="24" />
         </clipPath>
-        <radialGradient id="chibi-blush" cx="50%" cy="50%" r="50%">
-          <stop offset="0%" stopColor="#FF7588" stopOpacity="0.68" />
+        <radialGradient id={`chibi-blush-${uid}`} cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stopColor="#FF7588" stopOpacity="0.72" />
           <stop offset="100%" stopColor="#FF7588" stopOpacity="0" />
         </radialGradient>
+        <linearGradient id={`wall-grad-${uid}`} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="#C4E3FA" />
+          <stop offset="100%" stopColor="#DDF0FD" />
+        </linearGradient>
       </defs>
 
-      <g clipPath="url(#room-clip)">
+      <g clipPath={`url(#room-clip-${uid})`}>
         {/* Upper Soft Sky-Blue Bedroom/Mushola Wall */}
-        <rect x="0" y="0" width="280" height="128" fill="#CBE6FA" />
+        <rect x="0" y="0" width="280" height="128" fill={`url(#wall-grad-${uid})`} />
+
+        {/* Hanging Golden Mushola Fanous Lantern (Top Right) */}
+        <g className="art-swing" transform="translate(248 4)">
+          <line x1="0" y1="0" x2="0" y2="14" stroke="#D97706" strokeWidth="1.5" />
+          <path d="M-6 18c0-3.5 2.6-6 6-6s6 2.5 6 6z" fill="#F59E0B" />
+          <rect x="-7" y="18" width="14" height="16" rx="3.5" fill="#FEF08A" stroke="#D97706" strokeWidth="1.4" />
+          <circle cx="0" cy="26" r="3" fill="#FFFFFF" />
+          <rect x="-5" y="34" width="10" height="3" rx="1.2" fill="#B45309" />
+        </g>
+
+        {/* Framed Islamic Mosque & Calligraphy Wall Medallion */}
+        <g transform="translate(184 22)">
+          <rect x="0" y="0" width="42" height="50" rx="8" fill="#FFFDF8" stroke="#E5B96E" strokeWidth="2.5" />
+          <path d="M7 42V25c0-8 6-14 14-16 8 2 14 8 14 16v17z" fill="#ECFDF5" />
+          <path d="M12 28c0-6 4-10 9-12 5 2 9 6 9 12z" fill="#34D399" opacity="0.65" />
+          <text x="21" y="37" textAnchor="middle" fontFamily="Scheherazade New" fontWeight="700" fontSize="13" fill="#0F766E">
+            اللّٰه
+          </text>
+        </g>
 
         {/* Lower Wainscoting Paneling Wall (matching Reference Image 2!) */}
         <rect x="0" y="128" width="280" height="58" fill="#EAE3F2" />
@@ -164,54 +188,56 @@ export function PrayerFigure({
           <line key={x} x1={x} y1="130" x2={x} y2="186" stroke="#DDD4EA" strokeWidth="1.5" />
         ))}
 
-        {/* 4-Pane Window with Sky, Moon/Sun & Purple Curtains (Reference Image 2!) */}
-        <g transform="translate(26 10)">
-          <rect x="14" y="4" width="56" height="78" rx="3" fill="#FFF5EA" />
-          <rect x="18" y="8" width="48" height="70" fill={sky.bg} />
+        {/* 4-Pane Window with Sky, Moon/Sun, Rod & Purple Draped Curtains */}
+        <g transform="translate(24 10)">
+          <rect x="-4" y="-2" width="94" height="3.5" rx="1.7" fill="#A46B3E" />
+          <rect x="15" y="4" width="56" height="78" rx="3" fill="#FFF5EA" />
+          <rect x="19" y="8" width="48" height="70" fill={sky.bg} />
           {/* Sky Orb inside Window */}
           {sky.orb === 'night' || sky.orb === 'dawn' ? (
             <g>
-              <circle cx="30" cy="24" r="9" fill="#FFB800" />
-              <circle cx="54" cy="20" r="1.4" fill="#FFFFFF" />
-              <circle cx="56" cy="54" r="1.4" fill="#FFFFFF" />
-              <circle cx="33" cy="60" r="1.3" fill="#FFFFFF" />
+              <circle cx="31" cy="24" r="9" fill="#FFB800" />
+              <circle cx="55" cy="20" r="1.4" fill="#FFFFFF" />
+              <circle cx="57" cy="54" r="1.4" fill="#FFFFFF" />
+              <circle cx="34" cy="60" r="1.3" fill="#FFFFFF" />
             </g>
           ) : (
             <g>
-              <circle cx="48" cy={sky.orb === 'sunset' ? 58 : 24} r="10" fill="#FFD43B" />
-              <rect x="22" y="34" width="22" height="7" rx="3.5" fill="#FFFFFF" opacity="0.85" />
+              <circle cx="49" cy={sky.orb === 'sunset' ? 58 : 24} r="10" fill="#FFD43B" />
+              <rect x="23" y="34" width="22" height="7" rx="3.5" fill="#FFFFFF" opacity="0.85" />
             </g>
           )}
           {/* Window Mullion Crossbars */}
-          <rect x="40" y="8" width="4" height="70" fill="#FFF5EA" />
-          <rect x="18" y="41" width="48" height="4" fill="#FFF5EA" />
-          {/* Purple Draped Curtains Left & Right */}
-          <rect x="0" y="0" width="20" height="88" rx="3" fill="#8B5F9E" />
-          <path d="M5 4v80M12 4v80" stroke="#764C88" strokeWidth="2" opacity="0.55" />
-          <rect x="64" y="0" width="20" height="88" rx="3" fill="#8B5F9E" />
-          <path d="M70 4v80M77 4v80" stroke="#764C88" strokeWidth="2" opacity="0.55" />
+          <rect x="41" y="8" width="4" height="70" fill="#FFF5EA" />
+          <rect x="19" y="41" width="48" height="4" fill="#FFF5EA" />
+          {/* Purple Draped Curtains Left & Right with Golden Tie-backs */}
+          <rect x="1" y="1" width="20" height="87" rx="3" fill="#8B5F9E" />
+          <path d="M6 4v80M13 4v80" stroke="#734886" strokeWidth="2" opacity="0.55" />
+          <rect x="0" y="54" width="21" height="3.5" rx="1.7" fill="#FACC15" />
+          <rect x="65" y="1" width="20" height="87" rx="3" fill="#8B5F9E" />
+          <path d="M71 4v80M78 4v80" stroke="#734886" strokeWidth="2" opacity="0.55" />
+          <rect x="65" y="54" width="21" height="3.5" rx="1.7" fill="#FACC15" />
         </g>
 
-        {/* Mini Wall Bookshelf with Islamic Books & Small Plants (Reference Image 2!) */}
+        {/* Mini Wall Bookshelf with Islamic Books & Small Plants */}
         <g transform="translate(174 88)">
           <rect x="6" y="10" width="4" height="14" rx="1" fill="#F9A8D4" />
           <rect x="11" y="8" width="4" height="16" rx="1" fill="#93C5FD" />
           <rect x="16" y="11" width="5" height="13" rx="1" fill="#86EFAC" />
           <rect x="22" y="15" width="11" height="3" rx="1" fill="#A78BFA" />
           <rect x="22" y="19" width="11" height="4" rx="1" fill="#FCA5A5" />
-          {/* Mini succulent on shelf */}
           <rect x="42" y="16" width="8" height="8" rx="1.5" fill="#FBBF24" />
           <circle cx="46" cy="13" r="5" fill="#34D399" />
           <rect x="58" y="17" width="8" height="7" rx="1.5" fill="#38BDF8" />
           <path d="M62 17c-4-4-4-9 0-11 4 2 4 7 0 11z" fill="#22C55E" />
-          <rect x="0" y="24" width="74" height="3.5" rx="1.7" fill="#D99B66" />
+          <rect x="0" y="24" width="74" height="3.8" rx="1.9" fill="#D99B66" />
         </g>
 
         {/* Warm Wooden Tiled Floor with Perspective Lines */}
-        <rect x="0" y="186" width="280" height="70" fill="#DA9A58" />
+        <rect x="0" y="186" width="280" height="70" fill="#DC9D5B" />
         <line x1="0" y1="186" x2="280" y2="186" stroke="#C68443" strokeWidth="2" />
-        <line x1="0" y1="216" x2="280" y2="216" stroke="#EAAFE0" strokeOpacity="0.3" strokeWidth="1" />
-        <path d="M45 186L10 256M105 186L85 256M175 186l20 70M235 186l35 70" stroke="#EEC08B" strokeWidth="1.2" opacity="0.65" />
+        <line x1="0" y1="216" x2="280" y2="216" stroke="#F4C992" strokeOpacity="0.45" strokeWidth="1" />
+        <path d="M45 186L10 256M105 186L85 256M175 186l20 70M235 186l35 70" stroke="#EEC08B" strokeWidth="1.2" opacity="0.68" />
 
         {/* Potted Leafy Indoor Plants Left & Right */}
         <g transform="translate(22 140)">
@@ -231,13 +257,14 @@ export function PrayerFigure({
 
         {/* Green & Golden-Mihrab Patterned Sajadah (Prayer Mat — Reference Image 2!) */}
         <g>
-          <polygon points="82,194 198,194 224,234 56,234" fill="#5D9422" />
-          <polygon points="92,197 188,197 208,229 72,229" fill="#F7BA34" />
+          <polygon points="80,194 200,194 226,235 54,235" fill="#558B1E" />
+          <polygon points="90,197 190,197 210,230 70,230" fill="#F7BA34" />
+          <polygon points="95,200 185,200 202,227 78,227" fill="none" stroke="#4D8018" strokeWidth="1.2" opacity="0.55" />
           {/* Mihrab Dome Cutout inside Sajadah */}
-          <path d="M168 202c12 3 18 7 22 11-4 4-10 8-22 11H98v-22z" fill="#FFE07D" opacity="0.55" />
-          {/* Sajadah Fringes */}
-          <path d="M77 195l-5 2M73 202l-5 2M68 210l-5 2M63 218l-6 2M58 227l-6 2" stroke="#4A7A18" strokeWidth="2" strokeLinecap="round" />
-          <path d="M203 195l5 2M209 203l5 2M215 212l5 2M220 221l6 2M224 230l6 2" stroke="#4A7A18" strokeWidth="2" strokeLinecap="round" />
+          <path d="M168 203c12 3 18 7 22 10.5-4 3.5-10 7.5-22 10.5H98v-21z" fill="#FFE48F" opacity="0.65" />
+          {/* Golden Sajadah Fringes */}
+          <path d="M76 195l-5 2M71 202l-5 2M66 210l-5 2M61 218l-6 2M56 227l-6 2" stroke="#EAB308" strokeWidth="2" strokeLinecap="round" />
+          <path d="M204 195l5 2M210 203l5 2M216 212l5 2M221 221l6 2M225 230l6 2" stroke="#EAB308" strokeWidth="2" strokeLinecap="round" />
         </g>
 
         {/* Soft Character Shadow on Sajadah */}
@@ -261,38 +288,24 @@ export function PrayerFigure({
         )}
 
         {/* Chibi Torso — Crisp White Baju Koko with Purple Collar Trim OR Flowing Mukena */}
-        <ChibiLimb
-          pts={[s.neck, s.hip]}
-          w={outfit === 'mukena' ? 35 : 30}
-          color="#FFFFFF"
-        />
-        {outfit === 'koko' && (
-          <circle cx={s.neck[0] + 3} cy={s.neck[1] + 5} r="7" fill="#7452A2" opacity="0.85" />
-        )}
+        <ChibiLimb pts={[s.neck, s.hip]} w={outfit === 'mukena' ? 35 : 30} color="#FFFFFF" />
+        {outfit === 'koko' && <circle cx={s.neck[0] + 3} cy={s.neck[1] + 5} r="7" fill="#7452A2" opacity="0.85" />}
 
         {/* Adorable Large Chibi Head + Embroidered Kopiah / Mukena */}
         <g transform={headTilt ? `rotate(${headTilt} ${hx} ${hy})` : undefined}>
-          {/* Cute Chibi Face */}
           <circle cx={hx} cy={hy} r="23" fill="#FAD2B6" />
 
           {outfit === 'koko' ? (
             <>
-              {/* Soft Dark Brown Bangs under Kopiah */}
               <path
                 d={`M${hx - 22} ${hy - 4}c1-13 10-20 22-20s21 7 22 20c-4-4-8-3-11 0-4-4-9-4-12 0-4-4-8-4-11 0-3-3-7-3-10 0z`}
                 fill="#3A271D"
               />
-              {/* White Embroidered Kopiah with Purple Geometric Band (exact Reference Image 2!) */}
               <path
                 d={`M${hx - 22} ${hy - 9}c2-14 11-21 22-21s20 7 22 21c-8-3-15-4-22-4s-14 1-22 4z`}
                 fill="#FFFFFF"
               />
-              <path
-                d={`M${hx - 20} ${hy - 11}q22-5 40 0`}
-                fill="none"
-                stroke="#7653A6"
-                strokeWidth="2.8"
-              />
+              <path d={`M${hx - 20} ${hy - 11}q22-5 40 0`} fill="none" stroke="#7653A6" strokeWidth="2.8" />
               <path
                 d={`M${hx - 18} ${hy - 14}l3-3 3 3 3-3 3 3 3-3 3 3 3-3 3 3 3-3 3 3 3-3 3 3`}
                 fill="none"
@@ -302,7 +315,6 @@ export function PrayerFigure({
             </>
           ) : (
             <>
-              {/* Soft White & Rose-Trimmed Mukena Hood */}
               <path
                 d={`M${hx - 24} ${hy + 7}c-1-21 10-33 24-33s25 12 24 33c-6 8-13 12-24 12s-18-4-24-12z`}
                 fill="#FFFFFF"
@@ -323,26 +335,25 @@ export function PrayerFigure({
           {!away &&
             (front ? (
               <g>
-                <circle cx={hx - 7} cy={hy + 2} r="2.7" fill="#2A1E1A" />
-                <circle cx={hx + 7} cy={hy + 2} r="2.7" fill="#2A1E1A" />
-                <circle cx={hx - 6.2} cy={hy + 1} r="1" fill="#FFFFFF" />
-                <circle cx={hx + 7.8} cy={hy + 1} r="1" fill="#FFFFFF" />
-                <circle cx={hx - 12} cy={hy + 7} r="5.5" fill="url(#chibi-blush)" />
-                <circle cx={hx + 12} cy={hy + 7} r="5.5" fill="url(#chibi-blush)" />
+                <circle cx={hx - 7} cy={hy + 2} r="2.9" fill="#2A1E1A" />
+                <circle cx={hx + 7} cy={hy + 2} r="2.9" fill="#2A1E1A" />
+                <circle cx={hx - 6.1} cy={hy + 0.9} r="1.1" fill="#FFFFFF" />
+                <circle cx={hx + 7.9} cy={hy + 0.9} r="1.1" fill="#FFFFFF" />
+                <circle cx={hx - 12} cy={hy + 7} r="5.8" fill={`url(#chibi-blush-${uid})`} />
+                <circle cx={hx + 12} cy={hy + 7} r="5.8" fill={`url(#chibi-blush-${uid})`} />
                 <path d={`M${hx - 5} ${hy + 9}q5 4 10 0`} stroke="#5A3327" strokeWidth="2.2" fill="none" strokeLinecap="round" />
               </g>
             ) : pose === 'duduk' || pose === 'sujud' || pose === 'rukuk' ? (
-              /* Peaceful khusyuk closed eyes + rosy cheeks (exact Reference Image 2!) */
               <g>
                 <path d={`M${hx + 3} ${hy + 2}q4.5 3.5 9 0`} stroke="#2A1E1A" strokeWidth="2.3" fill="none" strokeLinecap="round" />
-                <circle cx={hx + 9} cy={hy + 8} r="6" fill="url(#chibi-blush)" />
+                <circle cx={hx + 9} cy={hy + 8} r="6.2" fill={`url(#chibi-blush-${uid})`} />
                 <ellipse cx={hx + 10} cy={hy + 11} rx="2.3" ry="2.8" fill="#A6343E" />
               </g>
             ) : (
               <g className="mascot-eyes">
-                <ellipse cx={hx + 9} cy={hy + 2} rx="2.7" ry="3.2" fill="#2A1E1A" />
-                <circle cx={hx + 9.8} cy={hy + 0.8} r="1.1" fill="#FFFFFF" />
-                <circle cx={hx + 12} cy={hy + 8} r="5.5" fill="url(#chibi-blush)" />
+                <ellipse cx={hx + 9} cy={hy + 2} rx="2.9" ry="3.4" fill="#2A1E1A" />
+                <circle cx={hx + 9.9} cy={hy + 0.7} r="1.2" fill="#FFFFFF" />
+                <circle cx={hx + 12} cy={hy + 8} r="5.8" fill={`url(#chibi-blush-${uid})`} />
                 <path d={`M${hx + 6} ${hy + 9}q4 3.5 7.5 0`} stroke="#5A3327" strokeWidth="2.2" fill="none" strokeLinecap="round" />
               </g>
             ))}

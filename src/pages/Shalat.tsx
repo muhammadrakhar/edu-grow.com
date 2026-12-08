@@ -4,6 +4,7 @@ import { PrayerFigure, type Outfit } from '../components/PrayerFigure';
 import { PoseStudio, type PracticeMode } from '../components/PoseStudio';
 import { Burst } from '../components/Tunas';
 import { Mascot } from '../components/Mascot';
+import { FestiveGarland } from '../components/IslamicDecor';
 import { Icon } from '../components/Icon';
 import { RaportCard } from '../components/RaportCard';
 import { SHALAT, buildFlow, POSE_LABEL, type ShalatKind, type Step } from '../data/shalat';
@@ -225,8 +226,8 @@ export default function Shalat() {
     });
     setDoneEntry(entry);
     window.scrollTo({ top: 0, behavior: 'smooth' });
-    chime('good');
-    speak(`Alhamdulillah! Salat ${kind.name} selesai dari awal sampai salam. Ini raport bintangmu!`);
+    chime('fanfare');
+    speak(`Alhamdulillah, MasyaAllah hebat sekali! Salat ${kind.name} selesai tuntas dari niat sampai salam. Ini raport bintangmu!`);
   };
 
   const goNext = (fromAuto = false) => {
@@ -235,7 +236,7 @@ export default function Shalat() {
       const nextCount = tasbih + 1;
       setTasbih(nextCount);
       setPracticedAudio((c) => c + 1);
-      chime('good');
+      chime('tasbih');
       const lat = step.reading?.lat[0] ?? '';
       speak(step.reading?.ar[0] ?? lat, { lang: 'ar-SA', fallback: lat });
       return;
@@ -251,7 +252,7 @@ export default function Shalat() {
     if (!step?.reading) return;
     setTasbih(Math.max(tasbih, n));
     setPracticedAudio((c) => c + 1);
-    chime('good');
+    chime('tasbih');
     speak(step.reading.ar[0], { lang: 'ar-SA', fallback: step.reading.lat[0] });
   };
 
@@ -260,7 +261,8 @@ export default function Shalat() {
     return (
       <div className="page page-shalat">
         {/* Interactive Mosque Courtyard Showcase with Live Character & Shifting Sky! */}
-        <section className="shalat-courtyard">
+        <section className="shalat-courtyard has-garland">
+          <FestiveGarland />
           <div className="courtyard-main">
             <div className="courtyard-copy">
               <div className="courtyard-tunas">

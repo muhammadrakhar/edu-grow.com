@@ -138,34 +138,34 @@ a {
 }
 
 .btn-leaf {
-  background: var(--leaf);
+  background: linear-gradient(180deg, #42D46F 0%, var(--leaf) 100%);
   border-color: transparent;
   color: #FFFFFF;
-  box-shadow: 0 4px 0 var(--leaf-deep);
+  box-shadow: 0 4px 0 var(--leaf-deep), inset 0 2px 0 rgba(255, 255, 255, 0.28);
 }
 .btn-sky {
-  background: var(--sky-deep);
+  background: linear-gradient(180deg, #39B2FF 0%, var(--sky-deep) 100%);
   border-color: transparent;
   color: #FFFFFF;
-  box-shadow: 0 4px 0 #137EC8;
+  box-shadow: 0 4px 0 #137EC8, inset 0 2px 0 rgba(255, 255, 255, 0.28);
 }
 .btn-sun {
-  background: var(--sun);
+  background: linear-gradient(180deg, #FFD859 0%, var(--sun) 100%);
   border-color: transparent;
   color: var(--ink);
-  box-shadow: 0 4px 0 var(--sun-deep);
+  box-shadow: 0 4px 0 var(--sun-deep), inset 0 2px 0 rgba(255, 255, 255, 0.45);
 }
 .btn-grape {
-  background: var(--grape);
+  background: linear-gradient(180deg, #9378FF 0%, var(--grape) 100%);
   border-color: transparent;
   color: #FFFFFF;
-  box-shadow: 0 4px 0 #5C3FD8;
+  box-shadow: 0 4px 0 #5C3FD8, inset 0 2px 0 rgba(255, 255, 255, 0.28);
 }
 .btn-berry {
-  background: var(--berry);
+  background: linear-gradient(180deg, #FF7397 0%, var(--berry) 100%);
   border-color: transparent;
   color: #FFFFFF;
-  box-shadow: 0 4px 0 #D63963;
+  box-shadow: 0 4px 0 #D63963, inset 0 2px 0 rgba(255, 255, 255, 0.28);
 }
 .btn-berry-soft {
   background: #FFF1F4;
@@ -313,6 +313,35 @@ a {
   transform-box: fill-box;
   transform-origin: center;
   animation: talk 0.24s ease-in-out infinite alternate;
+}
+.mascot-voice-aura {
+  animation: aura-bob 0.65s ease-in-out infinite alternate;
+}
+
+/* Live Speaking Equalizer Bars */
+.eq-bars {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 2.5px;
+  height: 15px;
+}
+.eq-bars i {
+  width: 3px;
+  height: 6px;
+  border-radius: 99px;
+  background: currentColor;
+}
+.eq-bars.is-live i:nth-child(1) { animation: eq-bounce 0.48s ease-in-out infinite alternate; }
+.eq-bars.is-live i:nth-child(2) { animation: eq-bounce 0.36s ease-in-out 0.12s infinite alternate; }
+.eq-bars.is-live i:nth-child(3) { animation: eq-bounce 0.52s ease-in-out 0.22s infinite alternate; }
+
+@keyframes eq-bounce {
+  from { height: 4px; opacity: 0.65; }
+  to { height: 15px; opacity: 1; }
+}
+@keyframes aura-bob {
+  from { transform: translateY(1px) scale(0.96); opacity: 0.78; }
+  to { transform: translateY(-3px) scale(1.04); opacity: 1; }
 }
 
 .art-swing {

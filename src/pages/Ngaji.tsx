@@ -173,8 +173,8 @@ export default function Ngaji() {
       badge: stage.badge,
     });
     setFinishedStars(stars);
-    chime('good');
-    speak(`Barakallah! Kamu menyalakan ${stage.badge} dan membuka tahap berikutnya!`);
+    chime('fanfare');
+    speak(`Alhamdulillah, Barakallah! Kamu berhasil menyalakan ${stage.badge} dan membuka tahap berikutnya!`);
   };
 
   if (!stage) {
