@@ -57,7 +57,7 @@ export function AnswerPanel({ kind, answer, guide, onSubmit, onSelfCheck, disabl
       const alts = await listenOnce('id-ID');
       setHeard(alts[0] ?? '');
       if (alts.length) onSubmit(alts);
-      else speak('Kak Tunas belum dengar. Coba bicara lebih dekat, ya.');
+      else speak('Kak Zidan belum dengar. Coba bicara lebih dekat, ya.');
     } catch {
       speak('Mikrofonnya belum bisa dipakai. Coba mengetik atau menulis, ya.');
     } finally {
@@ -88,7 +88,7 @@ export function AnswerPanel({ kind, answer, guide, onSubmit, onSelfCheck, disabl
             <button className={`mic-orb ${listening ? 'is-live' : ''}`} onClick={mic} disabled={disabled || listening} aria-label="Tekan lalu ucapkan jawaban">
               <Icon name="mic" size={46} />
             </button>
-            <p className="mic-note">{listening ? 'Aku mendengarkan…' : heard ? `Kak Tunas dengar: “${heard}”` : 'Tekan, lalu ucapkan jawabanmu.'}</p>
+            <p className="mic-note">{listening ? 'Aku mendengarkan…' : heard ? `Kak Zidan dengar: “${heard}”` : 'Tekan, lalu ucapkan jawabanmu.'}</p>
           </div>
         )}
 

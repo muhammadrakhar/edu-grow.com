@@ -309,6 +309,15 @@
   transform: translateX(-50%);
   z-index: 3;
 }
+.park-mascot-entry.is-duo {
+  width: 100%;
+  max-width: 340px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  padding: 0 1rem;
+  pointer-events: none;
+}
 
 .scenic-turf {
   position: relative;
@@ -1418,8 +1427,23 @@
 .finish h1 { margin: 0; font-size: 1.7rem; }
 
 /* ---------- SHALAT KIDS: Live Interactive Mosque Courtyard & Sky Cards ---------- */
+/* Storybook Sticker Display Title (inspired by "Mengenal Ibadah Salat" cover lettering!) */
+.storybook-title {
+  color: #2B57D9;
+  font-size: 1.72rem !important;
+  letter-spacing: 0.015em;
+  text-shadow:
+    -2px -2px 0 #FFFFFF,
+     2px -2px 0 #FFFFFF,
+    -2px  2px 0 #FFFFFF,
+     2px  2px 0 #FFFFFF,
+     0    4px 10px rgba(37, 87, 214, 0.18);
+}
+
 .shalat-courtyard {
-  background: linear-gradient(135deg, #E2F8F4 0%, #FFFFFF 55%, #E8F4FF 100%);
+  background:
+    radial-gradient(circle at 92% 15%, rgba(255, 224, 130, 0.32) 0, transparent 32%),
+    linear-gradient(135deg, #DDF6F2 0%, #F4FBFF 52%, #E4F2FE 100%);
   border: 1.5px solid #B2ECE1;
   border-radius: 26px;
   padding: 1.35rem 1.5rem;

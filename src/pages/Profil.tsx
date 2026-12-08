@@ -10,7 +10,7 @@ import { logoutUser, useUserSession } from '../lib/auth';
 
 const FILTERS: { v: 'semua' | Area; label: string }[] = [
   { v: 'semua', label: 'Semua' },
-  { v: 'shalat', label: 'Shalat Kids' },
+  { v: 'shalat', label: 'Salat Kids' },
   { v: 'calistung', label: 'Calistung' },
   { v: 'ngaji', label: 'Ngaji Kids' },
 ];
@@ -115,7 +115,7 @@ export default function Profil() {
           <div className="empty-raport sticker">
             <p>Belum ada raport di kategori ini. Yuk selesaikan satu latihan seru!</p>
             <div className="finish-actions">
-              <Link to="/shalat" className="btn btn-leaf">Shalat Kids</Link>
+              <Link to="/salat" className="btn btn-leaf">Salat Kids</Link>
               <Link to="/calistung" className="btn btn-white">Calistung</Link>
               <Link to="/ngaji" className="btn btn-white">Ngaji Kids</Link>
             </div>

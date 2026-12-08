@@ -4,10 +4,12 @@ import { AvatarArt, StickerSeal } from './ArtBadges';
 import type { Profile, RaportEntry } from '../lib/store';
 
 const AREA_LABEL: Record<RaportEntry['area'], string> = {
-  shalat: 'Shalat Kids',
+  shalat: 'Salat Kids',
   calistung: 'Calistung',
   ngaji: 'Ngaji Kids',
 };
+
+const normSalat = (s: string) => s.replace(/Shalat/g, 'Salat').replace(/shalat/g, 'salat');
 
 const fmtDate = (iso: string) => {
   try {
@@ -51,7 +53,7 @@ export function shareRaportWA(entry: RaportEntry, profile: Profile | null) {
   const text = [
     `*Raport Belajar EduGrow*`,
     `Nama: ${profile?.name ?? 'Ananda'} (${profile?.age ?? '4-5'} thn)`,
-    `Kegiatan: ${entry.title} (${AREA_LABEL[entry.area]})`,
+    `Kegiatan: ${normSalat(entry.title)} (${AREA_LABEL[entry.area]})`,
     `Tanggal: ${fmtDate(entry.date)}`,
     `Capaian: ${p.pro} — Skor ${entry.score}/100 (${'⭐'.repeat(entry.stars)})`,
     details,
@@ -79,13 +81,13 @@ export function RaportCard({
         </div>
         <div className="raport-kid-main">
           <span className="raport-pill">{AREA_LABEL[entry.area]}</span>
-          <h3>{entry.title}</h3>
+          <h3>{normSalat(entry.title)}</h3>
           <div className="raport-kid-sub">
             <span className="raport-kid-title">{p.kid}</span>
             <Stars n={entry.stars} size={26} />
           </div>
         </div>
-        {entry.badge && <StickerSeal label={entry.badge} area={entry.area} size={38} />}
+        {entry.badge && <StickerSeal label={normSalat(entry.badge)} area={entry.area} size={38} />}
       </div>
 
       <div className="raport-pro">

@@ -1,15 +1,16 @@
 /**
- * Clean, modern, lineless flat-3D cartoon avatars & Golden League style shield trophies!
+ * Chibi Islamic Kid Avatars & 8-Point Islamic Star (Rub el Hizb) Golden Medallions!
+ * Keeps backward-compatible mapping for all previous avatar keys.
  */
 export type AvatarKey = 'kucing' | 'kelinci' | 'rubah' | 'panda' | 'ayam' | 'kura';
 
 export const AVATAR_LIST: { id: AvatarKey; label: string }[] = [
-  { id: 'kucing', label: 'Kucing Oren' },
-  { id: 'kelinci', label: 'Kelinci Putih' },
-  { id: 'rubah', label: 'Rubah Cerdik' },
-  { id: 'panda', label: 'Panda Ramah' },
-  { id: 'ayam', label: 'Anak Ayam' },
-  { id: 'kura', label: 'Kura Penjelajah' },
+  { id: 'kucing', label: 'Zidan Peci' },
+  { id: 'kelinci', label: 'Aisyah Hijab' },
+  { id: 'rubah', label: 'Bilal Koko' },
+  { id: 'panda', label: 'Zahra Mukena' },
+  { id: 'ayam', label: 'Kucing Masjid' },
+  { id: 'kura', label: 'Hafiz Sorban' },
 ];
 
 const LEGACY_MAP: Record<string, AvatarKey> = {
@@ -32,91 +33,104 @@ export function AvatarArt({ id, size = 56, className = '' }: { id?: string; size
   const key = resolveAvatar(id);
   return (
     <svg width={size} height={size} viewBox="0 0 80 80" className={`avatar-art av-${key} ${className}`} aria-hidden="true">
+      {/* Zidan Peci Putih */}
       {key === 'kucing' && (
         <g>
-          <circle cx="40" cy="40" r="38" fill="#FFF1D6" />
-          <path d="M18 33 15 13l17 10zM62 33l3-20-17 10z" fill="#EE8626" />
-          <path d="M20 29 18 18l9 6zM60 29l2-11-9 6z" fill="#FFB3B3" />
-          <ellipse cx="40" cy="45" rx="24" ry="21" fill="#FF9F38" />
-          <ellipse cx="40" cy="51" rx="14" ry="10" fill="#FFF5E4" />
-          <rect x="38.5" y="24" width="3" height="7" rx="1.5" fill="#D97314" />
-          <circle cx="30.5" cy="42.5" r="3.2" fill="#23324A" />
-          <circle cx="49.5" cy="42.5" r="3.2" fill="#23324A" />
-          <circle cx="31.5" cy="41.3" r="1.1" fill="#FFF" />
-          <circle cx="50.5" cy="41.3" r="1.1" fill="#FFF" />
-          <ellipse cx="40" cy="47.5" rx="3.2" ry="2.3" fill="#FF6B81" />
-          <path d="M35.5 52.5q4.5 3.5 9 0" fill="none" stroke="#23324A" strokeWidth="2.4" strokeLinecap="round" />
+          <circle cx="40" cy="40" r="38" fill="#E3F5EC" />
+          <path d="M20 74c3-13 11-18 20-18s17 5 20 18z" fill="#2F9E66" />
+          <circle cx="40" cy="43" r="19" fill="#FAD2B4" />
+          <path d="M21 39c2-10 9-15 19-15s17 5 19 15c-5-3-9-2-12 0-4-3-10-3-14 0-3-2-7-3-12 0z" fill="#3D291D" />
+          <path d="M22 33c2-11 9-17 18-17s16 6 18 17c-6-2.5-12-3.5-18-3.5S28 30.5 22 33z" fill="#FFFFFF" />
+          <path d="M25 30l3-3 3 3 3-3 3 3 3-3 3 3 3-3 3 3 3-3 3 3" fill="none" stroke="#2F9E66" strokeWidth="1.6" />
+          <circle cx="33" cy="45" r="2.7" fill="#2A201C" />
+          <circle cx="47" cy="45" r="2.7" fill="#2A201C" />
+          <circle cx="28" cy="50" r="3.5" fill="#FF8FA3" opacity="0.5" />
+          <circle cx="52" cy="50" r="3.5" fill="#FF8FA3" opacity="0.5" />
+          <path d="M35 52q5 4 10 0" fill="none" stroke="#5A3327" strokeWidth="2.2" strokeLinecap="round" />
         </g>
       )}
+
+      {/* Aisyah Hijab Pastel */}
       {key === 'kelinci' && (
         <g>
-          <circle cx="40" cy="40" r="38" fill="#FFEAF2" />
-          <ellipse cx="29" cy="20" rx="6.5" ry="15" transform="rotate(-9 29 20)" fill="#F1F5F9" />
-          <ellipse cx="29" cy="20" rx="3.3" ry="10" transform="rotate(-9 29 20)" fill="#FFA8C5" />
-          <ellipse cx="51" cy="20" rx="6.5" ry="15" transform="rotate(9 51 20)" fill="#F1F5F9" />
-          <ellipse cx="51" cy="20" rx="3.3" ry="10" transform="rotate(9 51 20)" fill="#FFA8C5" />
-          <ellipse cx="40" cy="48" rx="23" ry="19.5" fill="#FFFFFF" />
-          <ellipse cx="26" cy="51" rx="4.5" ry="2.8" fill="#FFC2D6" />
-          <ellipse cx="54" cy="51" rx="4.5" ry="2.8" fill="#FFC2D6" />
-          <circle cx="31" cy="45" r="3.1" fill="#23324A" />
-          <circle cx="49" cy="45" r="3.1" fill="#23324A" />
-          <ellipse cx="40" cy="49" rx="3" ry="2.2" fill="#FF6B8B" />
-          <path d="M36 54q4 3 8 0" fill="none" stroke="#23324A" strokeWidth="2.3" strokeLinecap="round" />
+          <circle cx="40" cy="40" r="38" fill="#FCEBF2" />
+          <path d="M18 44c0-17 10-27 22-27s22 10 22 27c0 16-6 27-22 27S18 60 18 44z" fill="#C48B9F" />
+          <path d="M25 36c4-8 9-11 15-11s11 3 15 11" fill="#FFFFFF" />
+          <circle cx="40" cy="45" r="16" fill="#FAD2B4" />
+          <circle cx="33.5" cy="44.5" r="2.6" fill="#2A201C" />
+          <circle cx="46.5" cy="44.5" r="2.6" fill="#2A201C" />
+          <circle cx="29" cy="49" r="3.2" fill="#FF8FA3" opacity="0.55" />
+          <circle cx="51" cy="49" r="3.2" fill="#FF8FA3" opacity="0.55" />
+          <path d="M35.5 52q4.5 3.5 9 0" fill="none" stroke="#5A3327" strokeWidth="2.1" strokeLinecap="round" />
         </g>
       )}
+
+      {/* Bilal Peci Hitam & Baju Koko Cokelat */}
       {key === 'rubah' && (
         <g>
-          <circle cx="40" cy="40" r="38" fill="#E4F4FF" />
-          <path d="M16 34 13 12l19 11zM64 34l3-22-19 11z" fill="#EA652B" />
-          <path d="M18 28 16 17l10 6zM62 28l2-11-10 6z" fill="#2D3A4B" />
-          <ellipse cx="40" cy="45" rx="25" ry="21" fill="#FF7B3D" />
-          <path d="M17 48c7 0 14 5 23 15 9-10 16-15 23-15 0 11-11 18-23 18S17 59 17 48z" fill="#FFF7EE" />
-          <circle cx="30" cy="43" r="3.1" fill="#23324A" />
-          <circle cx="50" cy="43" r="3.1" fill="#23324A" />
-          <circle cx="40" cy="51.5" r="3.4" fill="#23324A" />
+          <circle cx="40" cy="40" r="38" fill="#E6F3FF" />
+          <path d="M20 74c3-13 11-18 20-18s17 5 20 18z" fill="#8D6E63" />
+          <circle cx="40" cy="43" r="19" fill="#F4C29F" />
+          <path d="M21 38c2-11 9-18 19-18s17 7 19 18z" fill="#2D2420" />
+          <rect x="22" y="21" width="36" height="14" rx="5" fill="#3E2C23" />
+          <line x1="24" y1="33" x2="56" y2="33" stroke="#F59E0B" strokeWidth="2" />
+          <circle cx="33" cy="45" r="2.7" fill="#2A201C" />
+          <circle cx="47" cy="45" r="2.7" fill="#2A201C" />
+          <path d="M35 52q5 4 10 0" fill="none" stroke="#5A3327" strokeWidth="2.2" strokeLinecap="round" />
         </g>
       )}
+
+      {/* Zahra Mukena Putih Renda */}
       {key === 'panda' && (
         <g>
-          <circle cx="40" cy="40" r="38" fill="#E2F8EC" />
-          <circle cx="21" cy="23" r="8.5" fill="#2D3748" />
-          <circle cx="59" cy="23" r="8.5" fill="#2D3748" />
-          <ellipse cx="40" cy="46" rx="23.5" ry="20.5" fill="#FFFFFF" />
-          <ellipse cx="29" cy="43" rx="6.2" ry="7.8" transform="rotate(-16 29 43)" fill="#2D3748" />
-          <ellipse cx="51" cy="43" rx="6.2" ry="7.8" transform="rotate(16 51 43)" fill="#2D3748" />
-          <circle cx="30" cy="42" r="2.4" fill="#FFFFFF" />
-          <circle cx="50" cy="42" r="2.4" fill="#FFFFFF" />
-          <ellipse cx="40" cy="50" rx="3.4" ry="2.4" fill="#2D3748" />
-          <path d="M35.5 55q4.5 3.5 9 0" fill="none" stroke="#2D3748" strokeWidth="2.3" strokeLinecap="round" />
+          <circle cx="40" cy="40" r="38" fill="#EDE9FE" />
+          <path d="M17 46c0-18 10-29 23-29s23 11 23 29c0 17-7 27-23 27S17 63 17 46z" fill="#FFFFFF" />
+          <path d="M21 66q19 7 38 0" fill="none" stroke="#A78BFA" strokeWidth="2.5" strokeDasharray="3 3" />
+          <circle cx="40" cy="45" r="15.5" fill="#FCE4D4" />
+          <path d="M26 37q14-7 28 0" fill="none" stroke="#DDD6FE" strokeWidth="3" />
+          <circle cx="34" cy="45" r="2.5" fill="#2A201C" />
+          <circle cx="46" cy="45" r="2.5" fill="#2A201C" />
+          <circle cx="29.5" cy="49.5" r="3.2" fill="#FF8FA3" opacity="0.55" />
+          <circle cx="50.5" cy="49.5" r="3.2" fill="#FF8FA3" opacity="0.55" />
+          <path d="M36 52q4 3 8 0" fill="none" stroke="#5A3327" strokeWidth="2.1" strokeLinecap="round" />
         </g>
       )}
+
+      {/* Kucing Masjid (Muezza) */}
       {key === 'ayam' && (
         <g>
-          <circle cx="40" cy="40" r="38" fill="#EEE9FF" />
-          <path d="M35 18q4-7 8 0 5-5 6 3h-14z" fill="#FF6B6B" />
-          <ellipse cx="40" cy="46" rx="22.5" ry="20.5" fill="#FFD43B" />
-          <ellipse cx="40" cy="52" rx="15" ry="11" fill="#FFE985" />
-          <circle cx="30.5" cy="42" r="3.1" fill="#23324A" />
-          <circle cx="49.5" cy="42" r="3.1" fill="#23324A" />
-          <polygon points="40,44 34.5,49.5 40,54 45.5,49.5" fill="#FF8A2B" />
+          <circle cx="40" cy="40" r="38" fill="#FEF3C7" />
+          <path d="M18 35 15 16l16 10zM62 35l3-19-16 10z" fill="#EE8626" />
+          <ellipse cx="40" cy="47" rx="23" ry="20" fill="#FF9F38" />
+          <ellipse cx="40" cy="52" rx="13" ry="9" fill="#FFF5E4" />
+          {/* Little tiny peci on the mosque cat! */}
+          <path d="M28 28c2-7 6-10 12-10s10 3 12 10z" fill="#1E8E68" />
+          <line x1="28" y1="28" x2="52" y2="28" stroke="#FFD43B" strokeWidth="2" />
+          <circle cx="31" cy="44" r="3" fill="#23324A" />
+          <circle cx="49" cy="44" r="3" fill="#23324A" />
+          <ellipse cx="40" cy="48.5" rx="3" ry="2.1" fill="#FF6B81" />
+          <path d="M35.5 53q4.5 3.5 9 0" fill="none" stroke="#23324A" strokeWidth="2.2" strokeLinecap="round" />
         </g>
       )}
+
+      {/* Hafiz Cilik Kopiah Emas */}
       {key === 'kura' && (
         <g>
-          <circle cx="40" cy="40" r="38" fill="#FFF3CF" />
-          <ellipse cx="40" cy="47" rx="22.5" ry="19.5" fill="#5ED678" />
-          <path d="M18 37c3-11 12-17 22-17s19 6 22 17z" fill="#2BB8A5" />
-          <rect x="17" y="35" width="46" height="5.5" rx="2.7" fill="#FFC738" />
-          <circle cx="30.5" cy="46.5" r="3.2" fill="#23324A" />
-          <circle cx="49.5" cy="46.5" r="3.2" fill="#23324A" />
-          <path d="M35 55q5 4 10 0" fill="none" stroke="#23324A" strokeWidth="2.4" strokeLinecap="round" />
+          <circle cx="40" cy="40" r="38" fill="#DDF5F2" />
+          <path d="M20 74c3-13 11-18 20-18s17 5 20 18z" fill="#17877B" />
+          <circle cx="40" cy="44" r="18.5" fill="#F8CBAE" />
+          <path d="M22 36c1-12 9-19 18-19s17 7 18 19c-6-3-12-4-18-4s-12 1-18 4z" fill="#F6E3BA" />
+          <path d="M23 33q17-5 34 0" fill="none" stroke="#D99B26" strokeWidth="2.5" />
+          <circle cx="33" cy="45" r="2.7" fill="#2A201C" />
+          <circle cx="47" cy="45" r="2.7" fill="#2A201C" />
+          <path d="M35 52q5 4 10 0" fill="none" stroke="#5A3327" strokeWidth="2.2" strokeLinecap="round" />
         </g>
       )}
     </svg>
   );
 }
 
-/** Golden-League inspired 3D shield trophy badge */
+/** 8-Point Islamic Star (Rub el Hizb) Golden Medallion Badge */
 export function StickerSeal({
   label,
   area = 'shalat',
@@ -128,21 +142,22 @@ export function StickerSeal({
 }) {
   const palette =
     area === 'shalat'
-      ? { outer: '#2EC4B6', inner: '#1A9E92', gem: '#FFF3B0' }
+      ? { ring: '#199E8E', core: '#117A6D', icon: '#FFE680' }
       : area === 'ngaji'
-        ? { outer: '#8B6DFF', inner: '#6848E8', gem: '#FFE27A' }
-        : { outer: '#FFC933', inner: '#EAA008', gem: '#FFF9DB' };
+        ? { ring: '#7856EE', core: '#5838C9', icon: '#FFE680' }
+        : { ring: '#2DA85C', core: '#1E8244', icon: '#FFF6BF' };
 
   return (
     <span className={`sticker-seal seal-${area}`}>
       <svg width={size} height={size} viewBox="0 0 48 48" aria-hidden="true">
-        {/* Shield Trophy Base + Crown */}
-        <rect x="15" y="40" width="18" height="4.5" rx="2.2" fill={palette.inner} />
-        <rect x="20" y="35" width="8" height="6" rx="1.5" fill={palette.outer} />
-        <path d="M10 9c0-2 2-4 4-4h20c2 0 4 2 4 4v12c0 10-7 16-14 18-7-2-14-8-14-18z" fill={palette.outer} />
-        <path d="M14 11h20v9c0 7.5-5 12-10 13.8-5-1.8-10-6.3-10-13.8z" fill={palette.inner} />
-        {/* 4-point sparkle star in center (just like Golden League reference!) */}
-        <path d="M24 13l2.6 6.4L33 22l-6.4 2.6L24 31l-2.6-6.4L15 22l6.4-2.6z" fill={palette.gem} />
+        {/* Rub el Hizb — Two overlapping rotated golden squares */}
+        <rect x="9" y="9" width="30" height="30" rx="4" fill="#FFC933" />
+        <rect x="9" y="9" width="30" height="30" rx="4" transform="rotate(45 24 24)" fill="#F59F00" />
+        <circle cx="24" cy="24" r="13.5" fill={palette.ring} />
+        <circle cx="24" cy="24" r="10.5" fill={palette.core} />
+        {/* Crescent Moon & Star Motif */}
+        <path d="M25.5 17a7 7 0 1 0 5.5 11 5.6 5.6 0 1 1-5.5-11z" fill={palette.icon} />
+        <circle cx="28.5" cy="21.5" r="1.7" fill={palette.icon} />
       </svg>
       <span>{label}</span>
     </span>

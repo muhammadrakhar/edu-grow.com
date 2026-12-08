@@ -4,7 +4,7 @@ import { Icon } from './Icon';
 import { speak, useVoice } from '../lib/voice';
 
 /** Mascot + speech bubble. Text is spoken when `say` changes (if `auto`). */
-export function TunasSays({ text, say, mood = 'happy', auto = true, size = 110, className = '' }: { text: string; say?: string; mood?: Mood; auto?: boolean; size?: number; className?: string }) {
+export function TunasSays({ text, say, mood = 'happy', character = 'zidan', auto = true, size = 110, className = '' }: { text: string; say?: string; mood?: Mood; character?: 'zidan' | 'aisyah'; auto?: boolean; size?: number; className?: string }) {
   const v = useVoice();
   const spoken = say ?? text;
   useEffect(() => {
@@ -12,10 +12,10 @@ export function TunasSays({ text, say, mood = 'happy', auto = true, size = 110, 
   }, [spoken, auto]);
   return (
     <div className={`tunas-says ${className}`}>
-      <Mascot mood={mood} talking={v.speaking} size={size} />
+      <Mascot mood={mood} character={character} talking={v.speaking} size={size} />
       <div className="bubble" aria-live="polite">
         <p>{text}</p>
-        <button className="bubble-play" onClick={() => speak(spoken)} aria-label="Dengarkan Kak Tunas">
+        <button className="bubble-play" onClick={() => speak(spoken)} aria-label="Dengarkan panduan suara">
           <Icon name="sound" size={20} />
         </button>
       </div>

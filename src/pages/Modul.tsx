@@ -9,11 +9,13 @@ import { speak, useVoice } from '../lib/voice';
 const CATS: { v: Module['category'] | 'semua'; label: string }[] = [
   { v: 'semua', label: 'Semua Buku' },
   { v: 'calistung', label: 'Calistung' },
-  { v: 'shalat', label: 'Shalat Kids' },
+  { v: 'shalat', label: 'Salat Kids' },
   { v: 'ngaji', label: 'Ngaji Iqro' },
   { v: 'tahsin', label: 'Tahsin' },
   { v: 'umum', label: 'Tematik' },
 ];
+
+const fixSalat = (s: string) => s.replace(/Shalat/g, 'Salat').replace(/shalat/g, 'salat');
 
 const COVER_THEME: Record<
   Module['category'],
@@ -74,7 +76,7 @@ export default function Modul() {
       {/* Illustrated Kids' Library & Satchel Hero */}
       <section className="modul-library-hero">
         <div className="library-hero-main">
-          <Mascot mood="happy" talking={v.speaking} size={96} />
+          <Mascot character="aisyah" mood="happy" talking={v.speaking} size={96} />
           <div className="library-copy">
             <span className="world-kicker is-orange">Perpustakaan & Ransel Petualang · {modules.length} Modul</span>
             <h1>Rak Buku & Bahan Ajar EduGrow</h1>
@@ -112,11 +114,11 @@ export default function Modul() {
           const platform = platforms.find((p) => p.id === m.platformId);
           const theme = COVER_THEME[m.category] ?? COVER_THEME.umum;
           return (
-            <article key={m.id} className="book-cover-card" onMouseEnter={() => speak(m.title)}>
+            <article key={m.id} className="book-cover-card" onMouseEnter={() => speak(fixSalat(m.title))}>
               <div className="book-cover-art" style={{ background: theme.grad }}>
                 <div className="book-cover-badges">
                   <span className="book-cat-pill" style={{ background: theme.pillBg, color: theme.pillText }}>
-                    {m.category}
+                    {m.category === 'shalat' ? 'salat' : m.category}
                   </span>
                   <span className="book-age-pill">
                     Usia {m.ages.join(', ')} thn {!fits(m) ? '· Kakak' : ''}
@@ -128,8 +130,8 @@ export default function Modul() {
               </div>
 
               <div className="book-cover-body">
-                <h2>{m.title}</h2>
-                <p>{m.summary}</p>
+                <h2>{fixSalat(m.title)}</h2>
+                <p>{fixSalat(m.summary)}</p>
 
                 {m.materials.length > 0 && (
                   <div className="materials">

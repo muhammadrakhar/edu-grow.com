@@ -202,7 +202,7 @@ export default function Ngaji() {
           </svg>
 
           <div className="twilight-hero-content">
-            <Mascot mood="happy" talking={v.speaking} size={102} />
+            <Mascot character="aisyah" mood="happy" talking={v.speaking} size={102} />
             <div className="twilight-copy">
               <span className="twilight-pill">✨ Rumah Lentera Iqro · {unlocked} dari 5 Jilid Terbuka</span>
               <h1>Nyalakan Lentera Bacaan Iqro</h1>
@@ -391,7 +391,7 @@ export default function Ngaji() {
           </section>
 
           <aside className="makhraj-box sticker">
-            <Mascot mood="happy" talking={v.speaking} size={86} />
+            <Mascot character="aisyah" mood="happy" talking={v.speaking} size={86} />
             {activeTile && (
               <>
                 <div className="makhraj-big" lang="ar" dir="rtl">{activeTile.ar}</div>
@@ -441,7 +441,7 @@ export default function Ngaji() {
         <div className="ngaji-desk">
           <section className="recite-box sticker">
             <h2>Suaraku Mengaji</h2>
-            <p>Dengarkan contoh Kak Tunas, lalu rekam suaramu membaca baris ini dengan lantang:</p>
+            <p>Dengarkan contoh Kak Aisyah, lalu rekam suaramu membaca baris ini dengan lantang:</p>
             <div className="recite-banner" lang="ar" dir="rtl">
               {stage.drills[0]?.ar}
             </div>

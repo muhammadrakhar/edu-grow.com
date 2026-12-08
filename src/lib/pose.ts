@@ -67,7 +67,7 @@ export function evaluateLandmarks(lm: Landmark[], target: Pose, mirrored = true)
     return {
       matched: false,
       confidence: 30,
-      feedback: 'Kak Tunas belum melihat tubuhmu dengan jelas.',
+      feedback: 'Kak Zidan belum melihat tubuhmu dengan jelas.',
       tips: 'Mundur sedikit supaya kepala, bahu, dan tangan terlihat di kamera ya!',
       landmarks: lm,
     };
@@ -244,7 +244,7 @@ export async function analyzeVideoFrame(video: HTMLVideoElement, target: Pose, m
       return {
         matched: false,
         confidence: 25,
-        feedback: 'Ayo masuk ke bingkai kamera supaya Kak Tunas bisa melihat gerakanmu!',
+        feedback: 'Ayo masuk ke bingkai kamera supaya Kak Zidan bisa melihat gerakan salatmu!',
         tips: 'Pastikan ruangan cukup terang ya.',
         engine: 'ai-pose',
       };
@@ -296,7 +296,7 @@ function fallbackFrameCheck(source: HTMLVideoElement | HTMLImageElement, target:
     feedback: brightEnough
       ? `Hebat! Potret praktek gerakan ${target} berhasil direkam!`
       : 'Gambarnya agak gelap, coba nyalakan lampu supaya gerakanmu terlihat jelas ya.',
-    tips: 'Teruskan gerakan shalat dengan tenang dan tuma’ninah.',
+    tips: 'Teruskan gerakan salat dengan tenang dan tuma’ninah.',
     engine: 'camera-ready',
   };
 }

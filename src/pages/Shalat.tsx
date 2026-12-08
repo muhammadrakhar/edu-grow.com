@@ -210,7 +210,7 @@ export default function Shalat() {
 
     const entry = addRaport({
       area: 'shalat',
-      title: `Shalat ${kind.name} (${kind.rakaat} Rakaat)`,
+      title: `Salat ${kind.name} (${kind.rakaat} Rakaat)`,
       score,
       stars,
       durationSec: dur,
@@ -220,13 +220,13 @@ export default function Shalat() {
         { label: 'Latihan Bacaan & Tasbih', value: `${practicedAudio}× didengar / diikuti` },
         { label: 'Penyimpanan', value: 'Lokal di perangkat ini (tanpa beban server)' },
       ],
-      badge: `Sahabat Shalat ${kind.name}`,
+      badge: `Sahabat Salat ${kind.name}`,
       snapshots: snapshots.length ? snapshots : undefined,
     });
     setDoneEntry(entry);
     window.scrollTo({ top: 0, behavior: 'smooth' });
     chime('good');
-    speak(`Alhamdulillah! Shalat ${kind.name} selesai dari awal sampai salam. Ini raport bintangmu!`);
+    speak(`Alhamdulillah! Salat ${kind.name} selesai dari awal sampai salam. Ini raport bintangmu!`);
   };
 
   const goNext = (fromAuto = false) => {
@@ -265,11 +265,11 @@ export default function Shalat() {
             <div className="courtyard-copy">
               <div className="courtyard-tunas">
                 <Mascot mood="calm" talking={v.speaking} size={82} />
-                <span className="world-kicker is-teal">Masjid Kecil EduGrow · Alur Niat → Salam</span>
+                <span className="world-kicker is-teal">۞ Mushola EduGrow · Alur Niat → Salam</span>
               </div>
-              <h1>Belajar & Praktek Shalat 5 Waktu</h1>
+              <h1 className="storybook-title">Mengenal Ibadah Salat</h1>
               <p>
-                Pilih teman peragamu dan cara latihan — bisa mengikuti animasi di mihrab, praktek langsung di depan{' '}
+                Pilih teman peragamu dan cara latihan — bisa mengikuti animasi di mushola, praktek langsung di depan{' '}
                 <strong>Kamera Live AI</strong>, atau <strong>Kirim Foto Gerakan</strong>!
               </p>
 
@@ -332,7 +332,7 @@ export default function Shalat() {
         </section>
 
         {/* Colorful Sky-Themed Time Cards */}
-        <section aria-label="Pilih waktu shalat" className="shalat-sky-grid">
+        <section aria-label="Pilih waktu salat" className="shalat-sky-grid">
           {SHALAT.map((s) => {
             const doneCount = shalatRaports.filter((r) => r.title.includes(s.name)).length;
             const meta = TIME_META[s.id] ?? TIME_META.subuh;
@@ -342,7 +342,7 @@ export default function Shalat() {
                 className={`sky-prayer-card ${doneCount > 0 ? 'is-done' : ''}`}
                 onMouseEnter={() => {
                   setPreviewTime(s.id);
-                  speak(`Shalat ${s.name}, ${s.rakaat} rakaat.`);
+                  speak(`Salat ${s.name}, ${s.rakaat} rakaat.`);
                 }}
                 onClick={() => startShalat(s)}
               >
@@ -354,7 +354,7 @@ export default function Shalat() {
                   <span className="sky-rakaat-pill">{s.rakaat} Rakaat</span>
                   <div className="sky-card-title">
                     <small>{meta.sky}</small>
-                    <h2>Shalat {s.name}</h2>
+                    <h2>Salat {s.name}</h2>
                   </div>
                 </div>
 
@@ -368,13 +368,13 @@ export default function Shalat() {
                     )}
                     <button
                       type="button"
-                      className="btn btn-leaf btn-sm"
+                      className="btn btn-sky btn-sm"
                       onClick={(e) => {
                         e.stopPropagation();
                         startShalat(s);
                       }}
                     >
-                      Mulai <Icon name="play" size={14} />
+                      START <Icon name="play" size={14} />
                     </button>
                   </div>
                 </div>
@@ -386,7 +386,7 @@ export default function Shalat() {
         {shalatRaports.length > 0 && (
           <section className="shalat-history">
             <div className="sec-head">
-              <h2>Raport Shalat Terakhir di Perangkat Ini</h2>
+              <h2>Raport Salat Terakhir di Perangkat Ini</h2>
               <Link to="/profil" className="btn btn-ghost">Semua Raport</Link>
             </div>
             <RaportCard entry={shalatRaports[0]} profile={profile} />
@@ -405,9 +405,9 @@ export default function Shalat() {
             <Mascot mood="cheer" talking={v.speaking} size={115} />
             <div className="shalat-finish-copy">
               <span className="finish-eyebrow">Alhamdulillah, Selesai Sampai Salam!</span>
-              <h1>Hebat! Shalat {kind.name} Tuntas</h1>
+              <h1>Hebat! Salat {kind.name} Tuntas</h1>
               <p>
-                Seluruh urutan gerakan dan bacaan Shalat {kind.name} telah kamu praktikkan. Raport lengkap beserta dokumentasi
+                Seluruh urutan gerakan dan bacaan Salat {kind.name} telah kamu praktikkan. Raport lengkap beserta dokumentasi
                 gerakanmu langsung tersimpan di perangkat ini.
               </p>
             </div>
@@ -417,10 +417,10 @@ export default function Shalat() {
 
           <div className="finish-actions no-print">
             <button type="button" className="btn btn-leaf btn-big" onClick={() => startShalat(kind)}>
-              <Icon name="replay" /> Ulangi Shalat {kind.name}
+              <Icon name="replay" /> Ulangi Salat {kind.name}
             </button>
             <button type="button" className="btn btn-ghost btn-big" onClick={() => { stop(); setKind(null); setDoneEntry(null); }}>
-              Pilih Waktu Shalat Lain
+              Pilih Waktu Salat Lain
             </button>
             <Link to="/profil" className="btn btn-ghost btn-big">Buka Buku Raport</Link>
           </div>
@@ -436,10 +436,10 @@ export default function Shalat() {
     <div className="page page-shalat in-flow">
       <div className="flow-top">
         <button type="button" className="btn btn-back" onClick={() => { stop(); setKind(null); }}>
-          <Icon name="back" /> Waktu Shalat
+          <Icon name="back" /> Waktu Salat
         </button>
 
-        <div className="rakaat-ribbon" aria-label={`Shalat ${kind.name}, rakaat ${step.rakaat} dari ${kind.rakaat}`}>
+        <div className="rakaat-ribbon" aria-label={`Salat ${kind.name}, rakaat ${step.rakaat} dari ${kind.rakaat}`}>
           {rakaatList.map((rk) => (
             <span key={rk} className={`rk-pill ${rk === step.rakaat ? 'is-now' : rk < step.rakaat ? 'is-done' : ''}`}>
               Rakaat {rk}
@@ -468,7 +468,7 @@ export default function Shalat() {
         </div>
       </div>
 
-      <ol className="step-river" aria-label="Urutan gerakan shalat berurutan">
+      <ol className="step-river" aria-label="Urutan gerakan salat berurutan">
         {steps.map((s, i) => {
           const active = i === idx;
           const passed = i < idx;

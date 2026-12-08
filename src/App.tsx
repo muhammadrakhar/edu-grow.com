@@ -52,6 +52,7 @@ export default function App() {
         {/* Every other learning feature requires Siswa authentication */}
         <Route element={<RequireUserAuth />}>
           <Route path="modul" element={<Modul />} />
+          <Route path="salat" element={<Shalat />} />
           <Route path="shalat" element={<Shalat />} />
           <Route path="calistung" element={<Calistung />} />
           <Route path="ngaji" element={<Ngaji />} />

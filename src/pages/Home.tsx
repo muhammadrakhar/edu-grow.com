@@ -32,12 +32,12 @@ const STOPS: {
   {
     kind: 'shalat',
     icon: 'mosque',
-    to: '/shalat',
-    name: 'Shalat Kids',
-    hint: 'Praktik berurutan & kamera AI',
+    to: '/salat',
+    name: 'Salat Kids',
+    hint: 'Mengenal ibadah salat & kamera AI',
     color: '#22B8A7',
     ring: 60,
-    say: 'Shalat Kids! Kita praktek gerakan shalat langsung dari takbir sampai salam.',
+    say: 'Salat Kids! Kita praktek gerakan salat langsung dari takbir sampai salam.',
   },
   {
     kind: 'ngaji',
@@ -166,8 +166,8 @@ export default function Home() {
   const activeLeague = LEAGUES[activeLeagueIdx];
 
   const greetText = user
-    ? `${greetingByHour()}, ${user.name.split(' ')[0]}! Pilih kegiatan belajar yang kamu suka hari ini.`
-    : `${greetingByHour()}! Selamat datang di EduGrow. Masuk akun dulu yuk untuk mulai berlatih!`;
+    ? `Assalamu’alaikum, ${greetingByHour()} ${user.name.split(' ')[0]}! Pilih kegiatan belajar yang kamu suka hari ini.`
+    : `Assalamu’alaikum! Selamat datang di Taman Belajar Islami EduGrow. Masuk akun dulu yuk untuk mulai berlatih!`;
 
   return (
     <div className="home-modern">
@@ -176,11 +176,11 @@ export default function Home() {
         <div className="sky-banner-top">
           <div>
             <span className="sky-sub">
-              {user ? `Usia ${user.age} Tahun · Ruang Belajar Anak` : 'Pratinjau Tamu · EduGrow Indonesia'}
+              {user ? `۞ Assalamu’alaikum · Usia ${user.age} Tahun` : '۞ Assalamu’alaikum · EduGrow Indonesia'}
             </span>
             <h1 className="sky-greeting">
               {greetingByHour()}
-              {user ? `, ${user.name.split(' ')[0]}!` : '!'}
+              {user ? `, ${user.name.split(' ')[0]}!` : ', Sahabat Kecil!'}
             </h1>
           </div>
 
@@ -227,38 +227,59 @@ export default function Home() {
 
       {/* Natural 2-Column Feed + Sticky Sidebar (align-items: start — zero artificial stretching!) */}
       <div className="park-layout">
-        {/* LEFT MAIN COLUMN: Natural Scenic Park with Winding 3D Footpath, Bushes, Pebbles & Circular Nodes */}
+        {/* LEFT MAIN COLUMN: Grand Mosque Courtyard & Winding 3D Garden Trail (inspired by Reference Image 3!) */}
         <section className="scenic-park" aria-label="Peta Jalur Belajar">
           <div className="scenic-sky">
-            <svg className="scenic-sky-svg" viewBox="0 0 800 210" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+            <svg className="scenic-sky-svg" viewBox="0 0 800 220" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
               <g className="cloud-drift" fill="#FFFFFF" opacity="0.92">
-                <path d="M55 72h92a19 19 0 0 0 0-38 27 27 0 0 0-51-9 21 21 0 0 0-41 47z" />
-                <path d="M560 58h86a17 17 0 0 0 0-34 24 24 0 0 0-46-8 19 19 0 0 0-40 42z" />
-                <path d="M330 92h64a13 13 0 0 0 0-26 19 19 0 0 0-36-6 15 15 0 0 0-28 32z" opacity="0.7" />
+                <path d="M45 64h88a18 18 0 0 0 0-36 25 25 0 0 0-48-8 20 20 0 0 0-40 44z" />
+                <path d="M585 56h82a16 16 0 0 0 0-32 23 23 0 0 0-44-7 18 18 0 0 0-38 39z" />
               </g>
-              <g>
-                <rect x="86" y="138" width="14" height="44" rx="4" fill="#7D4E2D" />
-                <ellipse cx="66" cy="134" rx="28" ry="22" fill="#4EB63E" />
-                <ellipse cx="116" cy="136" rx="26" ry="20" fill="#45A636" />
-                <ellipse cx="92" cy="116" rx="38" ry="28" fill="#6AD457" />
 
-                <rect x="684" y="132" width="16" height="50" rx="4" fill="#7D4E2D" />
-                <ellipse cx="662" cy="130" rx="30" ry="24" fill="#45A636" />
-                <ellipse cx="714" cy="132" rx="28" ry="22" fill="#4EB63E" />
-                <ellipse cx="690" cy="110" rx="42" ry="30" fill="#6AD457" />
-              </g>
-              <g fill="#8F5934">
-                <rect x="150" y="156" width="500" height="7" rx="3.5" />
-                <rect x="150" y="170" width="500" height="6" rx="3" fill="#784827" />
-                {[170, 235, 300, 365, 430, 495, 560, 625].map((x) => (
-                  <rect key={x} x={x} y="144" width="11" height="40" rx="4" />
+              {/* Grand Golden-Domed Mosque Complex on the Horizon (matching Reference Image 3!) */}
+              <g transform="translate(235 38)">
+                {/* Twin Minarets */}
+                <rect x="26" y="54" width="16" height="92" rx="3" fill="#B87A44" />
+                <path d="M24 56c0-9 4-15 10-19 6 4 10 10 10 19z" fill="#8C5327" />
+                <rect x="288" y="54" width="16" height="92" rx="3" fill="#B87A44" />
+                <path d="M286 56c0-9 4-15 10-19 6 4 10 10 10 19z" fill="#8C5327" />
+                {/* Side Golden Domes */}
+                <path d="M62 104c0-18 12-30 26-35 14 5 26 17 26 35z" fill="#F5C042" />
+                <path d="M216 104c0-18 12-30 26-35 14 5 26 17 26 35z" fill="#F5C042" />
+                {/* Main Grand Golden Dome & Crescent Moon Finial */}
+                <path d="M108 100c0-32 23-52 57-62 34 10 57 30 57 62z" fill="#F7C538" />
+                <path d="M126 88c8-20 20-34 39-43" stroke="#FFF0A8" strokeWidth="5" strokeLinecap="round" fill="none" />
+                <line x1="165" y1="22" x2="165" y2="38" stroke="#7A4920" strokeWidth="3" />
+                <path d="M165 11a8 8 0 1 0 7 11.5A6.5 6.5 0 1 1 165 11z" fill="#F59F00" />
+                {/* Mosque Arcade Building & Glowing Arches */}
+                <rect x="42" y="98" width="246" height="52" rx="4" fill="#A46738" />
+                <rect x="38" y="96" width="254" height="7" rx="3" fill="#E8B960" />
+                {[74, 118, 165, 212, 256].map((cx) => (
+                  <path key={cx} d={`M${cx - 11} 148v-22c0-7 5-12 11-12s11 5 11 12v22z`} fill="#FFE494" />
                 ))}
               </g>
-              <path d="M0 182Q200 164 400 178T800 176V215H0Z" fill="#58C347" />
+
+              {/* Framing Lush Green Courtyard Trees Left & Right */}
+              <g>
+                <rect x="82" y="130" width="20" height="62" rx="5" fill="#6D4325" />
+                <ellipse cx="54" cy="126" rx="42" ry="32" fill="#3B8E2C" />
+                <ellipse cx="118" cy="130" rx="36" ry="28" fill="#337D25" />
+                <ellipse cx="88" cy="102" rx="52" ry="38" fill="#52B73F" />
+
+                <rect x="698" y="128" width="20" height="64" rx="5" fill="#6D4325" />
+                <ellipse cx="674" cy="128" rx="38" ry="30" fill="#337D25" />
+                <ellipse cx="742" cy="126" rx="42" ry="32" fill="#3B8E2C" />
+                <ellipse cx="708" cy="100" rx="54" ry="38" fill="#52B73F" />
+              </g>
+
+              {/* Rolling Green Mosque Garden Crest */}
+              <path d="M0 184Q200 166 400 178T800 176V225H0Z" fill="#58C347" />
             </svg>
 
-            <div className="park-mascot-entry">
-              <Mascot mood="cheer" talking={v.speaking} size={104} />
+            {/* Both Chibi Muslim Guides (Kak Zidan & Kak Aisyah) welcoming together at the Mosque Garden entrance! */}
+            <div className="park-mascot-entry is-duo">
+              <Mascot character="zidan" mood="cheer" talking={v.speaking} size={94} />
+              <Mascot character="aisyah" mood="happy" talking={v.speaking} size={90} />
             </div>
           </div>
 
@@ -368,7 +389,7 @@ export default function Home() {
                 <span className="pill-tag is-sky">Mulai Belajar</span>
                 <h2>Masuk untuk Membuka Fitur</h2>
                 <p>
-                  Simpan bintang XP, latihan kamera Shalat Kids, rekaman Iqro, dan Raport Anak di perangkat ini.
+                  Simpan bintang XP, latihan kamera Salat Kids, rekaman Iqro, dan Raport Anak di perangkat ini.
                 </p>
               </div>
               <div className="gate-btns">

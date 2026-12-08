@@ -1,11 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <rect width="64" height="64" rx="18" fill="#E6F5FF"/>
-  <path d="M32 27C21 27 14 20 14 9c11 0 18 7 18 18z" fill="#37B859"/>
-  <path d="M32 27c0-11 7-18 18-18 0 11-7 18-18 18z" fill="#63DF7E"/>
-  <circle cx="32" cy="43" r="16" fill="#FFAE2B"/>
-  <circle cx="32" cy="41.5" r="15" fill="#FFC947"/>
-  <ellipse cx="32" cy="46" rx="10" ry="7" fill="#FFE394"/>
-  <circle cx="26.5" cy="40.5" r="2.4" fill="#23324A"/>
-  <circle cx="37.5" cy="40.5" r="2.4" fill="#23324A"/>
-  <path d="M27.5 47q4.5 4 9 0" fill="none" stroke="#23324A" stroke-width="2.5" stroke-linecap="round"/>
+  <rect width="64" height="64" rx="18" fill="#E4F5EC"/>
+  <path d="M16 52V36c0-11 7-18 16-22 9 4 16 11 16 22v16z" fill="#23B29E"/>
+  <path d="M23 35c2-7 5-12 9-15" stroke="#7CEBE0" stroke-width="3.5" stroke-linecap="round" fill="none"/>
+  <path d="M32 7a5.5 5.5 0 1 0 4.8 8.2A4.4 4.4 0 1 1 32 7z" fill="#F59F00"/>
+  <rect x="13" y="46" width="38" height="8" rx="4" fill="#FFFFFF"/>
+  <path d="M27 54v-9a5 5 0 0 1 10 0v9z" fill="#FFD43B"/>
 </svg>

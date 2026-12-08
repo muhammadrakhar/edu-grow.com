@@ -252,7 +252,7 @@ export function PoseStudio({ pose, stepName, mode, onVerified }: Props) {
                   <Icon name="photo" size={34} />
                 </span>
                 <strong>Kirim Foto Gerakan {POSE_LABEL[pose]}</strong>
-                <small>Ambil foto langsung dari HP atau pilih dari galeri untuk dicek Kak Tunas</small>
+                <small>Ambil foto langsung dari HP atau pilih dari galeri untuk dicek Kak Zidan</small>
                 <input type="file" accept="image/*" capture="environment" onChange={onUploadFile} hidden />
               </label>
             )}
@@ -270,7 +270,7 @@ export function PoseStudio({ pose, stepName, mode, onVerified }: Props) {
       {check && (
         <div className={`pose-feedback ${check.matched ? 'is-ok' : 'is-guide'}`} role="status">
           <div className="pf-head">
-            <strong>{check.matched ? 'MasyaAllah, Tepat!' : 'Panduan Kak Tunas'}</strong>
+            <strong>{check.matched ? 'MasyaAllah, Tepat!' : 'Panduan Kak Zidan'}</strong>
             <span className="pf-score">Akurasi {check.confidence}%</span>
           </div>
           <p>{check.feedback}</p>

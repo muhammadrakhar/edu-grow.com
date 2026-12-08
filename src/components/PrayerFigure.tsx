@@ -6,30 +6,64 @@ export type Outfit = 'koko' | 'mukena';
 type J = 'head' | 'neck' | 'hip' | 'knee' | 'foot' | 'elbow' | 'hand';
 type Skel = Record<J, [number, number]>;
 
-const base: Skel = { head: [122, 62], neck: [122, 90], hip: [122, 148], knee: [123, 180], foot: [124, 210], elbow: [124, 118], hand: [126, 146] };
-const duduk: Skel = { head: [108, 108], neck: [106, 136], hip: [98, 192], knee: [136, 204], foot: [86, 210], elbow: [120, 166], hand: [136, 190] };
+// Proportioned for Chibi Muslim child standing/sitting on the golden-green sajadah
+const base: Skel = {
+  head: [132, 86],
+  neck: [132, 114],
+  hip: [132, 158],
+  knee: [133, 184],
+  foot: [134, 206],
+  elbow: [134, 136],
+  hand: [136, 156],
+};
+
+const duduk: Skel = {
+  head: [122, 120],
+  neck: [120, 148],
+  hip: [114, 190],
+  knee: [146, 202],
+  foot: [100, 204],
+  elbow: [132, 172],
+  hand: [148, 176],
+};
 
 const POSES: Record<Pose, Skel> = {
   berdiri: base,
-  takbir: { ...base, elbow: [144, 104], hand: [138, 66] },
-  sedekap: { ...base, elbow: [140, 124], hand: [138, 108] },
-  rukuk: { head: [184, 130], neck: [160, 136], hip: [104, 138], knee: [106, 176], foot: [108, 210], elbow: [140, 158], hand: [114, 170] },
-  sujud: { head: [176, 195], neck: [152, 190], hip: [98, 178], knee: [128, 204], foot: [84, 210], elbow: [162, 200], hand: [178, 209] },
+  takbir: { ...base, elbow: [154, 122], hand: [152, 88] },
+  sedekap: { ...base, elbow: [148, 140], hand: [146, 128] },
+  rukuk: {
+    head: [184, 138],
+    neck: [160, 144],
+    hip: [112, 148],
+    knee: [114, 180],
+    foot: [116, 206],
+    elbow: [142, 164],
+    hand: [120, 176],
+  },
+  sujud: {
+    head: [178, 194],
+    neck: [154, 188],
+    hip: [108, 174],
+    knee: [136, 202],
+    foot: [96, 204],
+    elbow: [162, 198],
+    hand: [180, 204],
+  },
   duduk,
   salamKanan: duduk,
   salamKiri: duduk,
 };
 
-const SKY_BY_TIME: Record<string, { top: string; bot: string; orb: 'dawn' | 'sun' | 'sunset' | 'night' }> = {
-  subuh: { top: '#4C64A8', bot: '#FFBE9F', orb: 'dawn' },
-  dzuhur: { top: '#6FD0FF', bot: '#E4F7FF', orb: 'sun' },
-  ashar: { top: '#78C2FA', bot: '#FFE6A3', orb: 'sun' },
-  maghrib: { top: '#6D4C9E', bot: '#FF9E7D', orb: 'sunset' },
-  isya: { top: '#242D5C', bot: '#46549C', orb: 'night' },
+const SKY_BY_TIME: Record<string, { bg: string; orb: 'dawn' | 'sun' | 'sunset' | 'night' }> = {
+  subuh: { bg: '#3B4C88', orb: 'dawn' },
+  dzuhur: { bg: '#6CC7FF', orb: 'sun' },
+  ashar: { bg: '#78B9F2', orb: 'sun' },
+  maghrib: { bg: '#5B3E85', orb: 'sunset' },
+  isya: { bg: '#18243E', orb: 'night' },
 };
 
 const easeBack = (t: number) => {
-  const c1 = 1.15;
+  const c1 = 1.12;
   const c3 = c1 + 1;
   return t < 1 ? 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2) : 1;
 };
@@ -48,7 +82,7 @@ function useTween(pose: Pose) {
     let raf = 0;
     const t0 = performance.now();
     const tick = (t: number) => {
-      const raw = Math.min(1, (t - t0) / 680);
+      const raw = Math.min(1, (t - t0) / 650);
       const k = easeBack(raw);
       const cur = Object.fromEntries(
         (Object.keys(target) as J[]).map((j) => [
@@ -66,20 +100,25 @@ function useTween(pose: Pose) {
   return sk;
 }
 
-function SoftCapsule({ pts, w, color, shade }: { pts: [number, number][]; w: number; color: string; shade: string }) {
+function ChibiLimb({ pts, w, color, trim }: { pts: [number, number][]; w: number; color: string; trim?: string }) {
   const d = pts.map((p, i) => `${i ? 'L' : 'M'}${p[0].toFixed(1)} ${p[1].toFixed(1)}`).join(' ');
+  const last = pts[pts.length - 1];
   return (
     <>
-      <path d={d} stroke={shade} strokeWidth={w + 3} fill="none" strokeLinecap="round" strokeLinejoin="round" />
+      <path d={d} stroke="rgba(45,35,66,0.14)" strokeWidth={w + 2.5} fill="none" strokeLinecap="round" strokeLinejoin="round" />
       <path d={d} stroke={color} strokeWidth={w} fill="none" strokeLinecap="round" strokeLinejoin="round" />
+      {trim && <circle cx={last[0]} cy={last[1]} r={w * 0.48} fill={trim} />}
     </>
   );
 }
 
-/** Clean modern lineless Shalat character & mihrab scene */
+/**
+ * Cozy Home Mushola Scene + Adorable Chibi Muslim Child Animation
+ * (Curtained sky window, bookshelf, indoor potted plants, warm wood floor, green-gold sajadah)
+ */
 export function PrayerFigure({
   pose,
-  size = 270,
+  size = 285,
   outfit = 'koko',
   timeId = 'subuh',
 }: {
@@ -92,119 +131,242 @@ export function PrayerFigure({
   const [hx, hy] = s.head;
   const front = pose === 'salamKanan';
   const away = pose === 'salamKiri';
-  const sky = SKY_BY_TIME[timeId] ?? SKY_BY_TIME.subuh;
-  const headTilt = pose === 'sujud' ? 74 : pose === 'rukuk' ? 62 : 0;
+  const sky = SKY_BY_TIME[timeId] ?? SKY_BY_TIME.isya;
+  const headTilt = pose === 'sujud' ? 74 : pose === 'rukuk' ? 58 : 0;
 
   return (
-    <svg className={`prayer-scene pose-${pose}`} width={size} height={size} viewBox="0 0 260 245" role="img" aria-label={`Ilustrasi gerakan ${pose}`}>
+    <svg
+      className={`prayer-scene pose-${pose}`}
+      width={size}
+      height={size * 0.92}
+      viewBox="0 0 280 256"
+      role="img"
+      aria-label={`Ilustrasi gerakan ${pose}`}
+    >
       <defs>
-        <linearGradient id={`sky-${timeId}`} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor={sky.top} />
-          <stop offset="100%" stopColor={sky.bot} />
-        </linearGradient>
+        <clipPath id="room-clip">
+          <rect x="4" y="4" width="272" height="248" rx="24" />
+        </clipPath>
+        <radialGradient id="chibi-blush" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stopColor="#FF7588" stopOpacity="0.68" />
+          <stop offset="100%" stopColor="#FF7588" stopOpacity="0" />
+        </radialGradient>
       </defs>
 
-      {/* Soft rounded room backdrop */}
-      <rect x="6" y="6" width="248" height="232" rx="28" fill="#F4FAF8" />
-      <path d="M6 188h248v22c0 15-13 28-28 28H34c-15 0-28-13-28-28z" fill="#E1F0EB" />
+      <g clipPath="url(#room-clip)">
+        {/* Upper Soft Sky-Blue Bedroom/Mushola Wall */}
+        <rect x="0" y="0" width="280" height="128" fill="#CBE6FA" />
 
-      {/* Lineless Mihrab Arch Window */}
-      <path d="M44 188V86c0-32 22-54 48-62 26 8 48 30 48 62v102z" fill={`url(#sky-${timeId})`} />
-      <path d="M51 188V88c0-27 18-45 41-52 23 7 41 25 41 52v100" fill="none" stroke="#FFFFFF" strokeWidth="2.5" opacity="0.4" />
+        {/* Lower Wainscoting Paneling Wall (matching Reference Image 2!) */}
+        <rect x="0" y="128" width="280" height="58" fill="#EAE3F2" />
+        <line x1="0" y1="128" x2="280" y2="128" stroke="#D8CFE5" strokeWidth="3" />
+        {[24, 52, 80, 108, 136, 164, 192, 220, 248].map((x) => (
+          <line key={x} x1={x} y1="130" x2={x} y2="186" stroke="#DDD4EA" strokeWidth="1.5" />
+        ))}
 
-      {sky.orb === 'night' || sky.orb === 'dawn' ? (
-        <g>
-          <path d="M78 56a10 10 0 1 0 9 14 8 8 0 1 1-9-14z" fill="#FFE680" />
-          <circle cx="110" cy="60" r="2" fill="#FFF9CC" />
-          <circle cx="68" cy="84" r="1.8" fill="#FFF9CC" />
-          <circle cx="116" cy="86" r="1.6" fill="#FFF9CC" />
-        </g>
-      ) : (
-        <g>
-          <circle cx="92" cy={sky.orb === 'sunset' ? 132 : 66} r="14" fill="#FFE066" opacity="0.95" />
-          <path d="M62 96h34a7 7 0 0 0 0-14 10 10 0 0 0-19-3 8 8 0 0 0-15 17z" fill="#FFFFFF" opacity="0.82" />
-        </g>
-      )}
-
-      {/* Swaying Golden Lantern */}
-      <g className="art-swing">
-        <rect x="201" y="6" width="2" height="32" fill="#D4A340" />
-        <path d="M193 38h18l4 20h-26z" fill="#FFD15C" />
-        <circle cx="202" cy="48" r="5" fill="#FFF9DC" />
-        <path d="M195 58h14l-3 6h-8z" fill="#25B5A5" />
-      </g>
-
-      {/* Soft Sajadah Mat */}
-      <path d="M38 214l15-16h166l9 16z" fill={outfit === 'mukena' ? '#FF7E9D' : '#26B8A7'} />
-      <path d="M54 211l9-10h138l6 10z" fill={outfit === 'mukena' ? '#FFD6E2' : '#BFF5EE'} />
-
-      <ellipse cx={(s.hip[0] + s.head[0]) / 2} cy="212" rx={pose === 'sujud' ? 52 : 28} ry="4" fill="#17403B" opacity="0.14" />
-
-      {/* Feet */}
-      <ellipse cx={s.foot[0] + 3} cy={s.foot[1]} rx="8.5" ry="4.8" fill="#F2B890" />
-
-      {/* Legs / Sarung or Mukena */}
-      {outfit === 'koko' ? (
-        <SoftCapsule pts={[s.hip, s.knee, s.foot]} w={23} color="#3A82F6" shade="#2563EB" />
-      ) : (
-        <SoftCapsule pts={[s.hip, s.knee, s.foot]} w={26} color="#EFE5FF" shade="#D5C2FA" />
-      )}
-
-      {/* Torso */}
-      <SoftCapsule
-        pts={[s.neck, s.hip]}
-        w={outfit === 'mukena' ? 35 : 31}
-        color="#FFFFFF"
-        shade={outfit === 'mukena' ? '#F3D6E6' : '#D5E2F0'}
-      />
-
-      {/* Head & Peci / Mukena */}
-      <g transform={headTilt ? `rotate(${headTilt} ${hx} ${hy})` : undefined}>
-        <circle cx={hx} cy={hy} r="19" fill="#F6C5A0" />
-        {outfit === 'koko' ? (
-          <>
-            <path d={`M${hx - 18} ${hy - 5}c1-13 10-18 18-18s17 5 18 18z`} fill="#2C3E5E" />
-            <rect x={hx - 16} y={hy - 8} width="32" height="3" rx="1.5" fill="#FFD15C" />
-          </>
-        ) : (
-          <>
-            <path d={`M${hx - 20} ${hy + 6}c-1-18 9-28 20-28s21 10 20 28c-5 7-11 11-20 11s-15-4-20-11z`} fill="#FFDCEB" />
-            <circle cx={hx + 3} cy={hy + 1} r="14" fill="#F6C5A0" />
-          </>
-        )}
-
-        {!away &&
-          (front ? (
+        {/* 4-Pane Window with Sky, Moon/Sun & Purple Curtains (Reference Image 2!) */}
+        <g transform="translate(26 10)">
+          <rect x="14" y="4" width="56" height="78" rx="3" fill="#FFF5EA" />
+          <rect x="18" y="8" width="48" height="70" fill={sky.bg} />
+          {/* Sky Orb inside Window */}
+          {sky.orb === 'night' || sky.orb === 'dawn' ? (
             <g>
-              <circle cx={hx - 6} cy={hy + 2} r="2.3" fill="#23324A" />
-              <circle cx={hx + 6} cy={hy + 2} r="2.3" fill="#23324A" />
-              <path d={`M${hx - 4.5} ${hy + 8}q4.5 3.5 9 0`} stroke="#23324A" strokeWidth="2.1" fill="none" strokeLinecap="round" />
+              <circle cx="30" cy="24" r="9" fill="#FFB800" />
+              <circle cx="54" cy="20" r="1.4" fill="#FFFFFF" />
+              <circle cx="56" cy="54" r="1.4" fill="#FFFFFF" />
+              <circle cx="33" cy="60" r="1.3" fill="#FFFFFF" />
             </g>
           ) : (
-            <g className="mascot-eyes">
-              <circle cx={hx + 8} cy={hy + 1} r="2.4" fill="#23324A" />
-              <path d={`M${hx + 5} ${hy + 8}q3.5 3 6.5 0`} stroke="#23324A" strokeWidth="2.1" fill="none" strokeLinecap="round" />
+            <g>
+              <circle cx="48" cy={sky.orb === 'sunset' ? 58 : 24} r="10" fill="#FFD43B" />
+              <rect x="22" y="34" width="22" height="7" rx="3.5" fill="#FFFFFF" opacity="0.85" />
             </g>
-          ))}
-      </g>
-
-      {/* Arm & Hand */}
-      <SoftCapsule
-        pts={[[s.neck[0], s.neck[1] + 5], s.elbow, s.hand]}
-        w={13}
-        color="#FFFFFF"
-        shade="#D5E2F0"
-      />
-      <circle cx={s.hand[0]} cy={s.hand[1]} r="6.2" fill="#F6C5A0" />
-
-      {(front || away) && (
-        <g className="salam-cue">
-          <rect x={front ? 156 : 22} y="28" width="84" height="28" rx="14" fill="#FFD147" />
-          <text x={front ? 198 : 64} y="46" textAnchor="middle" fontFamily="Fredoka" fontWeight="600" fontSize="13.5" fill="#23324A">
-            {front ? 'Toleh Kanan →' : '← Toleh Kiri'}
-          </text>
+          )}
+          {/* Window Mullion Crossbars */}
+          <rect x="40" y="8" width="4" height="70" fill="#FFF5EA" />
+          <rect x="18" y="41" width="48" height="4" fill="#FFF5EA" />
+          {/* Purple Draped Curtains Left & Right */}
+          <rect x="0" y="0" width="20" height="88" rx="3" fill="#8B5F9E" />
+          <path d="M5 4v80M12 4v80" stroke="#764C88" strokeWidth="2" opacity="0.55" />
+          <rect x="64" y="0" width="20" height="88" rx="3" fill="#8B5F9E" />
+          <path d="M70 4v80M77 4v80" stroke="#764C88" strokeWidth="2" opacity="0.55" />
         </g>
-      )}
+
+        {/* Mini Wall Bookshelf with Islamic Books & Small Plants (Reference Image 2!) */}
+        <g transform="translate(174 88)">
+          <rect x="6" y="10" width="4" height="14" rx="1" fill="#F9A8D4" />
+          <rect x="11" y="8" width="4" height="16" rx="1" fill="#93C5FD" />
+          <rect x="16" y="11" width="5" height="13" rx="1" fill="#86EFAC" />
+          <rect x="22" y="15" width="11" height="3" rx="1" fill="#A78BFA" />
+          <rect x="22" y="19" width="11" height="4" rx="1" fill="#FCA5A5" />
+          {/* Mini succulent on shelf */}
+          <rect x="42" y="16" width="8" height="8" rx="1.5" fill="#FBBF24" />
+          <circle cx="46" cy="13" r="5" fill="#34D399" />
+          <rect x="58" y="17" width="8" height="7" rx="1.5" fill="#38BDF8" />
+          <path d="M62 17c-4-4-4-9 0-11 4 2 4 7 0 11z" fill="#22C55E" />
+          <rect x="0" y="24" width="74" height="3.5" rx="1.7" fill="#D99B66" />
+        </g>
+
+        {/* Warm Wooden Tiled Floor with Perspective Lines */}
+        <rect x="0" y="186" width="280" height="70" fill="#DA9A58" />
+        <line x1="0" y1="186" x2="280" y2="186" stroke="#C68443" strokeWidth="2" />
+        <line x1="0" y1="216" x2="280" y2="216" stroke="#EAAFE0" strokeOpacity="0.3" strokeWidth="1" />
+        <path d="M45 186L10 256M105 186L85 256M175 186l20 70M235 186l35 70" stroke="#EEC08B" strokeWidth="1.2" opacity="0.65" />
+
+        {/* Potted Leafy Indoor Plants Left & Right */}
+        <g transform="translate(22 140)">
+          <path d="M12 40C2 28 2 14 9 6c6 8 7 20 5 34z" fill="#7CB342" />
+          <path d="M14 40c-2-16 5-29 14-34 2 10-4 23-12 34z" fill="#8BC34A" />
+          <path d="M15 40c6-10 15-14 22-11-4 7-12 11-20 12z" fill="#689F38" />
+          <path d="M6 38h16l-2 16H8z" fill="#8D5524" />
+          <rect x="5" y="36" width="18" height="4" rx="2" fill="#A66832" />
+        </g>
+        <g transform="translate(230 140)">
+          <path d="M12 40C2 28 2 14 9 6c6 8 7 20 5 34z" fill="#7CB342" />
+          <path d="M14 40c-2-16 5-29 14-34 2 10-4 23-12 34z" fill="#8BC34A" />
+          <path d="M11 40C3 30-4 26-10 29c4 7 12 11 20 12z" fill="#689F38" />
+          <path d="M6 38h16l-2 16H8z" fill="#8D5524" />
+          <rect x="5" y="36" width="18" height="4" rx="2" fill="#A66832" />
+        </g>
+
+        {/* Green & Golden-Mihrab Patterned Sajadah (Prayer Mat — Reference Image 2!) */}
+        <g>
+          <polygon points="82,194 198,194 224,234 56,234" fill="#5D9422" />
+          <polygon points="92,197 188,197 208,229 72,229" fill="#F7BA34" />
+          {/* Mihrab Dome Cutout inside Sajadah */}
+          <path d="M168 202c12 3 18 7 22 11-4 4-10 8-22 11H98v-22z" fill="#FFE07D" opacity="0.55" />
+          {/* Sajadah Fringes */}
+          <path d="M77 195l-5 2M73 202l-5 2M68 210l-5 2M63 218l-6 2M58 227l-6 2" stroke="#4A7A18" strokeWidth="2" strokeLinecap="round" />
+          <path d="M203 195l5 2M209 203l5 2M215 212l5 2M220 221l6 2M224 230l6 2" stroke="#4A7A18" strokeWidth="2" strokeLinecap="round" />
+        </g>
+
+        {/* Soft Character Shadow on Sajadah */}
+        <ellipse
+          cx={(s.hip[0] + s.head[0]) / 2}
+          cy="211"
+          rx={pose === 'sujud' ? 48 : 28}
+          ry="5"
+          fill="#3E6314"
+          opacity="0.24"
+        />
+
+        {/* Bare Feet */}
+        <ellipse cx={s.foot[0] + 2} cy={s.foot[1]} rx="8.5" ry="4.8" fill="#F5B895" />
+
+        {/* Legs / Trousers or Mukena Skirt */}
+        {outfit === 'koko' ? (
+          <ChibiLimb pts={[s.hip, s.knee, s.foot]} w={22} color="#684894" />
+        ) : (
+          <ChibiLimb pts={[s.hip, s.knee, s.foot]} w={26} color="#FFF7FB" />
+        )}
+
+        {/* Chibi Torso — Crisp White Baju Koko with Purple Collar Trim OR Flowing Mukena */}
+        <ChibiLimb
+          pts={[s.neck, s.hip]}
+          w={outfit === 'mukena' ? 35 : 30}
+          color="#FFFFFF"
+        />
+        {outfit === 'koko' && (
+          <circle cx={s.neck[0] + 3} cy={s.neck[1] + 5} r="7" fill="#7452A2" opacity="0.85" />
+        )}
+
+        {/* Adorable Large Chibi Head + Embroidered Kopiah / Mukena */}
+        <g transform={headTilt ? `rotate(${headTilt} ${hx} ${hy})` : undefined}>
+          {/* Cute Chibi Face */}
+          <circle cx={hx} cy={hy} r="23" fill="#FAD2B6" />
+
+          {outfit === 'koko' ? (
+            <>
+              {/* Soft Dark Brown Bangs under Kopiah */}
+              <path
+                d={`M${hx - 22} ${hy - 4}c1-13 10-20 22-20s21 7 22 20c-4-4-8-3-11 0-4-4-9-4-12 0-4-4-8-4-11 0-3-3-7-3-10 0z`}
+                fill="#3A271D"
+              />
+              {/* White Embroidered Kopiah with Purple Geometric Band (exact Reference Image 2!) */}
+              <path
+                d={`M${hx - 22} ${hy - 9}c2-14 11-21 22-21s20 7 22 21c-8-3-15-4-22-4s-14 1-22 4z`}
+                fill="#FFFFFF"
+              />
+              <path
+                d={`M${hx - 20} ${hy - 11}q22-5 40 0`}
+                fill="none"
+                stroke="#7653A6"
+                strokeWidth="2.8"
+              />
+              <path
+                d={`M${hx - 18} ${hy - 14}l3-3 3 3 3-3 3 3 3-3 3 3 3-3 3 3 3-3 3 3 3-3 3 3`}
+                fill="none"
+                stroke="#7653A6"
+                strokeWidth="1.4"
+              />
+            </>
+          ) : (
+            <>
+              {/* Soft White & Rose-Trimmed Mukena Hood */}
+              <path
+                d={`M${hx - 24} ${hy + 7}c-1-21 10-33 24-33s25 12 24 33c-6 8-13 12-24 12s-18-4-24-12z`}
+                fill="#FFFFFF"
+              />
+              <path
+                d={`M${hx - 21} ${hy + 12}q21 8 42 0`}
+                fill="none"
+                stroke="#F48FB1"
+                strokeWidth="2.2"
+                strokeDasharray="3 3"
+              />
+              <circle cx={hx + 3} cy={hy + 1} r="16.5" fill="#FAD2B6" />
+              <path d={`M${hx - 11} ${hy - 8}q14-6 28 0`} fill="none" stroke="#F8BBD0" strokeWidth="2.5" />
+            </>
+          )}
+
+          {/* Expressive Chibi Eyes & Rosy Blush Cheeks */}
+          {!away &&
+            (front ? (
+              <g>
+                <circle cx={hx - 7} cy={hy + 2} r="2.7" fill="#2A1E1A" />
+                <circle cx={hx + 7} cy={hy + 2} r="2.7" fill="#2A1E1A" />
+                <circle cx={hx - 6.2} cy={hy + 1} r="1" fill="#FFFFFF" />
+                <circle cx={hx + 7.8} cy={hy + 1} r="1" fill="#FFFFFF" />
+                <circle cx={hx - 12} cy={hy + 7} r="5.5" fill="url(#chibi-blush)" />
+                <circle cx={hx + 12} cy={hy + 7} r="5.5" fill="url(#chibi-blush)" />
+                <path d={`M${hx - 5} ${hy + 9}q5 4 10 0`} stroke="#5A3327" strokeWidth="2.2" fill="none" strokeLinecap="round" />
+              </g>
+            ) : pose === 'duduk' || pose === 'sujud' || pose === 'rukuk' ? (
+              /* Peaceful khusyuk closed eyes + rosy cheeks (exact Reference Image 2!) */
+              <g>
+                <path d={`M${hx + 3} ${hy + 2}q4.5 3.5 9 0`} stroke="#2A1E1A" strokeWidth="2.3" fill="none" strokeLinecap="round" />
+                <circle cx={hx + 9} cy={hy + 8} r="6" fill="url(#chibi-blush)" />
+                <ellipse cx={hx + 10} cy={hy + 11} rx="2.3" ry="2.8" fill="#A6343E" />
+              </g>
+            ) : (
+              <g className="mascot-eyes">
+                <ellipse cx={hx + 9} cy={hy + 2} rx="2.7" ry="3.2" fill="#2A1E1A" />
+                <circle cx={hx + 9.8} cy={hy + 0.8} r="1.1" fill="#FFFFFF" />
+                <circle cx={hx + 12} cy={hy + 8} r="5.5" fill="url(#chibi-blush)" />
+                <path d={`M${hx + 6} ${hy + 9}q4 3.5 7.5 0`} stroke="#5A3327" strokeWidth="2.2" fill="none" strokeLinecap="round" />
+              </g>
+            ))}
+        </g>
+
+        {/* Chibi Sleeve with Cuff Trim & Cute Hand */}
+        <ChibiLimb
+          pts={[[s.neck[0], s.neck[1] + 5], s.elbow, s.hand]}
+          w={13}
+          color="#FFFFFF"
+          trim={outfit === 'koko' ? '#7452A2' : '#F8BBD0'}
+        />
+        <circle cx={s.hand[0]} cy={s.hand[1]} r="6.2" fill="#FAD2B6" />
+
+        {/* Salam Direction Floating Pill */}
+        {(front || away) && (
+          <g className="salam-cue">
+            <rect x={front ? 172 : 18} y="18" width="90" height="28" rx="14" fill="#FFD147" />
+            <text x={front ? 217 : 63} y="36" textAnchor="middle" fontFamily="Fredoka" fontWeight="700" fontSize="13" fill="#23324A">
+              {front ? 'Salam Kanan →' : '← Salam Kiri'}
+            </text>
+          </g>
+        )}
+      </g>
     </svg>
   );
 }

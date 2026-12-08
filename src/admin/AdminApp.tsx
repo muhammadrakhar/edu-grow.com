@@ -32,7 +32,7 @@ import '../styles/admin.css';
 const AGE_OPTS: AgeGroup[] = ['4-5', '6-7', '8-9'];
 const CAT_META: Record<Module['category'], { label: string; color: string; bg: string }> = {
   calistung: { label: 'Calistung', color: '#16793B', bg: '#DCFCE7' },
-  shalat: { label: 'Shalat Kids', color: '#0F766E', bg: '#CCFBF1' },
+  shalat: { label: 'Salat Kids', color: '#0F766E', bg: '#CCFBF1' },
   ngaji: { label: 'Ngaji Kids', color: '#5B21B6', bg: '#EDE9FE' },
   tahsin: { label: 'Tahsin', color: '#B45309', bg: '#FEF3C7' },
   umum: { label: 'Tematik / Umum', color: '#1D4ED8', bg: '#DBEAFE' },
@@ -332,7 +332,7 @@ function ModulManager() {
                 onClick={() => setForm({ ...form, destKind: 'internal' })}
               >
                 <strong>Fitur Interaktif EduGrow</strong>
-                <small>Arahkan langsung ke latihan Calistung, Shalat Kids, atau Ngaji Kids.</small>
+                <small>Arahkan langsung ke latihan Calistung, Salat Kids, atau Ngaji Kids.</small>
               </button>
               <button
                 type="button"
@@ -357,7 +357,7 @@ function ModulManager() {
                 <span>Pilih Halaman Interaktif Tujuan</span>
                 <select value={form.internalPath} onChange={(e) => setForm({ ...form, internalPath: e.target.value })}>
                   <option value="/calistung">Calistung (Baca, Tulis, Hitung — 3 Mode)</option>
-                  <option value="/shalat">Shalat Kids (Alur Berurutan + Kamera AI)</option>
+                  <option value="/salat">Salat Kids (Alur Berurutan + Kamera AI)</option>
                   <option value="/ngaji">Ngaji Kids (Lentera Iqro 5 Jilid)</option>
                 </select>
               </label>
@@ -708,7 +708,7 @@ function PesertaViewer() {
   };
 
   const downloadCsv = () => {
-    const header = 'Nama,Username,Usia,Rata Calistung,Rata Shalat,Rata Ngaji,Terakhir Aktif';
+    const header = 'Nama,Username,Usia,Rata Calistung,Rata Salat,Rata Ngaji,Terakhir Aktif';
     const csvRows = rows.map(
       (r) => `"${r.name.replace(/"/g, '""')}",${r.username ?? '-'},${r.age},${r.cal},${r.sha},${r.nga},${r.lastActive}`,
     );
@@ -812,7 +812,7 @@ function PesertaViewer() {
                 <th>Siswa</th>
                 <th>Usia</th>
                 <th>Calistung</th>
-                <th>Shalat Kids</th>
+                <th>Salat Kids</th>
                 <th>Ngaji Kids</th>
                 <th>Terakhir Aktif</th>
                 <th></th>

@@ -172,7 +172,7 @@ const seedPlatforms: Platform[] = [
 ];
 const seedModules: Module[] = [
   { id: 'm-calistung', title: 'Petualangan Calistung', category: 'calistung', ages: ['4-5', '6-7', '8-9'], summary: 'Membaca, menulis, dan berhitung dengan suara, ketikan, atau coretan sendiri.', internalPath: '/calistung', materials: [], published: true, updatedAt: now() },
-  { id: 'm-shalat', title: 'Shalat Kids: dari takbir sampai salam', category: 'shalat', ages: ['4-5', '6-7', '8-9'], summary: 'Ikuti gerakan dan bacaan shalat secara berurutan bersama Kak Tunas.', internalPath: '/shalat', materials: [], published: true, updatedAt: now() },
+  { id: 'm-shalat', title: 'Mengenal Ibadah Salat: Takbir sampai Salam', category: 'shalat', ages: ['4-5', '6-7', '8-9'], summary: 'Ikuti gerakan dan bacaan salat secara berurutan bersama Kak Zidan & Kak Aisyah.', internalPath: '/salat', materials: [], published: true, updatedAt: now() },
   { id: 'm-ngaji', title: 'Ngaji Kids: Lentera Iqro', category: 'ngaji', ages: ['4-5', '6-7', '8-9'], summary: 'Nyalakan lentera huruf hijaiyah, jilid demi jilid.', internalPath: '/ngaji', materials: [], published: true, updatedAt: now() },
   { id: 'm-tahsin', title: 'Tahsin Kids (Juz 30)', category: 'tahsin', ages: ['8-9'], summary: 'Memperbaiki bacaan surat pendek. Dibuka di platform Edugrow Tahsin.', platformId: 'tahsin', materials: [], published: true, updatedAt: now() },
 ];

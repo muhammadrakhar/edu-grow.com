@@ -34,7 +34,7 @@ const R = {
   kautsar: {
     ar: ['اِنَّآ اَعْطَيْنٰكَ الْكَوْثَرَ', 'فَصَلِّ لِرَبِّكَ وَانْحَرْ', 'اِنَّ شَانِئَكَ هُوَ الْاَبْتَرُ'],
     lat: ['Innā a‘ṭainākal-kauṡar', 'Fa ṣalli lirabbika wanḥar', 'Inna syāni’aka huwal-abtar'],
-    arti: 'Surat Al-Kautsar: Allah memberi nikmat yang banyak, maka shalatlah.',
+    arti: 'Surat Al-Kautsar: Allah memberi nikmat yang banyak, maka dirikanlah salat.',
   },
   rukuk: { ar: ['سُبْحَانَ رَبِّيَ الْعَظِيْمِ'], lat: ['Subḥāna rabbiyal-‘aẓīm'], arti: 'Maha Suci Tuhanku Yang Maha Agung.', repeat: 3 },
   itidal: { ar: ['سَمِعَ اللّٰهُ لِمَنْ حَمِدَهُ', 'رَبَّنَا لَكَ الْحَمْدُ'], lat: ['Sami‘allāhu liman ḥamidah', 'Rabbanā lakal-ḥamd'], arti: 'Allah mendengar orang yang memuji-Nya. Ya Tuhan kami, segala puji untuk-Mu.' },
@@ -56,11 +56,11 @@ export interface ShalatKind {
   niat: string;
 }
 export const SHALAT: ShalatKind[] = [
-  { id: 'subuh', name: 'Subuh', rakaat: 2, niat: 'Aku niat shalat Subuh dua rakaat karena Allah.' },
-  { id: 'dzuhur', name: 'Dzuhur', rakaat: 4, niat: 'Aku niat shalat Dzuhur empat rakaat karena Allah.' },
-  { id: 'ashar', name: 'Ashar', rakaat: 4, niat: 'Aku niat shalat Ashar empat rakaat karena Allah.' },
-  { id: 'maghrib', name: 'Maghrib', rakaat: 3, niat: 'Aku niat shalat Maghrib tiga rakaat karena Allah.' },
-  { id: 'isya', name: 'Isya', rakaat: 4, niat: 'Aku niat shalat Isya empat rakaat karena Allah.' },
+  { id: 'subuh', name: 'Subuh', rakaat: 2, niat: 'Aku niat salat Subuh dua rakaat karena Allah.' },
+  { id: 'dzuhur', name: 'Dzuhur', rakaat: 4, niat: 'Aku niat salat Dzuhur empat rakaat karena Allah.' },
+  { id: 'ashar', name: 'Ashar', rakaat: 4, niat: 'Aku niat salat Ashar empat rakaat karena Allah.' },
+  { id: 'maghrib', name: 'Maghrib', rakaat: 3, niat: 'Aku niat salat Maghrib tiga rakaat karena Allah.' },
+  { id: 'isya', name: 'Isya', rakaat: 4, niat: 'Aku niat salat Isya empat rakaat karena Allah.' },
 ];
 
 /** Builds the full, ordered flow from niat to salam for a given shalat. */

@@ -9,7 +9,7 @@ import { useAdminSession, useUserSession } from '../lib/auth';
 const NAV: { to: string; label: string; icon: IconName; zone: string; public?: boolean }[] = [
   { to: '/', label: 'Beranda', icon: 'home', zone: 'home', public: true },
   { to: '/calistung', label: 'Calistung', icon: 'abc', zone: 'calistung' },
-  { to: '/shalat', label: 'Shalat', icon: 'mosque', zone: 'shalat' },
+  { to: '/salat', label: 'Salat', icon: 'mosque', zone: 'shalat' },
   { to: '/ngaji', label: 'Ngaji', icon: 'lantern', zone: 'ngaji' },
   { to: '/modul', label: 'Modul', icon: 'bag', zone: 'modul' },
 ];
