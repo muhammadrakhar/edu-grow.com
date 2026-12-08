@@ -1,26 +1,59 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { TunasSays } from '../components/Tunas';
+import { Mascot } from '../components/Mascot';
 import { PlaceArt, type PlaceKind } from '../components/PlaceArt';
 import { Icon } from '../components/Icon';
 import { useModules, usePlatforms, useProfile, type Module } from '../lib/store';
-import { speak } from '../lib/voice';
+import { speak, useVoice } from '../lib/voice';
 
 const CATS: { v: Module['category'] | 'semua'; label: string }[] = [
-  { v: 'semua', label: 'Semua' },
+  { v: 'semua', label: 'Semua Buku' },
   { v: 'calistung', label: 'Calistung' },
-  { v: 'shalat', label: 'Shalat' },
-  { v: 'ngaji', label: 'Ngaji' },
+  { v: 'shalat', label: 'Shalat Kids' },
+  { v: 'ngaji', label: 'Ngaji Iqro' },
   { v: 'tahsin', label: 'Tahsin' },
-  { v: 'umum', label: 'Lainnya' },
+  { v: 'umum', label: 'Tematik' },
 ];
 
-const CAT_ART: Record<Module['category'], PlaceKind> = {
-  calistung: 'calistung',
-  shalat: 'shalat',
-  ngaji: 'ngaji',
-  tahsin: 'ngaji',
-  umum: 'modul',
+const COVER_THEME: Record<
+  Module['category'],
+  { art: PlaceKind; grad: string; pillBg: string; pillText: string; btn: string }
+> = {
+  calistung: {
+    art: 'calistung',
+    grad: 'linear-gradient(135deg, #34C759 0%, #7EE79A 100%)',
+    pillBg: '#DCFCE7',
+    pillText: '#146C34',
+    btn: 'btn-leaf',
+  },
+  shalat: {
+    art: 'shalat',
+    grad: 'linear-gradient(135deg, #1AB6A5 0%, #72E5D7 100%)',
+    pillBg: '#CCFBF1',
+    pillText: '#0F6E63',
+    btn: 'btn-leaf',
+  },
+  ngaji: {
+    art: 'ngaji',
+    grad: 'linear-gradient(135deg, #6E52EB 0%, #A68EFF 100%)',
+    pillBg: '#EDE9FE',
+    pillText: '#5335C9',
+    btn: 'btn-grape',
+  },
+  tahsin: {
+    art: 'ngaji',
+    grad: 'linear-gradient(135deg, #F59E0B 0%, #FCD34D 100%)',
+    pillBg: '#FEF3C7',
+    pillText: '#92400E',
+    btn: 'btn-sun',
+  },
+  umum: {
+    art: 'modul',
+    grad: 'linear-gradient(135deg, #FF7A2F 0%, #FFB067 100%)',
+    pillBg: '#FFEDD5',
+    pillText: '#9A3412',
+    btn: 'btn-sky',
+  },
 };
 
 export const bridgeLink = (url: string, title: string, from: string) =>
@@ -30,6 +63,7 @@ export default function Modul() {
   const modules = useModules().filter((m) => m.published);
   const platforms = usePlatforms();
   const profile = useProfile();
+  const v = useVoice();
   const [cat, setCat] = useState<(typeof CATS)[number]['v']>('semua');
 
   const list = modules.filter((m) => cat === 'semua' || m.category === cat);
@@ -37,12 +71,28 @@ export default function Modul() {
 
   return (
     <div className="page page-modul">
-      <header className="page-head">
-        <TunasSays text="Pilih modul pelajaran atau buka bahan ajar dari guru di sini!" mood="happy" size={86} />
-        <div className="pockets" role="tablist" aria-label="Jenis pelajaran">
+      {/* Illustrated Kids' Library & Satchel Hero */}
+      <section className="modul-library-hero">
+        <div className="library-hero-main">
+          <Mascot mood="happy" talking={v.speaking} size={96} />
+          <div className="library-copy">
+            <span className="world-kicker is-orange">Perpustakaan & Ransel Petualang · {modules.length} Modul</span>
+            <h1>Rak Buku & Bahan Ajar EduGrow</h1>
+            <p>
+              Pilih sampul buku pelajaran favoritmu! Setiap modul dilengkapi latihan interaktif, tautan bahan ajar guru, atau
+              akses langsung ke platform belajar khusus.
+            </p>
+          </div>
+          <div className="library-art-side hide-sm" aria-hidden="true">
+            <PlaceArt kind="modul" size={110} />
+          </div>
+        </div>
+
+        <div className="library-tabs" role="tablist" aria-label="Filter kategori modul">
           {CATS.map((c) => (
             <button
               key={c.v}
+              type="button"
               role="tab"
               aria-selected={cat === c.v}
               className={`pocket ${cat === c.v ? 'is-on' : ''}`}
@@ -52,55 +102,62 @@ export default function Modul() {
             </button>
           ))}
         </div>
-      </header>
+      </section>
 
-      {list.length === 0 && <p className="empty-note">Belum ada modul di kategori ini.</p>}
+      {list.length === 0 && <p className="empty-note">Belum ada buku modul di rak kategori ini.</p>}
 
-      <div className="modul-list">
+      {/* Colorful Storybook Cover Cards */}
+      <div className="modul-book-grid">
         {list.map((m) => {
           const platform = platforms.find((p) => p.id === m.platformId);
+          const theme = COVER_THEME[m.category] ?? COVER_THEME.umum;
           return (
-            <article key={m.id} className={`modul-row cat-${m.category}`} onMouseEnter={() => speak(m.title)}>
-              <div className="modul-row-art">
-                <PlaceArt kind={CAT_ART[m.category]} size={58} />
-              </div>
-
-              <div className="modul-row-body">
-                <div className="modul-row-tags">
-                  <span className="modul-cat-tag">{m.category}</span>
-                  <span className="modul-age-tag">
-                    Usia {m.ages.join(', ')} thn {!fits(m) ? '· Kakak lebih besar' : ''}
+            <article key={m.id} className="book-cover-card" onMouseEnter={() => speak(m.title)}>
+              <div className="book-cover-art" style={{ background: theme.grad }}>
+                <div className="book-cover-badges">
+                  <span className="book-cat-pill" style={{ background: theme.pillBg, color: theme.pillText }}>
+                    {m.category}
+                  </span>
+                  <span className="book-age-pill">
+                    Usia {m.ages.join(', ')} thn {!fits(m) ? '· Kakak' : ''}
                   </span>
                 </div>
+                <div className="book-cover-figure">
+                  <PlaceArt kind={theme.art} size={92} />
+                </div>
+              </div>
+
+              <div className="book-cover-body">
                 <h2>{m.title}</h2>
                 <p>{m.summary}</p>
 
                 {m.materials.length > 0 && (
                   <div className="materials">
+                    <small className="mat-heading">Lampiran Bahan Ajar:</small>
                     <ul>
                       {m.materials.map((mt) => (
                         <li key={mt.url}>
                           <Link to={bridgeLink(mt.url, mt.label, '/modul')}>
-                            <Icon name="link" size={15} /> {mt.label}
+                            <Icon name="link" size={14} /> {mt.label}
                           </Link>
                         </li>
                       ))}
                     </ul>
                   </div>
                 )}
-              </div>
 
-              <div className="modul-row-cta">
-                {m.internalPath && (
-                  <Link to={m.internalPath} className="btn btn-leaf">
-                    <Icon name="play" size={16} /> Mulai
-                  </Link>
-                )}
-                {platform && (
-                  <Link to={`/jelajah/${platform.id}?from=/modul`} className="btn btn-sky">
-                    <Icon name="out" size={16} /> Buka {platform.name}
-                  </Link>
-                )}
+                <div className="book-cover-cta">
+                  {m.internalPath && (
+                    <Link to={m.internalPath} className={`btn ${theme.btn}`}>
+                      <Icon name="play" size={16} /> Mulai Belajar
+                    </Link>
+                  )}
+                  {platform && (
+                    <Link to={`/jelajah/${platform.id}?from=/modul`} className="btn btn-sky">
+                      <Icon name="out" size={16} /> Buka {platform.name}
+                    </Link>
+                  )}
+                </div>
               </div>
             </article>
           );

@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { PrayerFigure, type Outfit } from '../components/PrayerFigure';
 import { PoseStudio, type PracticeMode } from '../components/PoseStudio';
-import { TunasSays, Burst } from '../components/Tunas';
+import { Burst } from '../components/Tunas';
 import { Mascot } from '../components/Mascot';
 import { Icon } from '../components/Icon';
 import { RaportCard } from '../components/RaportCard';
@@ -10,51 +10,86 @@ import { SHALAT, buildFlow, POSE_LABEL, type ShalatKind, type Step } from '../da
 import { addRaport, useProfile, useRaport, type PoseSnapshot, type RaportEntry } from '../lib/store';
 import { chime, speak, stop, useVoice } from '../lib/voice';
 
-const TIME_META: Record<string, { sky: string; desc: string }> = {
-  subuh: { sky: 'Fajar Pagi', desc: '2 Rakaat · Udara pagi sejuk' },
-  dzuhur: { sky: 'Siang Cerah', desc: '4 Rakaat · Istirahat siang' },
-  ashar: { sky: 'Sore Hangat', desc: '4 Rakaat · Matahari condong' },
-  maghrib: { sky: 'Senja Jingga', desc: '3 Rakaat · Saat matahari terbenam' },
-  isya: { sky: 'Malam Berbintang', desc: '4 Rakaat · Sebelum tidur malam' },
+const TIME_META: Record<
+  string,
+  { sky: string; desc: string; grad: string; dark?: boolean; accent: string }
+> = {
+  subuh: {
+    sky: 'Fajar Sejuk',
+    desc: 'Udara pagi saat fajar menyingsing',
+    grad: 'linear-gradient(135deg, #4A5F9E 0%, #8E82C8 48%, #FFB899 100%)',
+    dark: true,
+    accent: '#5C6FB3',
+  },
+  dzuhur: {
+    sky: 'Siang Cerah',
+    desc: 'Matahari tinggi di langit biru',
+    grad: 'linear-gradient(135deg, #29A9F8 0%, #6CD0FF 55%, #BCEBFF 100%)',
+    dark: true,
+    accent: '#1E95E5',
+  },
+  ashar: {
+    sky: 'Sore Hangat',
+    desc: 'Cahaya keemasan menjelang sore',
+    grad: 'linear-gradient(135deg, #F59E0B 0%, #FBBF24 52%, #FDE68A 100%)',
+    dark: false,
+    accent: '#D98207',
+  },
+  maghrib: {
+    sky: 'Senja Jingga',
+    desc: 'Matahari terbenam di ufuk barat',
+    grad: 'linear-gradient(135deg, #6B4298 0%, #C85A89 50%, #FF9668 100%)',
+    dark: true,
+    accent: '#9F4D8F',
+  },
+  isya: {
+    sky: 'Malam Bintang',
+    desc: 'Bulan sabit & bintang berkilau',
+    grad: 'linear-gradient(135deg, #1E2552 0%, #323F7E 55%, #4C5B9E 100%)',
+    dark: true,
+    accent: '#39468A',
+  },
 };
 
-function SkyIcon({ id }: { id: string }) {
+function SkyBannerSvg({ id }: { id: string }) {
   return (
-    <svg width="68" height="68" viewBox="0 0 68 68" aria-hidden="true" className="sky-badge-svg">
+    <svg viewBox="0 0 240 90" className="prayer-sky-svg" aria-hidden="true">
       {id === 'subuh' && (
-        <g stroke="#1F2A44" strokeWidth="2.8">
-          <circle cx="34" cy="34" r="30" fill="#D8ECFF" />
-          <path d="M8 46q26-10 52 0v14H8z" fill="#FFB396" />
-          <circle cx="34" cy="40" r="11" fill="#FFE066" />
+        <g>
+          <circle cx="44" cy="24" r="1.8" fill="#FFF9DB" />
+          <circle cx="195" cy="20" r="2" fill="#FFF9DB" />
+          <circle cx="165" cy="74" r="22" fill="#FFE082" opacity="0.88" />
+          <path d="M0 72Q70 54 140 68T240 66V92H0Z" fill="rgba(255,255,255,0.22)" />
         </g>
       )}
       {id === 'dzuhur' && (
-        <g stroke="#1F2A44" strokeWidth="2.8">
-          <circle cx="34" cy="34" r="30" fill="#B8E8FF" />
-          <circle cx="34" cy="34" r="13" fill="#FFD43B" />
-          <path d="M34 12v5M34 51v5M12 34h5M51 34h5M19 19l3.5 3.5M45.5 45.5 49 49M49 19l-3.5 3.5M22.5 45.5 19 49" strokeLinecap="round" />
+        <g>
+          <circle cx="184" cy="32" r="18" fill="#FFE047" />
+          <circle cx="184" cy="32" r="25" fill="#FFE047" opacity="0.25" />
+          <path d="M26 62h54a11 11 0 0 0 0-22 16 16 0 0 0-30-5 12 12 0 0 0-24 27z" fill="#FFFFFF" opacity="0.85" />
         </g>
       )}
       {id === 'ashar' && (
-        <g stroke="#1F2A44" strokeWidth="2.8">
-          <circle cx="34" cy="34" r="30" fill="#FFECC2" />
-          <circle cx="42" cy="28" r="11" fill="#FFA94D" />
-          <path d="M15 44h28a6 6 0 0 0 0-12 9 9 0 0 0-17-2 7 7 0 0 0-11 14z" fill="#FFFFFF" />
+        <g>
+          <circle cx="176" cy="42" r="17" fill="#FFF3BF" />
+          <path d="M24 68h62a12 12 0 0 0 0-24 17 17 0 0 0-32-5 13 13 0 0 0-30 29z" fill="#FFFFFF" opacity="0.78" />
+          <path d="M150 74h52a9 9 0 0 0 0-18 13 13 0 0 0-24-4 10 10 0 0 0-28 22z" fill="#FFFFFF" opacity="0.6" />
         </g>
       )}
       {id === 'maghrib' && (
-        <g stroke="#1F2A44" strokeWidth="2.8">
-          <circle cx="34" cy="34" r="30" fill="#E3D1FF" />
-          <circle cx="34" cy="43" r="13" fill="#FF7B54" />
-          <path d="M9 46h50" strokeLinecap="round" />
+        <g>
+          <circle cx="120" cy="70" r="24" fill="#FFD166" opacity="0.92" />
+          <path d="M0 72Q80 62 150 70T240 68V92H0Z" fill="#3B235A" opacity="0.45" />
+          <circle cx="48" cy="24" r="1.8" fill="#FFF3BF" />
         </g>
       )}
       {id === 'isya' && (
-        <g stroke="#1F2A44" strokeWidth="2.8">
-          <circle cx="34" cy="34" r="30" fill="#2A3466" />
-          <path d="M35 19a13 13 0 1 0 12 18 10.5 10.5 0 1 1-12-18z" fill="#FFE066" />
-          <circle cx="22" cy="25" r="2.2" fill="#FFF9CC" stroke="none" />
-          <circle cx="47" cy="23" r="2" fill="#FFF9CC" stroke="none" />
+        <g>
+          <path d="M174 18a16 16 0 1 0 14 23 13 13 0 1 1-14-23z" fill="#FFE066" />
+          <circle cx="38" cy="24" r="2" fill="#FFF9DB" />
+          <circle cx="88" cy="36" r="1.6" fill="#FFF9DB" />
+          <circle cx="128" cy="20" r="2.2" fill="#FFF9DB" />
+          <circle cx="62" cy="58" r="1.5" fill="#FFF9DB" />
         </g>
       )}
     </svg>
@@ -69,6 +104,7 @@ export default function Shalat() {
 
   const [outfit, setOutfit] = useState<Outfit>(() => (localStorage.getItem('eg.outfit') === 'mukena' ? 'mukena' : 'koko'));
   const [practiceMode, setPracticeMode] = useState<PracticeMode>('guide');
+  const [previewTime, setPreviewTime] = useState<string>('subuh');
   const [kind, setKind] = useState<ShalatKind | null>(null);
   const [idx, setIdx] = useState(0);
   const [tasbih, setTasbih] = useState(0);
@@ -220,86 +256,129 @@ export default function Shalat() {
   };
 
   if (!kind) {
+    const activeSky = TIME_META[previewTime] ?? TIME_META.subuh;
     return (
       <div className="page page-shalat">
-        <header className="shalat-lobby-head sticker">
-          <TunasSays
-            text="Selamat datang di Masjid Kecil! Pilih teman shalat dan cara praktekmu — bisa ikuti ilustrasi, Kamera Live AI, atau Kirim Foto gerakan!"
-            mood="calm"
-            size={104}
-          />
-          <div className="shalat-prefs">
-            <div className="pref-group" role="group" aria-label="Pilih pakaian karakter">
-              <span className="pref-label">Teman Peraga:</span>
-              <button
-                type="button"
-                className={`pocket ${outfit === 'koko' ? 'is-on' : ''}`}
-                onClick={() => changeOutfit('koko')}
-                aria-pressed={outfit === 'koko'}
-              >
-                Koko & Peci
-              </button>
-              <button
-                type="button"
-                className={`pocket ${outfit === 'mukena' ? 'is-on' : ''}`}
-                onClick={() => changeOutfit('mukena')}
-                aria-pressed={outfit === 'mukena'}
-              >
-                Mukena
-              </button>
+        {/* Interactive Mosque Courtyard Showcase with Live Character & Shifting Sky! */}
+        <section className="shalat-courtyard">
+          <div className="courtyard-main">
+            <div className="courtyard-copy">
+              <div className="courtyard-tunas">
+                <Mascot mood="calm" talking={v.speaking} size={82} />
+                <span className="world-kicker is-teal">Masjid Kecil EduGrow · Alur Niat → Salam</span>
+              </div>
+              <h1>Belajar & Praktek Shalat 5 Waktu</h1>
+              <p>
+                Pilih teman peragamu dan cara latihan — bisa mengikuti animasi di mihrab, praktek langsung di depan{' '}
+                <strong>Kamera Live AI</strong>, atau <strong>Kirim Foto Gerakan</strong>!
+              </p>
+
+              <div className="courtyard-controls">
+                <div className="pref-box">
+                  <small>Pakaian Peraga</small>
+                  <div className="pref-pills">
+                    <button
+                      type="button"
+                      className={outfit === 'koko' ? 'is-on' : ''}
+                      onClick={() => changeOutfit('koko')}
+                    >
+                      👳 Koko & Peci
+                    </button>
+                    <button
+                      type="button"
+                      className={outfit === 'mukena' ? 'is-on' : ''}
+                      onClick={() => changeOutfit('mukena')}
+                    >
+                      🧕 Mukena
+                    </button>
+                  </div>
+                </div>
+
+                <div className="pref-box">
+                  <small>Mode Praktek</small>
+                  <div className="pref-pills">
+                    <button
+                      type="button"
+                      className={practiceMode === 'guide' ? 'is-on' : ''}
+                      onClick={() => setPracticeMode('guide')}
+                    >
+                      Ilustrasi
+                    </button>
+                    <button
+                      type="button"
+                      className={practiceMode === 'camera' ? 'is-on' : ''}
+                      onClick={() => setPracticeMode('camera')}
+                    >
+                      <Icon name="camera" size={15} /> Kamera AI
+                    </button>
+                    <button
+                      type="button"
+                      className={practiceMode === 'upload' ? 'is-on' : ''}
+                      onClick={() => setPracticeMode('upload')}
+                    >
+                      <Icon name="photo" size={15} /> Kirim Foto
+                    </button>
+                  </div>
+                </div>
+              </div>
             </div>
 
-            <div className="pref-group" role="group" aria-label="Pilih mode praktek awal">
-              <span className="pref-label">Mode Praktek:</span>
-              <button
-                type="button"
-                className={`pocket ${practiceMode === 'guide' ? 'is-on' : ''}`}
-                onClick={() => setPracticeMode('guide')}
-              >
-                Ilustrasi
-              </button>
-              <button
-                type="button"
-                className={`pocket ${practiceMode === 'camera' ? 'is-on' : ''}`}
-                onClick={() => setPracticeMode('camera')}
-              >
-                <Icon name="camera" size={16} /> Kamera Live
-              </button>
-              <button
-                type="button"
-                className={`pocket ${practiceMode === 'upload' ? 'is-on' : ''}`}
-                onClick={() => setPracticeMode('upload')}
-              >
-                <Icon name="photo" size={16} /> Kirim Foto
-              </button>
+            {/* Live Character & Mihrab Window Preview */}
+            <div className="courtyard-preview">
+              <PrayerFigure pose="takbir" outfit={outfit} timeId={previewTime} size={215} />
+              <span className="preview-caption">Suasana {activeSky.sky}</span>
             </div>
           </div>
-        </header>
+        </section>
 
-        <section aria-label="Pilih waktu shalat" className="prayer-list">
+        {/* Colorful Sky-Themed Time Cards */}
+        <section aria-label="Pilih waktu shalat" className="shalat-sky-grid">
           {SHALAT.map((s) => {
             const doneCount = shalatRaports.filter((r) => r.title.includes(s.name)).length;
             const meta = TIME_META[s.id] ?? TIME_META.subuh;
             return (
-              <button
+              <article
                 key={s.id}
-                type="button"
-                className={`prayer-row row-${s.id}`}
+                className={`sky-prayer-card ${doneCount > 0 ? 'is-done' : ''}`}
+                onMouseEnter={() => {
+                  setPreviewTime(s.id);
+                  speak(`Shalat ${s.name}, ${s.rakaat} rakaat.`);
+                }}
                 onClick={() => startShalat(s)}
-                onMouseEnter={() => speak(`Shalat ${s.name}, ${s.rakaat} rakaat.`)}
               >
-                <SkyIcon id={s.id} />
-                <div className="prayer-row-info">
-                  <div className="prayer-row-top">
-                    <strong>Shalat {s.name}</strong>
-                    <span className="arch-sub">{meta.sky}</span>
+                <div
+                  className={`sky-card-banner ${meta.dark ? 'is-dark' : ''}`}
+                  style={{ background: meta.grad }}
+                >
+                  <SkyBannerSvg id={s.id} />
+                  <span className="sky-rakaat-pill">{s.rakaat} Rakaat</span>
+                  <div className="sky-card-title">
+                    <small>{meta.sky}</small>
+                    <h2>Shalat {s.name}</h2>
                   </div>
-                  <span className="arch-desc">{meta.desc}</span>
                 </div>
-                <span className={`prayer-row-cta ${doneCount > 0 ? 'is-done' : ''}`}>
-                  {doneCount > 0 ? `Lulus ${doneCount}× ⭐` : 'Mulai Praktek →'}
-                </span>
-              </button>
+
+                <div className="sky-card-foot">
+                  <p>{meta.desc}</p>
+                  <div className="sky-card-cta-row">
+                    {doneCount > 0 ? (
+                      <span className="sky-done-badge">⭐ Lulus {doneCount}×</span>
+                    ) : (
+                      <span className="sky-ready-text">Niat → Salam</span>
+                    )}
+                    <button
+                      type="button"
+                      className="btn btn-leaf btn-sm"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        startShalat(s);
+                      }}
+                    >
+                      Mulai <Icon name="play" size={14} />
+                    </button>
+                  </div>
+                </div>
+              </article>
             );
           })}
         </section>
@@ -323,7 +402,7 @@ export default function Shalat() {
         <section className="shalat-finish">
           <Burst show />
           <div className="shalat-finish-hero sticker">
-            <Mascot mood="cheer" talking={v.speaking} size={118} />
+            <Mascot mood="cheer" talking={v.speaking} size={115} />
             <div className="shalat-finish-copy">
               <span className="finish-eyebrow">Alhamdulillah, Selesai Sampai Salam!</span>
               <h1>Hebat! Shalat {kind.name} Tuntas</h1>
@@ -416,7 +495,6 @@ export default function Shalat() {
             <strong>{step.name}</strong>
           </div>
 
-          {/* 3-Tab Practice Mode Switcher right on the Sajadah Stage */}
           <div className="practice-tabs" role="tablist" aria-label="Mode praktek gerakan">
             <button
               type="button"
@@ -453,7 +531,7 @@ export default function Shalat() {
                 pose={step.pose}
                 outfit={outfit}
                 timeId={kind.id}
-                size={practiceMode === 'guide' ? 276 : 196}
+                size={practiceMode === 'guide' ? 266 : 160}
               />
               {currentVerified && <span className="verified-pill">✓ Gerakan Terekam</span>}
             </div>
@@ -533,7 +611,7 @@ export default function Shalat() {
             </>
           ) : (
             <div className="niat-only">
-              <Mascot mood="calm" talking={v.speaking} size={100} />
+              <Mascot mood="calm" talking={v.speaking} size={94} />
               <div>
                 <strong>Tenangkan Hati Menghadap Kiblat</strong>
                 <p>Berdiri tegak di atas sajadah, luruskan pandangan ke tempat sujud, dan siap mengangkat tangan untuk Takbiratul Ihram.</p>

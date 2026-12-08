@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { TunasSays, Burst, Stars } from '../components/Tunas';
+import { Burst, Stars } from '../components/Tunas';
 import { Mascot } from '../components/Mascot';
 import { DrawCanvas, type DrawHandle } from '../components/DrawCanvas';
+import { StickerSeal } from '../components/ArtBadges';
 import { Icon } from '../components/Icon';
 import { IQRO_STAGES, type IqroStage, type IqroTile } from '../data/ngaji';
 import { addRaport, setProgress, useProfile, useProgress } from '../lib/store';
@@ -11,24 +12,40 @@ import { chime, speak, stop, useVoice } from '../lib/voice';
 
 type Station = 'lentera' | 'tebak' | 'giliranku';
 
+const STAGE_THEMES = [
+  { grad: 'linear-gradient(135deg, #F59E0B 0%, #FCD34D 100%)', lantern: '#FFF3BF', text: '#422006' },
+  { grad: 'linear-gradient(135deg, #10B981 0%, #6EE7B7 100%)', lantern: '#ECFDF5', text: '#064E3B' },
+  { grad: 'linear-gradient(135deg, #7C3AED 0%, #A78BFA 100%)', lantern: '#FFF8DC', text: '#FFFFFF' },
+  { grad: 'linear-gradient(135deg, #EC4899 0%, #F9A8D4 100%)', lantern: '#FFF5F7', text: '#FFFFFF' },
+  { grad: 'linear-gradient(135deg, #2563EB 0%, #60A5FA 100%)', lantern: '#FFF9DB', text: '#FFFFFF' },
+];
+
+const QUICK_HIJAIYAH = [
+  { ar: 'اَ', say: 'a' },
+  { ar: 'بَ', say: 'ba' },
+  { ar: 'تَ', say: 'ta' },
+  { ar: 'جَ', say: 'ja' },
+  { ar: 'دَ', say: 'da' },
+  { ar: 'رَ', say: 'ro' },
+  { ar: 'سَ', say: 'sa' },
+];
+
 export default function Ngaji() {
   const profile = useProfile();
   const progress = useProgress();
   const v = useVoice();
 
-  const unlocked = Math.max(1, (progress['ngaji.level'] ?? 1));
+  const unlocked = Math.max(1, progress['ngaji.level'] ?? 1);
   const [stage, setStage] = useState<IqroStage | null>(null);
   const [station, setStation] = useState<Station>('lentera');
   const [litSet, setLitSet] = useState<string[]>([]);
   const [activeTile, setActiveTile] = useState<IqroTile | null>(null);
   const [playingRow, setPlayingRow] = useState(false);
 
-  // Quiz ("Tangkap Bunyi") state
   const [qIdx, setQIdx] = useState(0);
   const [quizCorrect, setQuizCorrect] = useState(0);
   const [pickedAr, setPickedAr] = useState<string | null>(null);
 
-  // Voice recording ("Giliranku") state
   const [recording, setRecording] = useState(false);
   const [audioUrl, setAudioUrl] = useState<string | null>(null);
   const stopRecRef = useRef<(() => Promise<string>) | null>(null);
@@ -51,8 +68,7 @@ export default function Ngaji() {
     speak(`${s.title}. ${s.story}`);
   };
 
-  const sayTile = (t: IqroTile) =>
-    speak(t.ar, { lang: 'ar-SA', rate: 0.76, fallback: t.say });
+  const sayTile = (t: IqroTile) => speak(t.ar, { lang: 'ar-SA', rate: 0.76, fallback: t.say });
 
   const tapLantern = async (t: IqroTile) => {
     setActiveTile(t);
@@ -73,7 +89,6 @@ export default function Ngaji() {
     setPlayingRow(false);
   };
 
-  // Build 4-question listening quiz from stage tiles
   const quizItems = useMemo(() => {
     if (!stage) return [];
     const pool = [...stage.tiles];
@@ -165,38 +180,112 @@ export default function Ngaji() {
   if (!stage) {
     return (
       <div className="page page-ngaji">
-        <header className="page-head">
-          <TunasSays
-            text="Selamat datang di Rumah Lentera Iqro! Nyalakan lentera bacaan bertahap dari huruf tunggal sampai bacaan panjang."
-            mood="happy"
-            size={102}
-          />
-        </header>
+        {/* Magical Starry Twilight Lantern Hero */}
+        <section className="ngaji-twilight-hero">
+          <svg className="twilight-decor-svg" viewBox="0 0 900 220" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+            <circle cx="80" cy="40" r="2" fill="#FFF9DB" />
+            <circle cx="220" cy="28" r="1.8" fill="#FFF9DB" />
+            <circle cx="480" cy="36" r="2.2" fill="#FFF9DB" />
+            <circle cx="660" cy="54" r="1.8" fill="#FFF9DB" />
+            <path className="art-twinkle" d="M815 32a22 22 0 1 0 18 32 18 18 0 1 1-18-32z" fill="#FFE066" />
+            {/* Hanging Glowing Golden Lanterns */}
+            <g className="art-swing">
+              <line x1="720" y1="0" x2="720" y2="42" stroke="#FBBF24" strokeWidth="2.5" />
+              <rect x="706" y="42" width="28" height="7" rx="3.5" fill="#FBBF24" />
+              <path d="M704 49h32l5 36h-42z" fill="#FFE58A" opacity="0.92" />
+              <rect x="703" y="85" width="34" height="6" rx="3" fill="#F59E0B" />
+            </g>
+            <g className="art-swing-alt">
+              <line x1="772" y1="0" x2="772" y2="26" stroke="#FBBF24" strokeWidth="2" />
+              <path d="M761 26h22l4 24h-30z" fill="#FDE68A" opacity="0.82" />
+            </g>
+          </svg>
 
-        <ol className="iqro-map" aria-label="Tahapan belajar Iqro">
-          {IQRO_STAGES.map((s) => {
-            const isOpen = s.level <= unlocked + 1; // let kids/parents peek 1 level ahead too
+          <div className="twilight-hero-content">
+            <Mascot mood="happy" talking={v.speaking} size={102} />
+            <div className="twilight-copy">
+              <span className="twilight-pill">✨ Rumah Lentera Iqro · {unlocked} dari 5 Jilid Terbuka</span>
+              <h1>Nyalakan Lentera Bacaan Iqro</h1>
+              <p>
+                Belajar mengaji bertahap dari huruf tunggal berharakat Fathah, huruf sambung, hingga ayunan panjang Mad 2 ketukan
+                dan Tanwin dengan panduan suara AI.
+              </p>
+
+              {/* Quick Interactive Hijaiyah Chime Bar */}
+              <div className="hijaiyah-quick-bar" dir="rtl" aria-label="Coba bunyi huruf hijaiyah">
+                {QUICK_HIJAIYAH.map((h) => (
+                  <button
+                    key={h.ar}
+                    type="button"
+                    className="hijaiyah-gem"
+                    onClick={() => {
+                      chime('good');
+                      speak(h.ar, { lang: 'ar-SA', rate: 0.78, fallback: h.say });
+                    }}
+                  >
+                    <span lang="ar">{h.ar}</span>
+                  </button>
+                ))}
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* Colorful Lantern Pavilion Cards */}
+        <section className="ngaji-pavilion-grid" aria-label="Tahapan belajar Iqro">
+          {IQRO_STAGES.map((s, idx) => {
+            const theme = STAGE_THEMES[idx % STAGE_THEMES.length];
             const isDone = s.level < unlocked;
             return (
-              <li key={s.id} className={`iqro-node ${isDone ? 'is-done' : ''} ${isOpen ? '' : 'is-dim'}`}>
-                <button
-                  type="button"
-                  className="iqro-card"
+              <article key={s.id} className={`pavilion-card ${isDone ? 'is-done' : ''}`}>
+                <div
+                  className="pavilion-top"
+                  style={{ background: theme.grad, color: theme.text }}
                   onClick={() => openStage(s)}
-                  onMouseEnter={() => speak(s.title)}
                 >
-                  <span className="iqro-sample" lang="ar" dir="rtl">{s.traceSample}</span>
-                  <div className="iqro-info">
-                    <span className="iqro-step">Jilid Bertahap {s.level} {isDone ? '· ⭐ Lulus' : ''}</span>
-                    <strong>{s.title}</strong>
-                    <small>{s.subtitle}</small>
+                  <div className="pavilion-head-meta">
+                    <span className="pavilion-jilid">Jilid Bertahap {s.level}</span>
+                    {isDone && <span className="pavilion-pass">⭐ Lulus</span>}
                   </div>
-                  <span className="iqro-go"><Icon name="play" /></span>
-                </button>
-              </li>
+
+                  <div className="pavilion-main-row">
+                    <div>
+                      <h2>{s.title.replace(/^Tahap \d+ · /, '')}</h2>
+                      <small>{s.subtitle}</small>
+                    </div>
+                    <div className="pavilion-lantern" style={{ background: theme.lantern }}>
+                      <span lang="ar" dir="rtl">{s.traceSample}</span>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="pavilion-body">
+                  {/* Tappable Arabic preview tiles right on the card! */}
+                  <div className="pavilion-preview-tiles" dir="rtl" aria-label="Contoh bacaan tahap ini">
+                    {s.tiles.slice(0, 4).map((t) => (
+                      <button
+                        key={t.ar}
+                        type="button"
+                        className="mini-ar-chip"
+                        title={`Dengar: ${t.lat}`}
+                        onClick={() => sayTile(t)}
+                      >
+                        <span lang="ar">{t.ar}</span>
+                      </button>
+                    ))}
+                  </div>
+
+                  <div className="pavilion-foot">
+                    <StickerSeal label={s.badge} area="ngaji" size={26} />
+                    <button type="button" className="btn btn-grape btn-sm" onClick={() => openStage(s)}>
+                      <Icon name="play" size={15} /> Mulai Mengaji
+                    </button>
+                  </div>
+                </div>
+              </article>
             );
           })}
-        </ol>
+        </section>
       </div>
     );
   }
@@ -209,8 +298,10 @@ export default function Ngaji() {
           <Burst show />
           <Mascot mood="cheer" talking={v.speaking} size={140} />
           <h1>Alhamdulillah, Lentera Menyala!</h1>
-          <Stars n={finishedStars} size={46} />
-          <p>Stiker <strong>{stage.badge}</strong> sudah masuk ke buku raportmu{profile ? `, ${profile.name}` : ''}!</p>
+          <Stars n={finishedStars} size={44} />
+          <p>
+            Stiker <strong>{stage.badge}</strong> sudah masuk ke buku raportmu{profile ? `, ${profile.name}` : ''}!
+          </p>
           <div className="finish-actions">
             {nextStage && (
               <button type="button" className="btn btn-leaf btn-big" onClick={() => openStage(nextStage)}>
@@ -220,7 +311,9 @@ export default function Ngaji() {
             <button type="button" className="btn btn-ghost btn-big" onClick={() => setStage(null)}>
               Peta Lentera
             </button>
-            <Link to="/profil" className="btn btn-ghost btn-big">Lihat Raport</Link>
+            <Link to="/profil" className="btn btn-ghost btn-big">
+              Lihat Raport
+            </Link>
           </div>
         </section>
       </div>
@@ -298,7 +391,7 @@ export default function Ngaji() {
           </section>
 
           <aside className="makhraj-box sticker">
-            <Mascot mood="happy" talking={v.speaking} size={90} />
+            <Mascot mood="happy" talking={v.speaking} size={86} />
             {activeTile && (
               <>
                 <div className="makhraj-big" lang="ar" dir="rtl">{activeTile.ar}</div>
@@ -319,7 +412,7 @@ export default function Ngaji() {
       {station === 'tebak' && currentQ && (
         <section className="ngaji-quiz sticker">
           <div className="quiz-prompt">
-            <Mascot mood="happy" talking={v.speaking} size={96} />
+            <Mascot mood="happy" talking={v.speaking} size={90} />
             <div>
               <span>Tebak Lentera ({qIdx + 1}/{quizItems.length})</span>
               <h2>Lentera mana yang berbunyi “{currentQ.target.lat}”?</h2>
