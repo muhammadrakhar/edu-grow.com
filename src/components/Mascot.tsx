@@ -110,33 +110,50 @@ export function Mascot({
             <circle cx="68" cy="90" r="1.4" fill="#F6AD55" />
             <circle cx="68" cy="97" r="1.4" fill="#F6AD55" />
 
-            {/* Left & Right Chibi Arms */}
+            {/* Left & Right Chibi Arms (with subtle soft sleeve contour so white sleeves stay crisp on any background) */}
             {mood === 'calm' ? (
               <g>
-                <path d="M45 88c-6 8-2 18 12 14" fill="none" stroke="#FFFFFF" strokeWidth="11" strokeLinecap="round" />
-                <path d="M91 88c6 8 2 18-12 14" fill="none" stroke="#FFFFFF" strokeWidth="11" strokeLinecap="round" />
-                <circle cx="60" cy="99" r="6" fill={`url(#skin-${uid})`} />
-                <circle cx="76" cy="99" r="6" fill={`url(#skin-${uid})`} />
+                <path d="M45 88c-6 8-2 18 12 14" fill="none" stroke="#CBD5E1" strokeWidth="13" strokeLinecap="round" />
+                <path d="M45 88c-6 8-2 18 12 14" fill="none" stroke="#FFFFFF" strokeWidth="10.5" strokeLinecap="round" />
+                <path d="M91 88c6 8 2 18-12 14" fill="none" stroke="#CBD5E1" strokeWidth="13" strokeLinecap="round" />
+                <path d="M91 88c6 8 2 18-12 14" fill="none" stroke="#FFFFFF" strokeWidth="10.5" strokeLinecap="round" />
+                <circle cx="60" cy="99" r="6" fill={`url(#skin-${uid})`} stroke="#E6A982" strokeWidth="1" />
+                <circle cx="76" cy="99" r="6" fill={`url(#skin-${uid})`} stroke="#E6A982" strokeWidth="1" />
               </g>
             ) : (
               <g>
                 {/* Left arm hugging golden-embossed green Iqro / Mushaf book */}
-                <path d="M44 88c-9 6-9 18 4 20" fill="none" stroke="#FFFFFF" strokeWidth="11" strokeLinecap="round" />
-                <rect x="47" y="89" width="19" height="23" rx="3.8" fill="#3F8536" stroke="#275821" strokeWidth="1.5" />
-                <rect x="50" y="92" width="13" height="17" rx="2" fill="none" stroke="#FACC15" strokeWidth="1" opacity="0.85" />
+                <path d="M44 88c-9 6-9 18 4 20" fill="none" stroke="#CBD5E1" strokeWidth="13" strokeLinecap="round" />
+                <path d="M44 88c-9 6-9 18 4 20" fill="none" stroke="#FFFFFF" strokeWidth="10.5" strokeLinecap="round" />
+                <rect x="47" y="89" width="19" height="23" rx="3.8" fill="#2F855A" stroke="#1E563B" strokeWidth="1.5" />
+                <rect x="50" y="92" width="13" height="17" rx="2" fill="none" stroke="#FACC15" strokeWidth="1.1" opacity="0.9" />
                 <circle cx="56.5" cy="100.5" r="3" fill="#FDE047" />
-                <circle cx="50" cy="104" r="5.6" fill={`url(#skin-${uid})`} />
+                <circle cx="50" cy="104" r="5.6" fill={`url(#skin-${uid})`} stroke="#E6A982" strokeWidth="1" />
 
                 {/* Right arm waving cheerfully */}
                 <g className="mascot-arm-r">
                   <path
                     d={mood === 'cheer' ? 'M92 88c11-8 16-20 13-26' : 'M92 88c10 3 15 10 17 16'}
                     fill="none"
-                    stroke="#FFFFFF"
-                    strokeWidth="11"
+                    stroke="#CBD5E1"
+                    strokeWidth="13"
                     strokeLinecap="round"
                   />
-                  <circle cx={mood === 'cheer' ? 105 : 109} cy={mood === 'cheer' ? 60 : 105} r="6" fill={`url(#skin-${uid})`} />
+                  <path
+                    d={mood === 'cheer' ? 'M92 88c11-8 16-20 13-26' : 'M92 88c10 3 15 10 17 16'}
+                    fill="none"
+                    stroke="#FFFFFF"
+                    strokeWidth="10.5"
+                    strokeLinecap="round"
+                  />
+                  <circle
+                    cx={mood === 'cheer' ? 105 : 109}
+                    cy={mood === 'cheer' ? 60 : 105}
+                    r="6"
+                    fill={`url(#skin-${uid})`}
+                    stroke="#E6A982"
+                    strokeWidth="1"
+                  />
                 </g>
               </g>
             )}
@@ -175,13 +192,15 @@ export function Mascot({
             <path d="M46 88h44l8.5 52H37.5z" fill={`url(#gamis-${uid})`} />
             <path d="M55 92h26l4.5 48h-35z" fill="#9A7265" opacity="0.38" />
 
-            {/* Crisp White Long Sleeves + Waving Arm */}
+            {/* Crisp White Long Sleeves with Soft Contour + Waving Arm */}
             <g className="mascot-arm-l">
-              <path d="M44 88c-11-6-16-16-14-23" fill="none" stroke="#FFFFFF" strokeWidth="10.5" strokeLinecap="round" />
-              <circle cx="30" cy="63" r="5.8" fill={`url(#skin-${uid})`} />
+              <path d="M44 88c-11-6-16-16-14-23" fill="none" stroke="#CBD5E1" strokeWidth="12.5" strokeLinecap="round" />
+              <path d="M44 88c-11-6-16-16-14-23" fill="none" stroke="#FFFFFF" strokeWidth="10" strokeLinecap="round" />
+              <circle cx="30" cy="63" r="5.8" fill={`url(#skin-${uid})`} stroke="#E6A982" strokeWidth="1" />
             </g>
-            <path d="M92 88c9 5 12 14 12 21" fill="none" stroke="#FFFFFF" strokeWidth="10.5" strokeLinecap="round" />
-            <circle cx="104" cy="110" r="5.8" fill={`url(#skin-${uid})`} />
+            <path d="M92 88c9 5 12 14 12 21" fill="none" stroke="#CBD5E1" strokeWidth="12.5" strokeLinecap="round" />
+            <path d="M92 88c9 5 12 14 12 21" fill="none" stroke="#FFFFFF" strokeWidth="10" strokeLinecap="round" />
+            <circle cx="104" cy="110" r="5.8" fill={`url(#skin-${uid})`} stroke="#E6A982" strokeWidth="1" />
 
             {/* Flowing Hijab Drape & Hood with Soft Folds */}
             <path d="M33.5 62c0-24.5 15-38.5 34.5-38.5S102.5 37.5 102.5 62c0 22.5-10 35.5-34.5 35.5S33.5 84.5 33.5 62z" fill={`url(#hijab-${uid})`} />

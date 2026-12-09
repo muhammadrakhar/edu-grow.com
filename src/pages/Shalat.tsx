@@ -104,7 +104,7 @@ export default function Shalat() {
   const v = useVoice();
 
   const [outfit, setOutfit] = useState<Outfit>(() => (localStorage.getItem('eg.outfit') === 'mukena' ? 'mukena' : 'koko'));
-  const [practiceMode, setPracticeMode] = useState<PracticeMode>('guide');
+  const [practiceMode, setPracticeMode] = useState<PracticeMode>('camera');
   const [previewTime, setPreviewTime] = useState<string>('subuh');
   const [kind, setKind] = useState<ShalatKind | null>(null);
   const [idx, setIdx] = useState(0);
@@ -297,21 +297,14 @@ export default function Shalat() {
                 </div>
 
                 <div className="pref-box">
-                  <small>Mode Praktek</small>
+                  <small>Mode Kamera Praktek</small>
                   <div className="pref-pills">
                     <button
                       type="button"
-                      className={practiceMode === 'guide' ? 'is-on' : ''}
-                      onClick={() => setPracticeMode('guide')}
-                    >
-                      Ilustrasi
-                    </button>
-                    <button
-                      type="button"
-                      className={practiceMode === 'camera' ? 'is-on' : ''}
+                      className={practiceMode !== 'upload' ? 'is-on' : ''}
                       onClick={() => setPracticeMode('camera')}
                     >
-                      <Icon name="camera" size={15} /> Kamera AI
+                      <Icon name="camera" size={15} /> Kamera Live
                     </button>
                     <button
                       type="button"
@@ -491,27 +484,46 @@ export default function Shalat() {
       </ol>
 
       <div className="shalat-stage">
+        {/* LEFT PANEL: Animated Mushola Illustration & Step Instruction */}
         <div className="sajadah-card">
           <div className="pose-tag">
             <span>Langkah {idx + 1} dari {steps.length}</span>
             <strong>{step.name}</strong>
           </div>
 
-          <div className="practice-tabs" role="tablist" aria-label="Mode praktek gerakan">
-            <button
-              type="button"
-              role="tab"
-              aria-selected={practiceMode === 'guide'}
-              className={`prac-tab ${practiceMode === 'guide' ? 'is-on' : ''}`}
-              onClick={() => setPracticeMode('guide')}
-            >
-              Ilustrasi
+          <div className="visual-duo">
+            <div className="figure-wrap">
+              <PrayerFigure
+                pose={step.pose}
+                outfit={outfit}
+                timeId={kind.id}
+                size={276}
+              />
+              {currentVerified && <span className="verified-pill">✓ Gerakan Terekam</span>}
+            </div>
+          </div>
+
+          <div className="guide-strip">
+            <p>{step.guide}</p>
+            <button type="button" className="icon-round" onClick={() => sayStep(step)} aria-label="Dengar panduan gerakan">
+              <Icon name="sound" />
             </button>
+          </div>
+        </div>
+
+        {/* RIGHT PANEL: Live Camera AI / Photo Upload Practice */}
+        <div className="camera-card">
+          <div className="pose-tag">
+            <span>Studio Praktek AI</span>
+            <strong>Cek Postur {POSE_LABEL[step.pose]}</strong>
+          </div>
+
+          <div className="practice-tabs is-two" role="tablist" aria-label="Pilihan kamera atau kirim foto">
             <button
               type="button"
               role="tab"
-              aria-selected={practiceMode === 'camera'}
-              className={`prac-tab ${practiceMode === 'camera' ? 'is-on' : ''}`}
+              aria-selected={practiceMode !== 'upload'}
+              className={`prac-tab ${practiceMode !== 'upload' ? 'is-on' : ''}`}
               onClick={() => { setAutoFlow(false); setPracticeMode('camera'); }}
             >
               <Icon name="camera" size={17} /> Kamera Live
@@ -527,49 +539,87 @@ export default function Shalat() {
             </button>
           </div>
 
-          <div className={`visual-duo ${practiceMode !== 'guide' ? 'is-split' : ''}`}>
-            <div className="figure-wrap">
-              <PrayerFigure
-                pose={step.pose}
-                outfit={outfit}
-                timeId={kind.id}
-                size={practiceMode === 'guide' ? 266 : 160}
-              />
-              {currentVerified && <span className="verified-pill">✓ Gerakan Terekam</span>}
+          <PoseStudio
+            pose={step.pose}
+            stepName={step.name}
+            mode={practiceMode === 'upload' ? 'upload' : 'camera'}
+            onVerified={onPoseVerified}
+          />
+
+          {snapshots.length > 0 && (
+            <div className="mini-snaps-bar">
+              <span>Potret tersimpan ({snapshots.length}):</span>
+              <div className="mini-snaps-row">
+                {snapshots.map((s, i) => (
+                  <img key={i} src={s.img} alt={s.label} title={`${s.label} (${s.confidence}%)`} />
+                ))}
+              </div>
             </div>
-
-            <PoseStudio
-              pose={step.pose}
-              stepName={step.name}
-              mode={practiceMode}
-              onVerified={onPoseVerified}
-            />
-          </div>
-
-          <div className="guide-strip">
-            <p>{step.guide}</p>
-            <button type="button" className="icon-round" onClick={() => sayStep(step)} aria-label="Dengar panduan gerakan">
-              <Icon name="sound" />
-            </button>
-          </div>
+          )}
         </div>
 
-        <div className="bacaan-card">
+        {/* BOTTOM FULL-WIDTH WIDE & SLEEK BAR: Bacaan / Niat + Tasbih + Flow Controls */}
+        <div className="bacaan-card is-bottom-wide">
           {step.reading ? (
             <>
-              <div className="bacaan-head">
-                <h2>Bacaan {POSE_LABEL[step.pose]}</h2>
-                <div className="bacaan-tools">
-                  <button type="button" className="btn btn-leaf" onClick={() => sayReading(step)}>
-                    <Icon name="sound" size={20} /> Dengarkan Bacaan
+              <div className="bacaan-wide-top">
+                <div className="bacaan-title-group">
+                  <h2>Bacaan {POSE_LABEL[step.pose]}</h2>
+                  <div className="bacaan-tools">
+                    <button type="button" className="btn btn-leaf btn-sm" onClick={() => sayReading(step)}>
+                      <Icon name="sound" size={17} /> Dengarkan Bacaan
+                    </button>
+                    <button type="button" className="btn btn-ghost btn-sm" onClick={() => setShowArti((s) => !s)} aria-pressed={showArti}>
+                      {showArti ? 'Tutup Arti' : 'Lihat Arti'}
+                    </button>
+                  </div>
+                </div>
+
+                {needTasbih > 0 && (
+                  <div className="tasbih-box is-inline" aria-label={`Hitung bacaan ${needTasbih} kali`}>
+                    <span>Tasbih {needTasbih}×:</span>
+                    <div className="beads">
+                      {Array.from({ length: needTasbih }, (_, i) => {
+                        const n = i + 1;
+                        const lit = tasbih >= n;
+                        return (
+                          <button
+                            key={n}
+                            type="button"
+                            className={`bead ${lit ? 'is-lit' : ''}`}
+                            onClick={() => tapBead(n)}
+                            aria-pressed={lit}
+                          >
+                            {n}×
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
+
+                <div className="flow-nav is-inline">
+                  <button
+                    type="button"
+                    className="btn btn-ghost"
+                    disabled={idx === 0}
+                    onClick={() => { setAutoFlow(false); setIdx((i) => Math.max(0, i - 1)); }}
+                  >
+                    <Icon name="back" /> Sebelumnya
                   </button>
-                  <button type="button" className="btn btn-ghost" onClick={() => setShowArti((s) => !s)} aria-pressed={showArti}>
-                    {showArti ? 'Sembunyikan Arti' : 'Lihat Arti'}
+                  <button type="button" className="btn btn-leaf flow-next" onClick={() => goNext()}>
+                    {needTasbih > 0 && tasbih < needTasbih ? (
+                      <>Baca Tasbih ({tasbih + 1}/{needTasbih})</>
+                    ) : idx + 1 >= steps.length ? (
+                      <>Selesai Salam & Raport <Icon name="check" /></>
+                    ) : (
+                      <>Gerakan Berikutnya <Icon name="next" /></>
+                    )}
                   </button>
                 </div>
               </div>
 
-              <div className="ayat-list">
+              <div className={`ayat-list is-wide ${step.reading.ar.length > 1 ? 'is-multi' : 'is-single'}`}>
                 {step.reading.ar.map((ar, i) => (
                   <button
                     type="button"
@@ -580,78 +630,39 @@ export default function Shalat() {
                       speak(ar, { lang: 'ar-SA', rate: 0.78, fallback: step.reading!.lat[i] });
                     }}
                   >
-                    <span className="ar" lang="ar" dir="rtl">{ar}</span>
                     <span className="lat">{step.reading!.lat[i]}</span>
+                    <span className="ar" lang="ar" dir="rtl">{ar}</span>
                   </button>
                 ))}
               </div>
 
               {showArti && <p className="arti-box">Artinya: “{step.reading.arti}”</p>}
-
-              {needTasbih > 0 && (
-                <div className="tasbih-box" aria-label={`Hitung bacaan ${needTasbih} kali`}>
-                  <span>Sentuh manik tasbih sambil membaca {needTasbih}×:</span>
-                  <div className="beads">
-                    {Array.from({ length: needTasbih }, (_, i) => {
-                      const n = i + 1;
-                      const lit = tasbih >= n;
-                      return (
-                        <button
-                          key={n}
-                          type="button"
-                          className={`bead ${lit ? 'is-lit' : ''}`}
-                          onClick={() => tapBead(n)}
-                          aria-pressed={lit}
-                        >
-                          {n}×
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
-              )}
             </>
           ) : (
-            <div className="niat-only">
-              <Mascot mood="calm" talking={v.speaking} size={94} />
-              <div>
-                <strong>Tenangkan Hati Menghadap Kiblat</strong>
-                <p>Berdiri tegak di atas sajadah, luruskan pandangan ke tempat sujud, dan siap mengangkat tangan untuk Takbiratul Ihram.</p>
+            <div className="niat-wide-bar">
+              <div className="niat-only is-flat">
+                <Mascot mood="calm" talking={v.speaking} size={64} />
+                <div>
+                  <strong>Tenangkan Hati Menghadap Kiblat</strong>
+                  <p>Berdiri tegak di atas sajadah, luruskan pandangan ke tempat sujud, dan siap mengangkat tangan untuk Takbiratul Ihram.</p>
+                </div>
+              </div>
+
+              <div className="flow-nav is-inline">
+                <button
+                  type="button"
+                  className="btn btn-ghost"
+                  disabled={idx === 0}
+                  onClick={() => { setAutoFlow(false); setIdx((i) => Math.max(0, i - 1)); }}
+                >
+                  <Icon name="back" /> Sebelumnya
+                </button>
+                <button type="button" className="btn btn-leaf flow-next" onClick={() => goNext()}>
+                  Gerakan Berikutnya <Icon name="next" />
+                </button>
               </div>
             </div>
           )}
-
-          {snapshots.length > 0 && (
-            <div className="mini-snaps-bar">
-              <span>Potret praktek tersimpan ({snapshots.length}):</span>
-              <div className="mini-snaps-row">
-                {snapshots.map((s, i) => (
-                  <img key={i} src={s.img} alt={s.label} title={`${s.label} (${s.confidence}%)`} />
-                ))}
-              </div>
-            </div>
-          )}
-
-          <div className="flow-nav">
-            <button
-              type="button"
-              className="btn btn-ghost btn-big"
-              disabled={idx === 0}
-              onClick={() => { setAutoFlow(false); setIdx((i) => Math.max(0, i - 1)); }}
-            >
-              <Icon name="back" /> Sebelumnya
-            </button>
-
-            <button type="button" className="btn btn-leaf btn-big flow-next" onClick={() => goNext()}>
-              {needTasbih > 0 && tasbih < needTasbih ? (
-                <>Baca Tasbih ({tasbih + 1}/{needTasbih})</>
-              ) : idx + 1 >= steps.length ? (
-                <>Selesai Salam & Lihat Raport <Icon name="check" /></>
-              ) : (
-                <>Gerakan Berikutnya <Icon name="next" /></>
-              )}
-            </button>
-          </div>
         </div>
       </div>
     </div>

@@ -1,9 +1,11 @@
 /**
- * Dual-role authentication (Siswa/Anak & Guru/Admin).
+ * Dual-role authentication (Siswa/Anak & Guru/Admin) backed by MySQL (`edugrow_db`)
+ * with localStorage session & offline fallback.
  * Home (`/`) is publicly viewable by guests; all learning features require Siswa login,
  * and `/admin/*` requires Admin login.
  */
-import { read, savePeserta, saveProfile, uid, useStored, write, type AgeGroup, type Peserta } from './store';
+import { apiRequest } from './db';
+import { hydrateFromDb, read, savePeserta, saveProfile, uid, useStored, write, type AgeGroup, type Peserta } from './store';
 
 export interface UserAccount {
   id: string;
@@ -13,6 +15,7 @@ export interface UserAccount {
   age: AgeGroup;
   avatar: string;
   parentName?: string;
+  iqroLevel?: number;
   createdAt: string;
 }
 
@@ -38,7 +41,7 @@ const SEED_USERS: UserAccount[] = [
     password: '1234',
     name: 'Aisyah Putri',
     age: '6-7',
-    avatar: 'kelinci',
+    avatar: 'aisyah',
     parentName: 'Bunda Rina',
     createdAt: '2026-12-01T08:00:00.000Z',
   },
@@ -48,7 +51,7 @@ const SEED_USERS: UserAccount[] = [
     password: '1234',
     name: 'Rafa Alfarizi',
     age: '4-5',
-    avatar: 'rubah',
+    avatar: 'zidan',
     parentName: 'Ayah Budi',
     createdAt: '2026-12-02T08:00:00.000Z',
   },
@@ -76,9 +79,9 @@ function ensureSeedPeserta() {
       lastActive: u.createdAt,
       source: 'perangkat ini',
       summary: [
-        { area: 'calistung', sessions: 2, avg: 90 },
-        { area: 'shalat', sessions: 1, avg: 94 },
-        { area: 'ngaji', sessions: 2, avg: 88 },
+        { area: 'calistung', sessions: 1, avg: 92 },
+        { area: 'shalat', sessions: 1, avg: 95 },
+        { area: 'ngaji', sessions: 1, avg: 90 },
       ],
     }));
     savePeserta(seeded);
@@ -91,18 +94,72 @@ export const useUserSession = () => useStored<UserAccount | null>(KEYS.userSessi
 export const useAdminSession = () => useStored<AdminAccount | null>(KEYS.adminSession, null);
 export const useAdminAccounts = () => useStored<AdminAccount[]>(KEYS.admins, SEED_ADMINS);
 
+function commitUserSession(found: UserAccount) {
+  write(KEYS.userSession, found);
+  saveProfile({ id: found.id, name: found.name, age: found.age, avatar: found.avatar, createdAt: found.createdAt });
+  if (found.iqroLevel && found.iqroLevel > 1) {
+    const prog = read<Record<string, number>>('eg.progress', {});
+    if ((prog['ngaji.level'] ?? 1) < found.iqroLevel) {
+      write('eg.progress', { ...prog, 'ngaji.level': found.iqroLevel });
+    }
+  }
+}
+
+export async function loginUserAsync(
+  identifier: string,
+  password: string,
+): Promise<{ ok: true; user: UserAccount } | { ok: false; error: string }> {
+  const remote = await apiRequest<{ ok: boolean; user?: UserAccount; error?: string }>('login_user', {
+    identifier,
+    password,
+  });
+  if (remote) {
+    if (!remote.ok || !remote.user) {
+      return { ok: false, error: remote.error ?? 'Username atau PIN belum sesuai. Coba periksa kembali ya!' };
+    }
+    commitUserSession(remote.user);
+    void hydrateFromDb();
+    return { ok: true, user: remote.user };
+  }
+  return loginUser(identifier, password);
+}
+
 export function loginUser(identifier: string, password: string): { ok: true; user: UserAccount } | { ok: false; error: string } {
   const clean = identifier.trim().toLowerCase();
   const list = read<UserAccount[]>(KEYS.users, SEED_USERS);
-  const found = list.find(
-    (u) => u.username.toLowerCase() === clean || u.name.toLowerCase() === clean,
-  );
+  const found = list.find((u) => u.username.toLowerCase() === clean || u.name.toLowerCase() === clean);
   if (!found || found.password !== password.trim()) {
     return { ok: false, error: 'Username atau PIN belum sesuai. Coba periksa kembali ya!' };
   }
-  write(KEYS.userSession, found);
-  saveProfile({ id: found.id, name: found.name, age: found.age, avatar: found.avatar, createdAt: found.createdAt });
+  commitUserSession(found);
   return { ok: true, user: found };
+}
+
+export async function registerUserAsync(input: {
+  username: string;
+  password: string;
+  name: string;
+  age: AgeGroup;
+  avatar: string;
+  parentName?: string;
+  autoLogin?: boolean;
+}): Promise<{ ok: true; user: UserAccount } | { ok: false; error: string }> {
+  const id = `u-${uid()}`;
+  const remote = await apiRequest<{ ok: boolean; user?: UserAccount; error?: string }>('register_user', {
+    id,
+    ...input,
+  });
+  if (remote) {
+    if (!remote.ok || !remote.user) {
+      return { ok: false, error: remote.error ?? 'Gagal mendaftarkan akun siswa.' };
+    }
+    const list = read<UserAccount[]>(KEYS.users, SEED_USERS);
+    write(KEYS.users, [remote.user, ...list.filter((u) => u.id !== remote.user!.id)]);
+    if (input.autoLogin !== false) commitUserSession(remote.user);
+    void hydrateFromDb();
+    return { ok: true, user: remote.user };
+  }
+  return registerUser(input);
 }
 
 export function registerUser(input: {
@@ -112,6 +169,7 @@ export function registerUser(input: {
   age: AgeGroup;
   avatar: string;
   parentName?: string;
+  autoLogin?: boolean;
 }): { ok: true; user: UserAccount } | { ok: false; error: string } {
   const uname = input.username.trim().toLowerCase().replace(/\s+/g, '');
   if (uname.length < 3) return { ok: false, error: 'Username minimal 3 huruf/angka.' };
@@ -134,8 +192,8 @@ export function registerUser(input: {
   };
 
   write(KEYS.users, [user, ...list]);
-  write(KEYS.userSession, user);
-  saveProfile({ id: user.id, name: user.name, age: user.age, avatar: user.avatar, createdAt: user.createdAt });
+  if (input.autoLogin !== false) commitUserSession(user);
+  void apiRequest('register_user', user).then(() => hydrateFromDb());
   return { ok: true, user };
 }
 
@@ -147,10 +205,37 @@ export function updateCurrentUserProfile(patch: { name: string; age: AgeGroup; a
   write(KEYS.users, list);
   write(KEYS.userSession, updated);
   saveProfile({ id: updated.id, name: updated.name, age: updated.age, avatar: updated.avatar, createdAt: updated.createdAt });
+  void apiRequest('update_user', { id: updated.id, ...patch });
+}
+
+export function deleteUserAccount(id: string) {
+  const list = read<UserAccount[]>(KEYS.users, SEED_USERS).filter((u) => u.id !== id);
+  write(KEYS.users, list);
+  savePeserta(read<Peserta[]>('eg.peserta', []).filter((p) => p.id !== id));
+  void apiRequest('delete_user', { id }).then(() => hydrateFromDb());
 }
 
 export function logoutUser() {
   write(KEYS.userSession, null);
+}
+
+export async function loginAdminAsync(
+  email: string,
+  password: string,
+): Promise<{ ok: true; admin: AdminAccount } | { ok: false; error: string }> {
+  const remote = await apiRequest<{ ok: boolean; admin?: AdminAccount; error?: string }>('login_admin', {
+    email,
+    password,
+  });
+  if (remote) {
+    if (!remote.ok || !remote.admin) {
+      return { ok: false, error: remote.error ?? 'Email atau kata sandi Admin tidak valid.' };
+    }
+    write(KEYS.adminSession, remote.admin);
+    void hydrateFromDb();
+    return { ok: true, admin: remote.admin };
+  }
+  return loginAdmin(email, password);
 }
 
 export function loginAdmin(email: string, password: string): { ok: true; admin: AdminAccount } | { ok: false; error: string } {
@@ -177,6 +262,12 @@ export function updateAdminCredentials(patch: { name: string; email: string; new
   };
   write(KEYS.admins, list.map((a) => (a.id === target.id ? updated : a)));
   write(KEYS.adminSession, updated);
+  void apiRequest('update_admin', {
+    id: target.id,
+    name: updated.name,
+    email: updated.email,
+    newPassword: patch.newPassword?.trim() || '',
+  });
 }
 
 export function logoutAdmin() {

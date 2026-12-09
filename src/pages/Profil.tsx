@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { TunasSays } from '../components/Tunas';
 import { RaportCard } from '../components/RaportCard';
 import { AvatarArt, StickerSeal } from '../components/ArtBadges';
+import { FestiveGarland } from '../components/IslamicDecor';
 import { Icon } from '../components/Icon';
 import { ProfileForm } from './Home';
 import { useProfile, useRaport, type Area } from '../lib/store';
@@ -44,7 +45,8 @@ export default function Profil() {
         />
       </header>
 
-      <section className="profil-banner sticker">
+      <section className="profil-banner sticker has-garland is-profil-colorful">
+        <FestiveGarland />
         {editing ? (
           <ProfileForm onDone={() => setEditing(false)} />
         ) : (

@@ -114,7 +114,7 @@ export function AnswerPanel({ kind, answer, guide, onSubmit, onSelfCheck, disabl
               autoCapitalize="none"
               spellCheck={false}
             />
-            {touch && <Keypad kind={kind} onKey={(k) => setText((t) => (k === '⌫' ? t.slice(0, -1) : (t + k).slice(0, 12)))} />}
+            <Keypad kind={kind} onKey={(k) => setText((t) => (k === '⌫' ? t.slice(0, -1) : (t + k).slice(0, 12)))} />
             <button className="btn btn-leaf btn-big" type="submit" disabled={disabled || !text.trim()}>
               <Icon name="check" /> Jawab
             </button>

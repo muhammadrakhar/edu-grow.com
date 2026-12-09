@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "db:server": "php -S 127.0.0.1:8088 -t backend",
     "build": "tsc -b && vite build",
     "preview": "vite preview",
     "audio:generate": "node scripts/generate-audio.mjs"

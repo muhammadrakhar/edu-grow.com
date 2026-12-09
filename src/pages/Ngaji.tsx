@@ -438,7 +438,7 @@ export default function Ngaji() {
       )}
 
       {station === 'giliranku' && (
-        <div className="ngaji-desk">
+        <div className="ngaji-desk is-equal">
           <section className="recite-box sticker">
             <h2>Suaraku Mengaji</h2>
             <p>Dengarkan contoh Kak Aisyah, lalu rekam suaramu membaca baris ini dengan lantang:</p>

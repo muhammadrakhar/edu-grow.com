@@ -6,7 +6,6 @@ import {
   exportAll,
   importAll,
   saveModules,
-  savePeserta,
   savePlatforms,
   saveSettings,
   uid,
@@ -21,12 +20,14 @@ import {
   type Platform,
 } from '../lib/store';
 import {
+  deleteUserAccount,
   logoutAdmin,
-  registerUser,
+  registerUserAsync,
   updateAdminCredentials,
   useAdminSession,
   useUserAccounts,
 } from '../lib/auth';
+import { ADMINER_URL, useDbStatus } from '../lib/db';
 import '../styles/admin.css';
 
 const AGE_OPTS: AgeGroup[] = ['4-5', '6-7', '8-9'];
@@ -41,6 +42,7 @@ const CAT_META: Record<Module['category'], { label: string; color: string; bg: s
 /* ==================== 1. DASHBOARD OVERVIEW ==================== */
 function DashboardHome() {
   const admin = useAdminSession();
+  const db = useDbStatus();
   const modules = useModules();
   const platforms = usePlatforms();
   const peserta = usePeserta();
@@ -67,6 +69,9 @@ function DashboardHome() {
           <Link to="/admin/peserta" className="adm-btn is-soft">
             <Icon name="users" size={17} /> Data Siswa
           </Link>
+          <a href={db.adminerUrl || ADMINER_URL} target="_blank" rel="noreferrer" className="adm-btn is-soft">
+            <Icon name="out" size={17} /> {db.connected ? 'Adminer DB (Online)' : 'Buka Adminer DB'}
+          </a>
         </div>
       </section>
 
@@ -688,20 +693,21 @@ function PesertaViewer() {
     );
   }, [peserta, accounts, ageFilter, q]);
 
-  const createStudent = (e: React.FormEvent) => {
+  const createStudent = async (e: React.FormEvent) => {
     e.preventDefault();
-    const res = registerUser({
+    const res = await registerUserAsync({
       name: sName,
       username: sUser,
       password: sPin,
       age: sAge,
       avatar: sAvatar,
+      autoLogin: false,
     });
     if (!res.ok) {
       setMsg(res.error);
       return;
     }
-    setMsg(`Akun siswa ${res.user.name} (@${res.user.username}) berhasil dibuat!`);
+    setMsg(`Akun siswa ${res.user.name} (@${res.user.username}) berhasil disimpan ke database MySQL!`);
     setSName('');
     setSUser('');
     setAdding(false);
@@ -821,7 +827,7 @@ function PesertaViewer() {
             <tbody>
               {rows.map((r) => (
                 <tr key={r.id}>
-                  <td>
+                  <td className="is-primary-cell">
                     <div className="adm-student-cell">
                       <AvatarArt id={r.avatar} size={38} />
                       <div>
@@ -830,17 +836,17 @@ function PesertaViewer() {
                       </div>
                     </div>
                   </td>
-                  <td><span className="adm-pill">{r.age} thn</span></td>
-                  <td><ScoreBar val={r.cal} color="#22C55E" /></td>
-                  <td><ScoreBar val={r.sha} color="#14B8A6" /></td>
-                  <td><ScoreBar val={r.nga} color="#8B5CF6" /></td>
-                  <td>{r.lastActive}</td>
-                  <td>
+                  <td data-label="Usia"><span className="adm-pill">{r.age} thn</span></td>
+                  <td data-label="Calistung"><ScoreBar val={r.cal} color="#22C55E" /></td>
+                  <td data-label="Salat Kids"><ScoreBar val={r.sha} color="#14B8A6" /></td>
+                  <td data-label="Ngaji Kids"><ScoreBar val={r.nga} color="#8B5CF6" /></td>
+                  <td data-label="Terakhir Aktif">{r.lastActive}</td>
+                  <td className="is-action-cell">
                     <button
                       type="button"
                       className="adm-del-btn"
-                      title="Hapus dari rekap peserta"
-                      onClick={() => savePeserta(peserta.filter((x) => x.id !== r.id))}
+                      title="Hapus akun siswa dari database"
+                      onClick={() => deleteUserAccount(r.id)}
                     >
                       <Icon name="trash" size={16} />
                     </button>
@@ -984,16 +990,47 @@ function PengaturanAdmin() {
 /* ==================== MAIN ADMIN SHELL ==================== */
 export default function AdminApp() {
   const admin = useAdminSession();
+  const db = useDbStatus();
   const nav = useNavigate();
 
   return (
     <div className="adm-layout">
       <aside className="adm-sidebar">
-        <div className="adm-logo">
-          <img src="/favicon.svg" alt="" width={36} height={36} />
-          <div>
-            <strong>EduGrow</strong>
-            <span>Portal Admin</span>
+        <div className="adm-brand-bar">
+          <div className="adm-logo">
+            <img src="/favicon.svg" alt="" width={36} height={36} />
+            <div>
+              <strong>EduGrow</strong>
+              <span>Portal Admin</span>
+            </div>
+          </div>
+          <div className="adm-mobile-actions">
+            <span className={`adm-db-dot ${db.connected ? 'is-on' : ''}`} title={db.connected ? `MySQL: ${db.dbName}` : 'Cache Lokal'}>
+              {db.connected ? 'DB' : 'Lokal'}
+            </span>
+            <a
+              href={db.adminerUrl || ADMINER_URL}
+              target="_blank"
+              rel="noreferrer"
+              className="adm-btn is-soft adm-btn-compact"
+              title="Buka Database (Adminer)"
+            >
+              <Icon name="out" size={16} />
+            </a>
+            <Link to="/" className="adm-btn is-soft adm-btn-compact" title="Beranda Anak">
+              <Icon name="home" size={16} />
+            </Link>
+            <button
+              type="button"
+              className="adm-btn is-danger-soft adm-btn-compact"
+              title="Keluar Admin"
+              onClick={() => {
+                logoutAdmin();
+                nav('/masuk?role=admin', { replace: true });
+              }}
+            >
+              <Icon name="logout" size={16} />
+            </button>
           </div>
         </div>
 
@@ -1013,12 +1050,18 @@ export default function AdminApp() {
           <NavLink to="/admin/pengaturan">
             <Icon name="gear" size={19} /> Pengaturan
           </NavLink>
+          <a href={db.adminerUrl || ADMINER_URL} target="_blank" rel="noreferrer">
+            <Icon name="out" size={19} /> Database (Adminer)
+          </a>
         </nav>
 
         <div className="adm-side-foot">
           <div className="adm-user-box">
             <strong>{admin?.name ?? 'Admin EduGrow'}</strong>
             <small>{admin?.email}</small>
+            <small style={{ color: db.connected ? '#15803D' : '#B45309', fontWeight: 600 }}>
+              {db.connected ? `● MySQL: ${db.dbName}` : '○ Mode Cache Lokal'}
+            </small>
           </div>
           <div className="adm-foot-btns">
             <Link to="/" className="adm-btn is-soft">
@@ -1047,6 +1090,30 @@ export default function AdminApp() {
           <Route path="pengaturan" element={<PengaturanAdmin />} />
         </Routes>
       </main>
+
+      {/* Mobile Bottom Navigation Bar for Admin (5 clear tabs, zero hidden horizontal scrolling) */}
+      <nav className="adm-bottomnav" aria-label="Menu bawah admin">
+        <NavLink to="/admin" end>
+          <Icon name="grid" size={20} />
+          <span>Ringkasan</span>
+        </NavLink>
+        <NavLink to="/admin/modul">
+          <Icon name="bag" size={20} />
+          <span>Modul</span>
+        </NavLink>
+        <NavLink to="/admin/platform">
+          <Icon name="out" size={20} />
+          <span>Platform</span>
+        </NavLink>
+        <NavLink to="/admin/peserta">
+          <Icon name="users" size={20} />
+          <span>Siswa</span>
+        </NavLink>
+        <NavLink to="/admin/pengaturan">
+          <Icon name="gear" size={20} />
+          <span>Setelan</span>
+        </NavLink>
+      </nav>
     </div>
   );
 }

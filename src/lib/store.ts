@@ -1,9 +1,9 @@
 /**
- * Device-local data layer (localStorage). Child raports never leave the device
- * unless the parent shares them. Admin data is kept behind the same interface so
- * it can be swapped for a REST/Firebase backend later (see README).
+ * Reactive data layer synchronized with MySQL (`edugrow_db` via `/api` + Adminer)
+ * and mirrored in `localStorage` for instant zero-latency rendering & offline resilience.
  */
 import { useSyncExternalStore } from 'react';
+import { apiRequest } from './db';
 
 export type AgeGroup = '4-5' | '6-7' | '8-9';
 export type Area = 'calistung' | 'shalat' | 'ngaji';
@@ -147,13 +147,14 @@ function touchPeserta(p: Profile) {
 export const usePeserta = () => useStored<Peserta[]>(K.peserta, []);
 export const savePeserta = (l: Peserta[]) => write(K.peserta, l);
 
-/* ---------- Raport (local only) ---------- */
+/* ---------- Raport (synced to MySQL `raports` + local cache) ---------- */
 export const useRaport = () => useStored<RaportEntry[]>(K.raport, []);
 export function addRaport(r: Omit<RaportEntry, 'id' | 'date' | 'profileId'>) {
   const p = getProfile();
-  const entry: RaportEntry = { ...r, id: uid(), date: now(), profileId: p?.id ?? 'tamu' };
+  const entry: RaportEntry = { ...r, id: `rp-${uid()}`, date: now(), profileId: p?.id ?? 'tamu' };
   write(K.raport, [entry, ...read<RaportEntry[]>(K.raport, [])].slice(0, 300));
   if (p) touchPeserta(p);
+  void apiRequest('add_raport', { ...entry, studentName: p?.name });
   return entry;
 }
 
@@ -163,6 +164,10 @@ export function setProgress(key: string, val: number) {
   const cur = read<Record<string, number>>(K.progress, {});
   if ((cur[key] ?? 0) >= val) return;
   write(K.progress, { ...cur, [key]: val });
+  const p = getProfile();
+  if (p && key === 'ngaji.level') {
+    void apiRequest('update_user', { id: p.id, iqroLevel: val });
+  }
 }
 
 /* ---------- Admin-managed content ---------- */
@@ -179,12 +184,67 @@ const seedModules: Module[] = [
 const seedSettings: Settings = { phone: '(+62) 856-5890-9808', address: 'Kota Metro, Lampung', teacher: 'Anindita Cahyani, S.Pd.' };
 
 export const useModules = () => useStored<Module[]>(K.modules, seedModules);
-export const saveModules = (m: Module[]) => write(K.modules, m);
+export const saveModules = (m: Module[]) => {
+  write(K.modules, m);
+  void apiRequest('save_modules', { modules: m });
+};
 export const usePlatforms = () => useStored<Platform[]>(K.platforms, seedPlatforms);
-export const savePlatforms = (p: Platform[]) => write(K.platforms, p);
+export const savePlatforms = (p: Platform[]) => {
+  write(K.platforms, p);
+  void apiRequest('save_platforms', { platforms: p });
+};
 export const useSettings = () => useStored<Settings>(K.settings, seedSettings);
-export const saveSettings = (s: Settings) => write(K.settings, s);
+export const saveSettings = (s: Settings) => {
+  write(K.settings, s);
+  void apiRequest('save_settings', { settings: s });
+};
 export const getSettings = () => read<Settings>(K.settings, seedSettings);
+
+export interface BootstrapPayload {
+  ok?: boolean;
+  users?: unknown[];
+  admins?: unknown[];
+  modules?: Module[];
+  platforms?: Platform[];
+  raports?: RaportEntry[];
+  settings?: Settings;
+  peserta?: Peserta[];
+}
+
+/** Pull latest rows from MySQL `edugrow_db` into local reactive store (including edits made directly in Adminer!). */
+export async function hydrateFromDb() {
+  const data = await apiRequest<BootstrapPayload>('bootstrap');
+  if (!data?.ok) return false;
+  if (Array.isArray(data.users) && data.users.length) write('eg.auth.users', data.users);
+  if (Array.isArray(data.admins) && data.admins.length) write('eg.auth.admins', data.admins);
+  if (Array.isArray(data.modules)) write(K.modules, data.modules);
+  if (Array.isArray(data.platforms)) write(K.platforms, data.platforms);
+  if (Array.isArray(data.raports)) write(K.raport, data.raports);
+  if (data.settings) write(K.settings, data.settings);
+  if (Array.isArray(data.peserta)) write(K.peserta, data.peserta);
+
+  // Sync active logged-in student's Iqro progress if present in DB
+  const prof = getProfile();
+  if (prof && Array.isArray(data.users)) {
+    const me = (data.users as { id: string; name: string; age: AgeGroup; avatar: string; iqroLevel?: number }[]).find(
+      (u) => u.id === prof.id,
+    );
+    if (me?.iqroLevel) {
+      const curProg = read<Record<string, number>>(K.progress, {});
+      if ((curProg['ngaji.level'] ?? 1) < me.iqroLevel) {
+        write(K.progress, { ...curProg, 'ngaji.level': me.iqroLevel });
+      }
+    }
+  }
+  return true;
+}
+
+if (typeof window !== 'undefined') {
+  void hydrateFromDb();
+  window.addEventListener('focus', () => {
+    void hydrateFromDb();
+  });
+}
 
 export function exportAll() {
   const keys = Object.values(K);
@@ -194,6 +254,9 @@ export function importAll(data: Record<string, unknown>) {
   (Object.values(K) as string[]).forEach((k) => {
     if (k in data && data[k] != null && k !== K.profile) write(k, data[k]);
   });
+  if (Array.isArray(data[K.modules])) void apiRequest('save_modules', { modules: data[K.modules] });
+  if (Array.isArray(data[K.platforms])) void apiRequest('save_platforms', { platforms: data[K.platforms] });
+  if (data[K.settings]) void apiRequest('save_settings', { settings: data[K.settings] });
 }
 
 export async function sha256(s: string) {

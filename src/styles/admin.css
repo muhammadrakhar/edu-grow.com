@@ -1,14 +1,15 @@
 /* ==========================================================================
-   EduGrow Educator & Admin Workspace — Modern, Clean, Effortless UX
+   EduGrow Educator & Admin Workspace — Balanced Full-Width Grid & Mobile UX
    ========================================================================== */
 
 .adm-layout {
   min-height: 100dvh;
   display: grid;
-  grid-template-columns: 260px minmax(0, 1fr);
+  grid-template-columns: 256px minmax(0, 1fr);
   background: #F4F7FB;
   color: #18253B;
   font-family: 'Lexend', system-ui, sans-serif;
+  overflow-x: clip;
 }
 
 .admin-loading {
@@ -17,7 +18,7 @@
   font-family: 'Lexend', sans-serif;
 }
 
-/* ---------- Sidebar ---------- */
+/* ---------- Desktop Sidebar ---------- */
 .adm-sidebar {
   position: sticky;
   top: 0;
@@ -25,26 +26,55 @@
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  gap: 1.5rem;
-  padding: 1.35rem 1.1rem;
+  gap: 1.25rem;
+  padding: 1.25rem 1rem;
   background: #FFFFFF;
   border-right: 1px solid #E3EAF4;
+}
+
+.adm-brand-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+.adm-mobile-actions,
+.adm-bottomnav {
+  display: none;
+}
+.adm-btn-compact {
+  min-height: 36px !important;
+  width: 36px;
+  padding: 0 !important;
+  flex-shrink: 0;
+}
+.adm-db-dot {
+  padding: 0.2rem 0.52rem;
+  border-radius: 99px;
+  background: #FEF3C7;
+  color: #B45309;
+  font-size: 0.7rem;
+  font-weight: 700;
+}
+.adm-db-dot.is-on {
+  background: #DCFCE7;
+  color: #15803D;
 }
 
 .adm-logo {
   display: flex;
   align-items: center;
-  gap: 0.65rem;
-  padding: 0 0.4rem;
+  gap: 0.6rem;
+  padding: 0 0.35rem;
 }
 .adm-logo strong {
   display: block;
   font-family: 'Fredoka', sans-serif;
-  font-size: 1.32rem;
+  font-size: 1.3rem;
   line-height: 1.1;
 }
 .adm-logo span {
-  font-size: 0.76rem;
+  font-size: 0.75rem;
   font-weight: 600;
   color: #1884D8;
 }
@@ -53,17 +83,17 @@
   flex: 1;
   display: flex;
   flex-direction: column;
-  gap: 0.3rem;
+  gap: 0.28rem;
 }
 .adm-menu a {
   display: flex;
   align-items: center;
   gap: 0.65rem;
-  padding: 0.68rem 0.85rem;
+  padding: 0.65rem 0.85rem;
   border-radius: 12px;
   color: #4D607D;
   text-decoration: none;
-  font-size: 0.92rem;
+  font-size: 0.9rem;
   font-weight: 500;
   transition: all 0.14s ease;
 }
@@ -79,20 +109,24 @@
 
 .adm-side-foot {
   display: grid;
-  gap: 0.75rem;
-  padding-top: 1rem;
+  gap: 0.7rem;
+  padding-top: 0.95rem;
   border-top: 1px solid #EAF0F7;
 }
 .adm-user-box {
+  display: grid;
+  gap: 0.12rem;
   padding: 0 0.3rem;
 }
 .adm-user-box strong {
   display: block;
-  font-size: 0.88rem;
+  font-size: 0.86rem;
 }
 .adm-user-box small {
-  font-size: 0.76rem;
+  font-size: 0.74rem;
   color: #64748B;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 .adm-foot-btns {
   display: grid;
@@ -100,35 +134,42 @@
   gap: 0.45rem;
 }
 
-/* ---------- Main Content Area (Comfortable Natural Width) ---------- */
+/* ---------- Main Content Area (Full Balanced Workspace — Zero Lopsided Empty Void) ---------- */
 .adm-content {
-  padding: 1.5rem 1.8rem 2.8rem;
-  max-width: 1080px;
   width: 100%;
+  max-width: 1480px;
+  margin: 0 auto;
+  min-width: 0;
+  padding: 1.45rem clamp(1.15rem, 2.4vw, 2.25rem) 2.8rem;
 }
 
 .adm-page {
   display: grid;
   gap: 1.15rem;
+  min-width: 0;
   animation: page-enter 0.22s ease-out;
 }
 
 .adm-page-head {
   display: flex;
   flex-wrap: wrap;
-  align-items: flex-start;
+  align-items: center;
   justify-content: space-between;
   gap: 1rem;
 }
+.adm-page-head > div:first-child {
+  min-width: 0;
+  flex: 1 1 280px;
+}
 .adm-page-head h1 {
-  margin: 0 0 0.25rem;
-  font-size: 1.55rem;
+  margin: 0 0 0.2rem;
+  font-size: 1.5rem;
 }
 .adm-page-head p {
   margin: 0;
   color: #596C89;
-  font-size: 0.92rem;
-  max-width: 64ch;
+  font-size: 0.9rem;
+  max-width: 68ch;
 }
 
 .adm-welcome {
@@ -136,38 +177,42 @@
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 1.25rem;
-  padding: 1.6rem 1.8rem;
-  border-radius: 22px;
+  gap: 1.15rem;
+  padding: 1.4rem 1.6rem;
+  border-radius: 20px;
   background: linear-gradient(135deg, #FFFFFF 0%, #EAF5FF 100%);
   border: 1px solid #DCEAF8;
-  box-shadow: 0 10px 26px rgba(20, 56, 96, 0.05);
+  box-shadow: 0 8px 24px rgba(20, 56, 96, 0.05);
+}
+.adm-welcome > div:first-child {
+  flex: 1 1 320px;
+  min-width: 0;
 }
 .adm-eyebrow {
   display: inline-block;
-  padding: 0.2rem 0.7rem;
+  padding: 0.2rem 0.68rem;
   border-radius: 99px;
   background: #DCEFFE;
   color: #0E74C8;
-  font-size: 0.76rem;
+  font-size: 0.75rem;
   font-weight: 700;
-  margin-bottom: 0.4rem;
+  margin-bottom: 0.35rem;
 }
 .adm-welcome h1 {
-  margin: 0 0 0.3rem;
-  font-size: 1.6rem;
+  margin: 0 0 0.25rem;
+  font-size: 1.52rem;
 }
 .adm-welcome p {
   margin: 0;
   color: #526684;
-  font-size: 0.92rem;
-  max-width: 58ch;
+  font-size: 0.9rem;
+  max-width: 62ch;
 }
 
 .adm-quick-btns {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.6rem;
+  gap: 0.55rem;
 }
 
 /* Buttons */
@@ -175,22 +220,23 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 0.45rem;
+  gap: 0.42rem;
   min-height: 40px;
-  padding: 0.52rem 1.05rem;
+  padding: 0.5rem 1rem;
   border-radius: 11px;
   border: 1px solid transparent;
   font-family: 'Lexend', sans-serif;
-  font-size: 0.86rem;
+  font-size: 0.85rem;
   font-weight: 600;
   text-decoration: none;
+  white-space: nowrap;
   cursor: pointer;
   transition: all 0.14s ease;
 }
 .adm-btn.is-primary {
   background: #1782DC;
   color: #FFFFFF;
-  box-shadow: 0 3px 10px rgba(23, 130, 220, 0.22);
+  box-shadow: 0 3px 10px rgba(23, 130, 220, 0.2);
 }
 .adm-btn.is-primary:hover {
   background: #126FBE;
@@ -215,27 +261,32 @@
   cursor: pointer;
 }
 
-/* Symmetrical 4-Column KPI Row (4 on desktop, 2x2 on tablet, 1 on mobile — never 3+1!) */
+/* Symmetrical 4-Column KPI Row (4 on desktop, 2x2 on tablet & mobile — never 3+1!) */
 .adm-stats-row {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 1rem;
+  align-items: stretch;
 }
 .adm-stat-card {
   display: flex;
   align-items: center;
-  gap: 1rem;
-  padding: 1.2rem 1.25rem;
+  gap: 0.9rem;
+  padding: 1.1rem 1.15rem;
   background: #FFFFFF;
   border: 1px solid #E4ECF5;
   border-radius: 18px;
   box-shadow: 0 6px 18px rgba(20, 48, 86, 0.04);
+  min-width: 0;
+}
+.adm-stat-card > div:last-child {
+  min-width: 0;
 }
 .adm-stat-icon {
-  width: 48px;
-  height: 48px;
+  width: 46px;
+  height: 46px;
   flex-shrink: 0;
-  border-radius: 14px;
+  border-radius: 13px;
   display: grid;
   place-items: center;
 }
@@ -246,77 +297,93 @@
 
 .adm-stat-card span {
   display: block;
-  font-size: 0.8rem;
+  font-size: 0.78rem;
   color: #62748E;
 }
 .adm-stat-card strong {
   display: block;
-  font-size: 1.55rem;
+  font-size: 1.48rem;
   line-height: 1.2;
 }
 .adm-stat-card small {
-  font-size: 0.75rem;
+  display: block;
+  font-size: 0.74rem;
   color: #798AA3;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
-/* Panels & Overview Grid */
+/* Symmetrical Equal-Height 2-Column Panels (Ringkasan & Pengaturan) */
 .adm-overview-grid {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 1.25rem;
-  align-items: start;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.15rem;
+  align-items: stretch;
 }
 
 .adm-panel {
   background: #FFFFFF;
   border: 1px solid #E3EBF5;
   border-radius: 20px;
-  padding: 1.4rem;
+  padding: 1.3rem;
   box-shadow: 0 6px 20px rgba(20, 48, 86, 0.04);
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
 }
 .adm-panel h2 {
   margin: 0;
-  font-size: 1.1rem;
+  font-size: 1.08rem;
 }
 .adm-panel-head {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 0.75rem;
-  margin-bottom: 1.1rem;
+  margin-bottom: 1rem;
 }
 .adm-link {
-  font-size: 0.85rem;
+  font-size: 0.84rem;
   font-weight: 600;
   color: #1782DC;
   text-decoration: none;
+  white-space: nowrap;
 }
 
 .adm-compact-list {
   display: grid;
-  gap: 0.75rem;
+  gap: 0.7rem;
 }
 .adm-compact-row {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 0.85rem;
-  padding: 0.8rem 0.95rem;
+  gap: 0.8rem;
+  padding: 0.78rem 0.95rem;
   border-radius: 14px;
   background: #F8FAFD;
   border: 1px solid #EBF1F8;
+  min-width: 0;
+}
+.adm-compact-row > div:first-child {
+  min-width: 0;
+  flex: 1;
 }
 .adm-compact-row strong {
   display: block;
-  font-size: 0.94rem;
-  margin-top: 0.2rem;
+  font-size: 0.92rem;
+  margin-top: 0.18rem;
 }
 .adm-compact-row small {
+  display: block;
   color: #64748B;
-  font-size: 0.78rem;
+  font-size: 0.77rem;
 }
 .adm-grow {
   flex: 1;
+  min-width: 0;
 }
 
 .adm-pill {
@@ -325,48 +392,53 @@
   border-radius: 99px;
   background: #E8EFF8;
   color: #324766;
-  font-size: 0.74rem;
+  font-size: 0.73rem;
   font-weight: 600;
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 .adm-status-dot {
   font-size: 0.78rem;
   font-weight: 600;
   color: #94A3B8;
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 .adm-status-dot.is-live {
   color: #15803D;
 }
 
-/* Filter Bar & Module Cards */
+/* Filter Bar & Balanced 2-Column Module / Platform Card Grid (No 3+1 Orphans!) */
 .adm-filter-bar {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 0.85rem;
+  gap: 0.8rem;
 }
 .adm-search {
-  flex: 1 1 240px;
-  max-width: 360px;
-  padding: 0.65rem 1rem;
+  flex: 1 1 250px;
+  max-width: 380px;
+  padding: 0.62rem 0.95rem;
   border-radius: 12px;
   border: 1px solid #D7E2F0;
   background: #FFFFFF;
-  font-size: 0.9rem;
+  font-size: 0.88rem;
 }
 .adm-chip-group {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.45rem;
+  gap: 0.42rem;
 }
 .adm-choice-chip {
-  padding: 0.45rem 0.88rem;
+  padding: 0.44rem 0.85rem;
   border-radius: 99px;
   border: 1px solid #DAE4F0;
   background: #FFFFFF;
-  font-size: 0.82rem;
+  font-size: 0.8rem;
   font-weight: 600;
   color: #4D607D;
+  white-space: nowrap;
   cursor: pointer;
 }
 .adm-choice-chip.is-on {
@@ -375,33 +447,36 @@
   color: #FFFFFF;
 }
 
-/* Natural card grid — align-items: start so cards take only the height their content needs */
 .adm-cards-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-  gap: 1rem;
-  align-items: start;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.1rem;
+  align-items: stretch;
 }
 .adm-mod-card {
   background: #FFFFFF;
   border: 1px solid #E3EBF5;
   border-radius: 18px;
-  padding: 1.1rem 1.2rem;
+  padding: 1.2rem 1.3rem;
   box-shadow: 0 4px 14px rgba(20, 48, 86, 0.04);
-  display: grid;
-  gap: 0.55rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  height: 100%;
+  min-width: 0;
 }
 .adm-mod-top {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 0.5rem;
 }
 .adm-toggle-pill {
   padding: 0.22rem 0.7rem;
   border-radius: 99px;
   border: 1px solid #E2E8F0;
   background: #F8FAFC;
-  font-size: 0.76rem;
+  font-size: 0.75rem;
   font-weight: 600;
   color: #64748B;
   cursor: pointer;
@@ -424,42 +499,48 @@
 .adm-mod-meta {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.65rem;
-  padding-top: 0.45rem;
+  gap: 0.6rem;
+  padding-top: 0.55rem;
   border-top: 1px solid #EFF4FA;
   font-size: 0.78rem;
   color: #526581;
 }
 .adm-url-code {
-  padding: 0.4rem 0.65rem;
+  padding: 0.42rem 0.68rem;
   border-radius: 8px;
   background: #F3F7FC;
   font-size: 0.78rem;
   color: #334155;
-  word-break: break-all;
+  overflow-wrap: anywhere;
 }
 .adm-mod-actions {
+  margin-top: auto;
   display: flex;
   flex-wrap: wrap;
   gap: 0.5rem;
-  padding-top: 0.35rem;
+  padding-top: 0.4rem;
 }
 
-/* 3-Step Guided Wizard Form */
+/* 3-Step Guided Wizard Form & Settings Forms */
 .adm-wizard {
-  display: grid;
-  gap: 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.1rem;
+}
+.adm-overview-grid .adm-wizard > .adm-btn {
+  margin-top: auto;
+  align-self: flex-start;
 }
 .adm-step-block {
-  padding: 1.15rem 1.25rem;
+  padding: 1.1rem 1.2rem;
   border-radius: 16px;
   background: #F8FAFE;
   border: 1px solid #E7EFF8;
   display: grid;
-  gap: 0.95rem;
+  gap: 0.9rem;
 }
 .adm-step-num {
-  font-size: 0.8rem;
+  font-size: 0.78rem;
   font-weight: 700;
   color: #1782DC;
   text-transform: uppercase;
@@ -467,15 +548,16 @@
 }
 .adm-grid-2 {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 0.9rem;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.85rem;
 }
 .adm-input {
   display: grid;
-  gap: 0.38rem;
+  gap: 0.36rem;
+  min-width: 0;
 }
 .adm-input > span {
-  font-size: 0.85rem;
+  font-size: 0.84rem;
   font-weight: 600;
   color: #2D3F5B;
 }
@@ -484,7 +566,8 @@
 .adm-input textarea,
 .adm-mat-line input {
   width: 100%;
-  padding: 0.68rem 0.9rem;
+  min-width: 0;
+  padding: 0.66rem 0.88rem;
   border-radius: 11px;
   border: 1px solid #D4DFEE;
   background: #FFFFFF;
@@ -503,20 +586,22 @@
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 0.75rem;
+  align-items: stretch;
 }
 .adm-radio-card {
-  padding: 0.9rem 1rem;
+  padding: 0.88rem 0.95rem;
   border-radius: 14px;
   border: 1.5px solid #DCE6F2;
   background: #FFFFFF;
   text-align: left;
-  display: grid;
+  display: flex;
+  flex-direction: column;
   gap: 0.25rem;
   cursor: pointer;
   transition: all 0.14s ease;
 }
 .adm-radio-card strong {
-  font-size: 0.92rem;
+  font-size: 0.9rem;
 }
 .adm-radio-card small {
   font-size: 0.78rem;
@@ -541,6 +626,7 @@
 .adm-del-btn {
   width: 38px;
   height: 38px;
+  flex-shrink: 0;
   border-radius: 10px;
   border: 1px solid #FBCFE8;
   background: #FFF1F3;
@@ -556,7 +642,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 1rem;
-  padding-top: 0.5rem;
+  padding-top: 0.35rem;
 }
 .adm-switch-label {
   display: inline-flex;
@@ -570,6 +656,7 @@
 /* Student Table & Progress Bars */
 .adm-table-wrap {
   overflow-x: auto;
+  width: 100%;
 }
 .adm-table {
   width: 100%;
@@ -578,20 +665,22 @@
 }
 .adm-table th,
 .adm-table td {
-  padding: 0.85rem 0.75rem;
+  padding: 0.82rem 0.72rem;
   text-align: left;
   border-bottom: 1px solid #EDF2F8;
 }
 .adm-table th {
-  font-size: 0.78rem;
+  font-size: 0.76rem;
   text-transform: uppercase;
   letter-spacing: 0.03em;
   color: #64748B;
+  white-space: nowrap;
 }
 .adm-student-cell {
   display: flex;
   align-items: center;
   gap: 0.7rem;
+  min-width: 0;
 }
 .adm-student-cell strong {
   display: block;
@@ -605,7 +694,7 @@
   display: flex;
   align-items: center;
   gap: 0.5rem;
-  min-width: 110px;
+  min-width: 105px;
 }
 .adm-scorebar-track {
   flex: 1;
@@ -625,10 +714,14 @@
 
 .adm-backup-bar {
   display: flex;
+  flex-direction: row;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 1rem;
+}
+.adm-backup-bar > div:first-child {
+  flex: 1 1 300px;
 }
 .adm-backup-bar p {
   margin: 0.25rem 0 0;
@@ -646,50 +739,232 @@
   font-weight: 500;
 }
 
-/* Mobile & Tablet Responsive Admin */
+/* ==========================================================================
+   MOBILE & TABLET RESPONSIVE ADMIN (Compact Header + 5-Tab Bottom Dock)
+   ========================================================================== */
 @media (max-width: 1120px) {
   .adm-stats-row {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
-@media (max-width: 940px) {
+@media (max-width: 900px) {
   .adm-layout {
     grid-template-columns: 1fr;
   }
+
+  /* Sleek 56px Sticky Topbar on Mobile */
   .adm-sidebar {
-    position: static;
+    position: sticky;
+    top: 0;
+    z-index: 45;
     height: auto;
     border-right: 0;
     border-bottom: 1px solid #E3EAF4;
-    gap: 0.9rem;
-    padding: 1rem;
+    padding: 0.6rem 0.95rem;
+    background: rgba(255, 255, 255, 0.96);
+    backdrop-filter: blur(12px);
   }
-  .adm-menu {
-    flex-direction: row;
-    flex-wrap: wrap;
+  .adm-logo {
+    padding: 0;
   }
+  .adm-menu,
   .adm-side-foot {
-    flex-direction: row;
-    display: flex;
-    flex-wrap: wrap;
+    display: none;
+  }
+  .adm-mobile-actions {
+    display: inline-flex;
     align-items: center;
-    justify-content: space-between;
+    gap: 0.38rem;
   }
+
+  /* Fixed 5-Tab Mobile Bottom Navigation Dock (All 5 menus visible at once!) */
+  .adm-bottomnav {
+    position: fixed;
+    left: 10px;
+    right: 10px;
+    bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+    z-index: 50;
+    max-width: 460px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 0.2rem;
+    padding: 0.36rem 0.45rem;
+    background: rgba(255, 255, 255, 0.97);
+    backdrop-filter: blur(14px);
+    border: 1px solid #DCE6F3;
+    border-radius: 999px;
+    box-shadow: 0 12px 30px rgba(15, 38, 72, 0.14);
+  }
+  .adm-bottomnav a {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.12rem;
+    padding: 0.34rem 0.1rem;
+    border-radius: 999px;
+    text-decoration: none;
+    font-size: 0.67rem;
+    font-weight: 600;
+    color: #64748B;
+    transition: all 0.14s ease;
+  }
+  .adm-bottomnav a.active {
+    background: #E6F3FF;
+    color: #0F7AD0;
+  }
+
   .adm-content {
-    padding: 1.2rem 1rem 2.5rem;
+    padding: 1rem 0.9rem 5.8rem;
   }
+
   .adm-overview-grid,
   .adm-cards-grid,
   .adm-radio-cards,
-  .adm-grid-2,
-  .adm-mat-line {
+  .adm-grid-2 {
     grid-template-columns: 1fr;
+  }
+  .adm-search {
+    max-width: none;
+    width: 100%;
+  }
+  .adm-filter-bar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .adm-filter-bar .adm-chip-group {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    padding-bottom: 2px;
+  }
+  .adm-filter-bar .adm-chip-group::-webkit-scrollbar {
+    display: none;
   }
 }
 
-@media (max-width: 540px) {
+@media (max-width: 680px) {
+  .adm-welcome,
+  .adm-panel,
+  .adm-mod-card {
+    padding: 1rem;
+    border-radius: 16px;
+  }
+  .adm-welcome h1,
+  .adm-page-head h1 {
+    font-size: 1.26rem;
+  }
+  .adm-page-head,
+  .adm-welcome,
+  .adm-backup-bar,
+  .adm-wizard-foot {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.85rem;
+  }
+  .adm-page-head > div:first-child,
+  .adm-welcome > div:first-child,
+  .adm-backup-bar > div:first-child {
+    flex: none;
+  }
+  .adm-quick-btns {
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
+    gap: 0.5rem;
+  }
+  .adm-mod-actions .adm-btn,
+  .adm-overview-grid .adm-wizard > .adm-btn {
+    flex: 1 1 auto;
+    width: auto;
+  }
+  .adm-overview-grid .adm-wizard > .adm-btn {
+    width: 100%;
+  }
+
+  /* Crisp 2x2 KPI Grid on Mobile */
   .adm-stats-row {
-    grid-template-columns: 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.6rem;
+  }
+  .adm-stat-card {
+    padding: 0.8rem 0.85rem;
+    gap: 0.6rem;
+    border-radius: 15px;
+  }
+  .adm-stat-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+  }
+  .adm-stat-card strong {
+    font-size: 1.2rem;
+  }
+  .adm-stat-card small {
+    font-size: 0.68rem;
+  }
+
+  /* Material Attachment Lines Stacked Cleanly on Mobile */
+  .adm-mat-line {
+    grid-template-columns: 1fr auto;
+    padding: 0.65rem;
+    border-radius: 12px;
+    background: #FFFFFF;
+    border: 1px solid #E5EDF6;
+  }
+  .adm-mat-line input:first-child {
+    grid-column: 1 / -1;
+  }
+
+  /* Responsive Card-Style Student Table on Mobile Phones */
+  .adm-table thead {
+    display: none;
+  }
+  .adm-table,
+  .adm-table tbody,
+  .adm-table tr,
+  .adm-table td {
+    display: block;
+    width: 100%;
+  }
+  .adm-table tr {
+    position: relative;
+    padding: 0.9rem;
+    margin-bottom: 0.75rem;
+    border: 1px solid #E5EDF6;
+    border-radius: 16px;
+    background: #F9FBFE;
+  }
+  .adm-table tr:last-child {
+    margin-bottom: 0;
+  }
+  .adm-table td {
+    padding: 0.34rem 0;
+    border-bottom: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+  }
+  .adm-table td.is-primary-cell {
+    padding-bottom: 0.6rem;
+    margin-bottom: 0.35rem;
+    border-bottom: 1px solid #E7EFF8;
+    padding-right: 2.6rem;
+  }
+  .adm-table td[data-label]::before {
+    content: attr(data-label);
+    font-size: 0.76rem;
+    font-weight: 600;
+    color: #64748B;
+  }
+  .adm-table td.is-action-cell {
+    position: absolute;
+    top: 0.75rem;
+    right: 0.75rem;
+    width: auto;
+    padding: 0;
   }
 }

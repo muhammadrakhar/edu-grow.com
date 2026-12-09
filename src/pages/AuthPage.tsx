@@ -3,7 +3,7 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { Mascot } from '../components/Mascot';
 import { AvatarArt, AVATAR_LIST } from '../components/ArtBadges';
 import { Icon } from '../components/Icon';
-import { loginAdmin, loginUser, registerUser } from '../lib/auth';
+import { loginAdminAsync, loginUserAsync, registerUserAsync } from '../lib/auth';
 import type { AgeGroup } from '../lib/store';
 import { chime, speak } from '../lib/voice';
 
@@ -46,20 +46,20 @@ export default function AuthPage() {
     setErr('');
   };
 
-  const handleUserLogin = (e: React.FormEvent) => {
+  const handleUserLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     setErr('');
-    const res = loginUser(uIdent, uPin);
+    const res = await loginUserAsync(uIdent, uPin);
     if (!res.ok) return setErr(res.error);
     chime('good');
     speak(`Selamat datang kembali, ${res.user.name}! Ayo kita mulai belajar!`);
     nav(nextPath.startsWith('/admin') ? '/' : nextPath, { replace: true });
   };
 
-  const handleUserRegister = (e: React.FormEvent) => {
+  const handleUserRegister = async (e: React.FormEvent) => {
     e.preventDefault();
     setErr('');
-    const res = registerUser({
+    const res = await registerUserAsync({
       name: rName,
       username: rUser,
       password: rPin,
@@ -73,10 +73,10 @@ export default function AuthPage() {
     nav(nextPath.startsWith('/admin') ? '/' : nextPath, { replace: true });
   };
 
-  const handleAdminLogin = (e: React.FormEvent) => {
+  const handleAdminLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     setErr('');
-    const res = loginAdmin(aEmail, aPass);
+    const res = await loginAdminAsync(aEmail, aPass);
     if (!res.ok) return setErr(res.error);
     nav(nextPath.startsWith('/admin') ? nextPath : '/admin', { replace: true });
   };
