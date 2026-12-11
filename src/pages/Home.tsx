@@ -254,12 +254,13 @@ export default function Home() {
         {/* LEFT MAIN COLUMN: Seamless Painterly Grand Mosque Courtyard & Proportionate Garden Trail */}
         <section className="scenic-park" aria-label="Peta Taman Belajar Islami">
           <div className="scenic-sky">
-            <svg className="scenic-sky-svg" viewBox="0 0 860 250" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+            {/* Natural aspect-ratio SVG (width: 100%; height: auto) — ZERO top or side clipping ever! */}
+            <svg className="scenic-sky-svg" viewBox="0 0 860 292" aria-hidden="true">
               <defs>
                 <linearGradient id="home-sky-grad" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor="#7CCBFF" />
-                  <stop offset="58%" stopColor="#CBEFFF" />
-                  <stop offset="100%" stopColor="#FFF6D6" />
+                  <stop offset="0%" stopColor="#74C6FF" />
+                  <stop offset="56%" stopColor="#C8EEFF" />
+                  <stop offset="100%" stopColor="#FFF7D9" />
                 </linearGradient>
                 <linearGradient id="main-dome-gold" x1="0" y1="0" x2="1" y2="1">
                   <stop offset="0%" stopColor="#FFF08A" />
@@ -276,40 +277,40 @@ export default function Home() {
                 </linearGradient>
               </defs>
 
-              {/* Sky Backdrop & Warm Morning Sun Halo */}
-              <rect width="860" height="250" fill="url(#home-sky-grad)" />
-              <circle cx="430" cy="142" r="126" fill="#FFF9C4" opacity="0.48" />
-              <circle cx="430" cy="142" r="88" fill="#FDE68A" opacity="0.35" />
+              {/* Sky Backdrop & Warm Morning Sun Halo with Generous Headroom */}
+              <rect width="860" height="292" fill="url(#home-sky-grad)" />
+              <circle cx="430" cy="166" r="132" fill="#FFF9C4" opacity="0.5" />
+              <circle cx="430" cy="166" r="92" fill="#FDE68A" opacity="0.36" />
 
-              {/* Twinkling Golden Islamic Stars & Soft Clouds */}
-              <g fill="#FBBF24" opacity="0.8">
-                <path d="M168 34l1.8 4.4 4.4 1.8-4.4 1.8-1.8 4.4-1.8-4.4-4.4-1.8 4.4-1.8z" />
-                <path d="M694 28l1.8 4.4 4.4 1.8-4.4 1.8-1.8 4.4-1.8-4.4-4.4-1.8 4.4-1.8z" />
+              {/* Twinkling Golden Islamic Stars, Doves & Fluffy Clouds */}
+              <g fill="#FBBF24" opacity="0.88">
+                <path d="M204 42l2 4.8 4.8 2-4.8 2-2 4.8-2-4.8-4.8-2 4.8-2z" />
+                <path d="M658 38l2 4.8 4.8 2-4.8 2-2 4.8-2-4.8-4.8-2 4.8-2z" />
               </g>
-              <g className="cloud-drift" fill="#FFFFFF" opacity="0.92">
-                <path d="M48 72h96a18 18 0 0 0 0-36 26 26 0 0 0-50-9 21 21 0 0 0-46 45z" />
-                <path d="M680 64h90a16 16 0 0 0 0-32 24 24 0 0 0-46-8 19 19 0 0 0-44 40z" />
+              <g className="cloud-drift" fill="#FFFFFF" opacity="0.94">
+                <path d="M62 72h88a16 16 0 0 0 0-32 23 23 0 0 0-45-8 19 19 0 0 0-43 40z" />
+                <path d="M694 66h84a15 15 0 0 0 0-30 22 22 0 0 0-42-7 18 18 0 0 0-42 37z" />
               </g>
-              <g className="cloud-drift" stroke="#FFFFFF" strokeWidth="2.2" fill="none" strokeLinecap="round" opacity="0.88">
-                <path d="M236 58q6-7 12 0q6-7 12 0" />
-                <path d="M604 48q5-6 10 0q5-6 10 0" />
+              <g className="cloud-drift" stroke="#FFFFFF" strokeWidth="2.2" fill="none" strokeLinecap="round" opacity="0.9">
+                <path d="M245 68q6-7 12 0q6-7 12 0" />
+                <path d="M598 58q5-6 10 0q5-6 10 0" />
               </g>
 
-              {/* Soft Distant Garden Hills (Natural Depth Layering) */}
-              <path d="M0 198Q160 156 340 186T700 180Q790 172 860 190V250H0Z" fill="#8CD97E" opacity="0.7" />
-              <path d="M0 210Q220 176 430 192T860 196V250H0Z" fill="#68C759" />
+              {/* Soft Distant Garden Hills */}
+              <path d="M0 224Q160 184 340 212T700 206Q790 198 860 214V292H0Z" fill="#8CD97E" opacity="0.72" />
+              <path d="M0 236Q220 204 430 218T860 222V292H0Z" fill="#68C759" />
 
-              {/* Ornate Storybook Grand Mosque Complex (Ivory Marble, Ribbed Golden Dome & Turquoise Side Domes) */}
-              <g transform="translate(245 28)">
-                {/* Left & Right Slender Multi-Tier Minarets */}
+              {/* Ornate Storybook Grand Mosque Complex — Full Dome & Crescent Finials Unclipped! */}
+              <g transform="translate(245 50)">
+                {/* Twin Slender Multi-Tier Minarets */}
                 <g>
                   <rect x="18" y="54" width="20" height="118" rx="4" fill="url(#marble-wall)" stroke="#F3CBB2" strokeWidth="1.2" />
                   <rect x="14" y="80" width="28" height="6" rx="3" fill="#F4A28C" />
                   <rect x="15" y="114" width="26" height="5" rx="2.5" fill="#F4A28C" />
                   <rect x="24" y="90" width="8" height="15" rx="4" fill="#38BDF8" />
                   <path d="M16 56c0-12 5-20 12-25 7 5 12 13 12 25z" fill="url(#side-dome-teal)" />
-                  <line x1="28" y1="23" x2="28" y2="31" stroke="#D97706" strokeWidth="2" />
-                  <circle cx="28" cy="22" r="2.2" fill="#F59E00" />
+                  <line x1="28" y1="22" x2="28" y2="31" stroke="#D97706" strokeWidth="2" />
+                  <circle cx="28" cy="20" r="2.4" fill="#F59E00" />
                 </g>
                 <g>
                   <rect x="332" y="54" width="20" height="118" rx="4" fill="url(#marble-wall)" stroke="#F3CBB2" strokeWidth="1.2" />
@@ -317,8 +318,8 @@ export default function Home() {
                   <rect x="329" y="114" width="26" height="5" rx="2.5" fill="#F4A28C" />
                   <rect x="338" y="90" width="8" height="15" rx="4" fill="#38BDF8" />
                   <path d="M330 56c0-12 5-20 12-25 7 5 12 13 12 25z" fill="url(#side-dome-teal)" />
-                  <line x1="342" y1="23" x2="342" y2="31" stroke="#D97706" strokeWidth="2" />
-                  <circle cx="342" cy="22" r="2.2" fill="#F59E00" />
+                  <line x1="342" y1="22" x2="342" y2="31" stroke="#D97706" strokeWidth="2" />
+                  <circle cx="342" cy="20" r="2.4" fill="#F59E00" />
                 </g>
 
                 {/* Turquoise Side Domes */}
@@ -335,8 +336,8 @@ export default function Home() {
                 <path d="M120 102c0-36 27-59 65-70 38 11 65 34 65 70z" fill="url(#main-dome-gold)" />
                 <path d="M156 100c3-28 13-48 29-62M214 100c-3-28-13-48-29-62" stroke="#F59E0B" strokeWidth="1.6" fill="none" opacity="0.45" />
                 <path d="M140 88c9-22 22-37 44-47" stroke="#FFFBEB" strokeWidth="5.5" strokeLinecap="round" fill="none" opacity="0.85" />
-                <line x1="185" y1="16" x2="185" y2="32" stroke="#B45309" strokeWidth="3" />
-                <path d="M185 4a8.5 8.5 0 1 0 7.5 12A6.8 6.8 0 1 1 185 4z" fill="#F59E0B" />
+                <line x1="185" y1="15" x2="185" y2="32" stroke="#B45309" strokeWidth="3" />
+                <path d="M185 2a9 9 0 1 0 8 12.6A7.2 7.2 0 1 1 185 2z" fill="#F59E0B" />
 
                 {/* Sanctuary Ivory & Rose-Sandstone Arcade Facade */}
                 <rect x="44" y="110" width="282" height="64" rx="6" fill="url(#marble-wall)" stroke="#F3CBB2" strokeWidth="1.5" />
@@ -354,7 +355,7 @@ export default function Home() {
                   </g>
                 ))}
 
-                {/* Soft Botanical Courtyard Hedges Grounding the Mosque Base Naturally */}
+                {/* Botanical Courtyard Hedges Grounding the Mosque Base */}
                 <g fill="#3DA334">
                   <circle cx="52" cy="172" r="13" />
                   <circle cx="74" cy="174" r="11" />
@@ -365,133 +366,133 @@ export default function Home() {
                 </g>
               </g>
 
-              {/* Framing Lush Multi-Puff Courtyard Trees Left & Right */}
-              <g>
-                <path d="M84 152h18l4 56H80z" fill="#7C4D2B" />
-                <circle cx="58" cy="138" r="28" fill="#2E8B28" />
-                <circle cx="122" cy="142" r="25" fill="#2E8B28" />
-                <circle cx="90" cy="116" r="36" fill="#46B83D" />
-                <circle cx="78" cy="106" r="20" fill="#70DC64" opacity="0.65" />
-
-                <path d="M758 150h18l4 58h-26z" fill="#7C4D2B" />
-                <circle cx="734" cy="140" r="26" fill="#2E8B28" />
-                <circle cx="798" cy="138" r="28" fill="#2E8B28" />
-                <circle cx="766" cy="114" r="37" fill="#46B83D" />
-                <circle cx="754" cy="104" r="20" fill="#70DC64" opacity="0.65" />
+              {/* Framing Lush Multi-Puff Courtyard Trees — Comfortably Inside Frame (Zero Edge Clipping!) */}
+              <g transform="translate(115 18)">
+                <ellipse cx="0" cy="216" rx="34" ry="8" fill="#2A7A22" opacity="0.28" />
+                <path d="M-9 152h18l4 62h-26z" fill="#7C4D2B" />
+                <circle cx="-26" cy="142" r="26" fill="#2E8B28" />
+                <circle cx="26" cy="144" r="24" fill="#2E8B28" />
+                <circle cx="0" cy="120" r="34" fill="#46B83D" />
+                <circle cx="-10" cy="110" r="18" fill="#70DC64" opacity="0.68" />
               </g>
 
-              {/* Seamless Foreground Meadow Hill + Tapering Perspective Walkway from Mosque Gate! */}
-              <path d="M0 202Q215 186 430 196T860 196V252H0Z" fill="#52BF43" />
-              {/* Perspective Pathway Emerging Smoothly from the Mosque Gate into the Turf Below */}
-              <path d="M404 198h52l26 54H378z" fill="#8C6A48" />
-              <path d="M410 198h40l21 54h-82z" fill="#C4A482" />
+              <g transform="translate(745 18)">
+                <ellipse cx="0" cy="216" rx="34" ry="8" fill="#2A7A22" opacity="0.28" />
+                <path d="M-9 152h18l4 62h-26z" fill="#7C4D2B" />
+                <circle cx="-26" cy="144" r="24" fill="#2E8B28" />
+                <circle cx="26" cy="142" r="26" fill="#2E8B28" />
+                <circle cx="0" cy="120" r="34" fill="#46B83D" />
+                <circle cx="-10" cy="110" r="18" fill="#70DC64" opacity="0.68" />
+              </g>
+
+              {/* Seamless Foreground Meadow Hill (Matches #52BF43 top of .scenic-turf) */}
+              <path d="M0 228Q215 212 430 222T860 226V293H0Z" fill="#52BF43" />
+
+              {/* Smooth Curved Perspective Walkway Joining Exact x=382..478 (outer) & x=390..470 (inner) at y=292! */}
+              <path d="M402 222 H458 C464 248, 478 268, 478 293 H382 C382 268, 396 248, 402 222 Z" fill="#7C5D3F" />
+              <path d="M408 222 H452 C457 248, 470 268, 470 293 H390 C390 268, 403 248, 408 222 Z" fill="#C4A482" />
+              <line x1="430" y1="234" x2="430" y2="292" stroke="#DFC5A7" strokeWidth="4.5" strokeDasharray="10 14" strokeLinecap="round" />
             </svg>
 
-            {/* Kak Zidan & Kak Aisyah Grounded Naturally on Left & Right Meadow Knolls Flanking the Plaza! */}
+            {/* Kak Zidan & Kak Aisyah Grounded Naturally on Left & Right Meadow Knolls Flanking the Plaza */}
             <div className="park-mascot-entry is-flanking">
               <div className="mascot-knoll">
-                <Mascot character="zidan" mood="cheer" talking={v.speaking} size={92} />
+                <Mascot character="zidan" mood="cheer" talking={v.speaking} size={90} />
               </div>
               <div className="mascot-knoll">
-                <Mascot character="aisyah" mood="happy" talking={v.speaking} size={88} />
+                <Mascot character="aisyah" mood="happy" talking={v.speaking} size={86} />
               </div>
             </div>
           </div>
 
           <div className="scenic-turf">
-            {/* IMPORTANT: preserveAspectRatio="xMidYMid slice" prevents ANY bush/flower/lantern pancake distortion! */}
-            <svg className="winding-road-svg" viewBox="0 0 800 640" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-              {/* Subtle Rolling Grass Light Contours */}
-              <ellipse cx="400" cy="140" rx="360" ry="95" fill="#5ECA4E" opacity="0.45" />
-              <ellipse cx="380" cy="460" rx="390" ry="110" fill="#3B9C2F" opacity="0.35" />
-
-              {/* Winding 3D Beveled Sandstone & Earth Garden Trail (Connects seamlessly with top x=400!) */}
+            {/* LAYER 1: Seamless Road SVG in exact same 0..860 X-space (x=382..478 outer, x=390..470 inner at y=0 = ZERO SEAM!) */}
+            <svg className="winding-road-svg" viewBox="0 0 860 640" preserveAspectRatio="none" aria-hidden="true">
               <path
-                d="M400 -10 C 400 75, 255 105, 265 185 C 275 268, 535 282, 525 362 C 515 442, 265 462, 275 540 C 284 598, 395 615, 400 655"
+                d="M430 -2 L430 14 C 430 84, 280 112, 290 188 C 300 268, 570 282, 560 362 C 550 442, 285 462, 295 540 C 304 598, 425 616, 430 646"
                 fill="none"
                 stroke="#7C5D3F"
-                strokeWidth="104"
-                strokeLinecap="round"
+                strokeWidth="96"
+                strokeLinecap="butt"
               />
               <path
-                d="M400 -10 C 400 75, 255 105, 265 185 C 275 268, 535 282, 525 362 C 515 442, 265 462, 275 540 C 284 598, 395 615, 400 655"
+                d="M430 -2 L430 14 C 430 84, 280 112, 290 188 C 300 268, 570 282, 560 362 C 550 442, 285 462, 295 540 C 304 598, 425 616, 430 646"
                 fill="none"
                 stroke="#C4A482"
-                strokeWidth="86"
-                strokeLinecap="round"
+                strokeWidth="80"
+                strokeLinecap="butt"
               />
               <path
-                d="M400 -10 C 400 75, 255 105, 265 185 C 275 268, 535 282, 525 362 C 515 442, 265 462, 275 540 C 284 598, 395 615, 400 655"
+                d="M430 6 C 430 84, 280 112, 290 188 C 300 268, 570 282, 560 362 C 550 442, 285 462, 295 540 C 304 598, 425 616, 430 642"
                 fill="none"
                 stroke="#DFC5A7"
                 strokeWidth="4.5"
                 strokeDasharray="12 18"
                 strokeLinecap="round"
               />
+            </svg>
 
-              {/* Proportionate Multi-Puff Flowering Garden Shrubs (100% Round & Natural!) */}
-              <g transform="translate(118 165)">
-                <ellipse cx="0" cy="18" rx="44" ry="11" fill="#256F1E" opacity="0.28" />
+            {/* LAYER 2: Non-Distorted Botanical Garden Shrubs, Flowers & Fanous Lanterns (100% 1:1 Round Proportions!) */}
+            <svg className="garden-props-svg" viewBox="0 0 860 640" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+              <g transform="translate(124 165)">
+                <ellipse cx="0" cy="18" rx="42" ry="10" fill="#256F1E" opacity="0.26" />
+                <circle cx="-19" cy="4" r="19" fill="#2F8E26" />
+                <circle cx="20" cy="5" r="18" fill="#2F8E26" />
+                <circle cx="0" cy="-4" r="24" fill="#4CD03E" />
+                <circle cx="-6" cy="-11" r="12" fill="#82EF75" opacity="0.6" />
+                <circle cx="-15" cy="4" r="3.8" fill="#FF7597" />
+                <circle cx="13" cy="-2" r="3.8" fill="#FFE066" />
+                <circle cx="3" cy="8" r="3.4" fill="#FFFFFF" />
+              </g>
+
+              <g transform="translate(730 235)">
+                <ellipse cx="0" cy="18" rx="44" ry="10" fill="#256F1E" opacity="0.26" />
                 <circle cx="-20" cy="4" r="20" fill="#2F8E26" />
-                <circle cx="22" cy="5" r="19" fill="#2F8E26" />
-                <circle cx="0" cy="-4" r="25" fill="#4CD03E" />
-                <circle cx="-6" cy="-11" r="13" fill="#82EF75" opacity="0.6" />
-                <circle cx="-16" cy="4" r="4" fill="#FF7597" />
-                <circle cx="14" cy="-2" r="4" fill="#FFE066" />
-                <circle cx="3" cy="9" r="3.5" fill="#FFFFFF" />
+                <circle cx="20" cy="5" r="19" fill="#2F8E26" />
+                <circle cx="0" cy="-5" r="25" fill="#4CD03E" />
+                <circle cx="-7" cy="-12" r="13" fill="#82EF75" opacity="0.6" />
+                <circle cx="-12" cy="3" r="3.8" fill="#FFE066" />
+                <circle cx="15" cy="2" r="3.8" fill="#FF7597" />
               </g>
 
-              <g transform="translate(676 235)">
-                <ellipse cx="0" cy="18" rx="46" ry="11" fill="#256F1E" opacity="0.28" />
-                <circle cx="-22" cy="4" r="21" fill="#2F8E26" />
-                <circle cx="22" cy="5" r="20" fill="#2F8E26" />
-                <circle cx="0" cy="-5" r="26" fill="#4CD03E" />
-                <circle cx="-7" cy="-12" r="14" fill="#82EF75" opacity="0.6" />
-                <circle cx="-12" cy="3" r="4" fill="#FFE066" />
-                <circle cx="16" cy="2" r="4" fill="#FF7597" />
+              <g transform="translate(132 470)">
+                <ellipse cx="0" cy="18" rx="42" ry="10" fill="#256F1E" opacity="0.26" />
+                <circle cx="-19" cy="4" r="19" fill="#2F8E26" />
+                <circle cx="20" cy="5" r="18" fill="#2F8E26" />
+                <circle cx="0" cy="-4" r="24" fill="#4CD03E" />
+                <circle cx="-13" cy="2" r="3.8" fill="#FFF3BF" />
+                <circle cx="13" cy="4" r="3.8" fill="#FF7597" />
               </g>
 
-              <g transform="translate(126 470)">
-                <ellipse cx="0" cy="18" rx="44" ry="11" fill="#256F1E" opacity="0.28" />
-                <circle cx="-20" cy="4" r="20" fill="#2F8E26" />
-                <circle cx="21" cy="5" r="19" fill="#2F8E26" />
-                <circle cx="0" cy="-4" r="25" fill="#4CD03E" />
-                <circle cx="-14" cy="2" r="4" fill="#FFF3BF" />
-                <circle cx="14" cy="4" r="4" fill="#FF7597" />
+              <g transform="translate(720 535)">
+                <ellipse cx="0" cy="16" rx="38" ry="9.5" fill="#256F1E" opacity="0.26" />
+                <circle cx="-17" cy="3" r="17" fill="#2F8E26" />
+                <circle cx="17" cy="4" r="16" fill="#2F8E26" />
+                <circle cx="0" cy="-4" r="21" fill="#4CD03E" />
+                <circle cx="-10" cy="3" r="3.6" fill="#FF7597" />
+                <circle cx="10" cy="-2" r="3.6" fill="#FFE066" />
               </g>
 
-              <g transform="translate(664 535)">
-                <ellipse cx="0" cy="16" rx="40" ry="10" fill="#256F1E" opacity="0.28" />
-                <circle cx="-18" cy="3" r="18" fill="#2F8E26" />
-                <circle cx="18" cy="4" r="17" fill="#2F8E26" />
-                <circle cx="0" cy="-4" r="22" fill="#4CD03E" />
-                <circle cx="-10" cy="3" r="3.8" fill="#FF7597" />
-                <circle cx="11" cy="-2" r="3.8" fill="#FFE066" />
-              </g>
-
-              {/* Glowing Islamic Garden Fanous Lamp Posts along the Courtyard Path! */}
-              <g transform="translate(612 96)">
-                <ellipse cx="0" cy="56" rx="14" ry="4.5" fill="#256F1E" opacity="0.3" />
+              {/* Glowing Islamic Garden Fanous Lamp Posts */}
+              <g transform="translate(658 88)">
+                <ellipse cx="0" cy="56" rx="14" ry="4.5" fill="#256F1E" opacity="0.28" />
                 <rect x="-2.5" y="14" width="5" height="42" rx="2" fill="#1E3A2F" />
                 <path d="M-9 14c0-5 4-8 9-8s9 3 9 8z" fill="#D97706" />
                 <rect x="-8" y="14" width="16" height="16" rx="4" fill="#FEF08A" stroke="#F59E0B" strokeWidth="1.5" />
                 <circle cx="0" cy="22" r="16" fill="#FEF08A" opacity="0.24" />
               </g>
 
-              <g transform="translate(186 320)">
-                <ellipse cx="0" cy="56" rx="14" ry="4.5" fill="#256F1E" opacity="0.3" />
+              <g transform="translate(184 316)">
+                <ellipse cx="0" cy="56" rx="14" ry="4.5" fill="#256F1E" opacity="0.28" />
                 <rect x="-2.5" y="14" width="5" height="42" rx="2" fill="#1E3A2F" />
                 <path d="M-9 14c0-5 4-8 9-8s9 3 9 8z" fill="#D97706" />
                 <rect x="-8" y="14" width="16" height="16" rx="4" fill="#FEF08A" stroke="#F59E0B" strokeWidth="1.5" />
                 <circle cx="0" cy="22" r="16" fill="#FEF08A" opacity="0.24" />
               </g>
 
-              {/* Natural Rounded Garden Stepping Pebbles & Grass Tufts */}
-              <ellipse cx="566" cy="156" rx="12" ry="7" fill="#D6C1A7" />
-              <ellipse cx="585" cy="164" rx="8" ry="5" fill="#C2AA8E" />
-              <ellipse cx="222" cy="390" rx="11" ry="6.5" fill="#D6C1A7" />
-              <path d="M645 385l-4-10m4 10l2-12m-2 12l6-8" stroke="#2D8625" strokeWidth="2.5" strokeLinecap="round" />
-              <path d="M155 260l-4-10m4 10l2-12m-2 12l6-8" stroke="#2D8625" strokeWidth="2.5" strokeLinecap="round" />
+              <ellipse cx="610" cy="152" rx="11" ry="6.5" fill="#D6C1A7" />
+              <ellipse cx="628" cy="160" rx="7.5" ry="4.5" fill="#C2AA8E" />
+              <ellipse cx="222" cy="390" rx="10.5" ry="6" fill="#D6C1A7" />
             </svg>
 
             <ol className="path-nodes">

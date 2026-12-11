@@ -77,36 +77,36 @@ function DashboardHome() {
 
       <section className="adm-stats-row">
         <div className="adm-stat-card is-blue">
-          <div className="adm-stat-icon"><Icon name="users" size={22} /></div>
-          <div>
+          <div className="adm-stat-top">
             <span>Siswa Terdaftar</span>
-            <strong>{totalStudents}</strong>
-            <small>{accounts.length} akun login aktif</small>
+            <div className="adm-stat-icon"><Icon name="users" size={19} /></div>
           </div>
+          <strong>{totalStudents}</strong>
+          <small>{accounts.length} akun login aktif</small>
         </div>
         <div className="adm-stat-card is-green">
-          <div className="adm-stat-icon"><Icon name="bag" size={22} /></div>
-          <div>
+          <div className="adm-stat-top">
             <span>Modul Tayang</span>
-            <strong>{modules.filter((m) => m.published).length}</strong>
-            <small>Dari {modules.length} total modul</small>
+            <div className="adm-stat-icon"><Icon name="bag" size={19} /></div>
           </div>
+          <strong>{modules.filter((m) => m.published).length}</strong>
+          <small>Dari {modules.length} total modul</small>
         </div>
         <div className="adm-stat-card is-purple">
-          <div className="adm-stat-icon"><Icon name="out" size={22} /></div>
-          <div>
-            <span>Platform Eksternal</span>
-            <strong>{platforms.length}</strong>
-            <small>Terhubung tombol Back</small>
+          <div className="adm-stat-top">
+            <span>Platform Klien</span>
+            <div className="adm-stat-icon"><Icon name="out" size={19} /></div>
           </div>
+          <strong>{platforms.length}</strong>
+          <small>Terhubung tombol Back</small>
         </div>
         <div className="adm-stat-card is-amber">
-          <div className="adm-stat-icon"><Icon name="trophy" size={22} /></div>
-          <div>
+          <div className="adm-stat-top">
             <span>Rata-Rata Skor</span>
-            <strong>{avgScore}/100</strong>
-            <small>{raports.length} raport tersimpan di perangkat ini</small>
+            <div className="adm-stat-icon"><Icon name="trophy" size={19} /></div>
           </div>
+          <strong>{avgScore}/100</strong>
+          <small>{raports.length} sesi raport tercatat</small>
         </div>
       </section>
 
@@ -373,7 +373,7 @@ function ModulManager() {
                 <span>Pilih Platform Eksternal Klien</span>
                 <select value={form.platformId} onChange={(e) => setForm({ ...form, platformId: e.target.value })}>
                   {platforms.map((p) => (
-                    <option key={p.id} value={p.id}>{p.name} ({p.url})</option>
+                    <option key={p.id} value={p.id}>{p.name}</option>
                   ))}
                 </select>
               </label>
@@ -810,8 +810,9 @@ function PesertaViewer() {
         </div>
       </div>
 
-      <section className="adm-panel">
-        <div className="adm-table-wrap">
+      <section className="adm-panel adm-students-panel">
+        {/* Desktop Table View */}
+        <div className="adm-table-wrap adm-desktop-only">
           <table className="adm-table">
             <thead>
               <tr>
@@ -820,41 +821,80 @@ function PesertaViewer() {
                 <th>Calistung</th>
                 <th>Salat Kids</th>
                 <th>Ngaji Kids</th>
-                <th>Terakhir Aktif</th>
+                <th>Aktif</th>
                 <th></th>
               </tr>
             </thead>
             <tbody>
               {rows.map((r) => (
                 <tr key={r.id}>
-                  <td className="is-primary-cell">
+                  <td>
                     <div className="adm-student-cell">
-                      <AvatarArt id={r.avatar} size={38} />
+                      <AvatarArt id={r.avatar} size={36} />
                       <div>
                         <strong>{r.name}</strong>
                         <small>{r.username ? `@${r.username}` : 'Profil lokal'} {r.parentName ? `· ${r.parentName}` : ''}</small>
                       </div>
                     </div>
                   </td>
-                  <td data-label="Usia"><span className="adm-pill">{r.age} thn</span></td>
-                  <td data-label="Calistung"><ScoreBar val={r.cal} color="#22C55E" /></td>
-                  <td data-label="Salat Kids"><ScoreBar val={r.sha} color="#14B8A6" /></td>
-                  <td data-label="Ngaji Kids"><ScoreBar val={r.nga} color="#8B5CF6" /></td>
-                  <td data-label="Terakhir Aktif">{r.lastActive}</td>
-                  <td className="is-action-cell">
+                  <td><span className="adm-pill">{r.age} thn</span></td>
+                  <td><ScoreBar val={r.cal} color="#22C55E" /></td>
+                  <td><ScoreBar val={r.sha} color="#14B8A6" /></td>
+                  <td><ScoreBar val={r.nga} color="#8B5CF6" /></td>
+                  <td className="adm-date-cell">{r.lastActive}</td>
+                  <td className="adm-act-col">
                     <button
                       type="button"
                       className="adm-del-btn"
                       title="Hapus akun siswa dari database"
                       onClick={() => deleteUserAccount(r.id)}
                     >
-                      <Icon name="trash" size={16} />
+                      <Icon name="trash" size={15} />
                     </button>
                   </td>
                 </tr>
               ))}
             </tbody>
           </table>
+        </div>
+
+        {/* Clean Natural Mobile Student Cards (Zero forced table-cell stretching) */}
+        <div className="adm-student-cards adm-mobile-only">
+          {rows.map((r) => (
+            <article key={r.id} className="adm-stu-card">
+              <div className="adm-stu-head">
+                <div className="adm-student-cell">
+                  <AvatarArt id={r.avatar} size={38} />
+                  <div>
+                    <strong>{r.name}</strong>
+                    <small>{r.username ? `@${r.username}` : 'Lokal'} · {r.age} thn</small>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  className="adm-del-btn"
+                  title="Hapus siswa"
+                  onClick={() => deleteUserAccount(r.id)}
+                >
+                  <Icon name="trash" size={15} />
+                </button>
+              </div>
+              <div className="adm-stu-scores">
+                <div>
+                  <span>Calistung</span>
+                  <b style={{ color: r.cal ? '#15803D' : '#94A3B8' }}>{r.cal ? `${r.cal}` : '—'}</b>
+                </div>
+                <div>
+                  <span>Salat</span>
+                  <b style={{ color: r.sha ? '#0F766E' : '#94A3B8' }}>{r.sha ? `${r.sha}` : '—'}</b>
+                </div>
+                <div>
+                  <span>Ngaji</span>
+                  <b style={{ color: r.nga ? '#6D28D9' : '#94A3B8' }}>{r.nga ? `${r.nga}` : '—'}</b>
+                </div>
+              </div>
+            </article>
+          ))}
         </div>
       </section>
     </div>
@@ -1064,18 +1104,18 @@ export default function AdminApp() {
             </small>
           </div>
           <div className="adm-foot-btns">
-            <Link to="/" className="adm-btn is-soft">
-              <Icon name="home" size={16} /> Beranda Anak
+            <Link to="/" className="adm-btn is-soft adm-foot-btn">
+              <Icon name="home" size={15} /> Beranda
             </Link>
             <button
               type="button"
-              className="adm-btn is-danger-soft"
+              className="adm-btn is-danger-soft adm-foot-btn"
               onClick={() => {
                 logoutAdmin();
                 nav('/masuk?role=admin', { replace: true });
               }}
             >
-              <Icon name="logout" size={16} /> Keluar
+              <Icon name="logout" size={15} /> Keluar
             </button>
           </div>
         </div>

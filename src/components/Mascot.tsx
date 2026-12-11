@@ -53,7 +53,7 @@ export function Mascot({
       className={`mascot ${talking ? 'is-talking' : ''} mood-${mood} ${className}`}
       width={size}
       height={size * 1.14}
-      viewBox="0 0 136 156"
+      viewBox="-4 0 144 156"
       role="img"
       aria-label={isGirl ? 'Kak Aisyah' : 'Kak Zidan'}
     >
@@ -130,26 +130,26 @@ export function Mascot({
                 <circle cx="56.5" cy="100.5" r="3" fill="#FDE047" />
                 <circle cx="50" cy="104" r="5.6" fill={`url(#skin-${uid})`} stroke="#E6A982" strokeWidth="1" />
 
-                {/* Right arm waving cheerfully */}
+                {/* Right arm waving cheerfully (cleanly separated from ear/head silhouette) */}
                 <g className="mascot-arm-r">
                   <path
-                    d={mood === 'cheer' ? 'M92 88c11-8 16-20 13-26' : 'M92 88c10 3 15 10 17 16'}
+                    d={mood === 'cheer' ? 'M89 84c13-5 21-14 23-24' : 'M91 86c11 4 16 11 18 18'}
                     fill="none"
                     stroke="#CBD5E1"
-                    strokeWidth="13"
+                    strokeWidth="12.5"
                     strokeLinecap="round"
                   />
                   <path
-                    d={mood === 'cheer' ? 'M92 88c11-8 16-20 13-26' : 'M92 88c10 3 15 10 17 16'}
+                    d={mood === 'cheer' ? 'M89 84c13-5 21-14 23-24' : 'M91 86c11 4 16 11 18 18'}
                     fill="none"
                     stroke="#FFFFFF"
-                    strokeWidth="10.5"
+                    strokeWidth="10"
                     strokeLinecap="round"
                   />
                   <circle
-                    cx={mood === 'cheer' ? 105 : 109}
-                    cy={mood === 'cheer' ? 60 : 105}
-                    r="6"
+                    cx={mood === 'cheer' ? 112 : 109}
+                    cy={mood === 'cheer' ? 58 : 105}
+                    r="5.8"
                     fill={`url(#skin-${uid})`}
                     stroke="#E6A982"
                     strokeWidth="1"
@@ -192,15 +192,15 @@ export function Mascot({
             <path d="M46 88h44l8.5 52H37.5z" fill={`url(#gamis-${uid})`} />
             <path d="M55 92h26l4.5 48h-35z" fill="#9A7265" opacity="0.38" />
 
-            {/* Crisp White Long Sleeves with Soft Contour + Waving Arm */}
+            {/* Crisp White Long Sleeves with Soft Contour + Waving Arm (cleanly separated from hijab) */}
             <g className="mascot-arm-l">
-              <path d="M44 88c-11-6-16-16-14-23" fill="none" stroke="#CBD5E1" strokeWidth="12.5" strokeLinecap="round" />
-              <path d="M44 88c-11-6-16-16-14-23" fill="none" stroke="#FFFFFF" strokeWidth="10" strokeLinecap="round" />
-              <circle cx="30" cy="63" r="5.8" fill={`url(#skin-${uid})`} stroke="#E6A982" strokeWidth="1" />
+              <path d="M46 85c-13-5-21-14-23-23" fill="none" stroke="#CBD5E1" strokeWidth="12" strokeLinecap="round" />
+              <path d="M46 85c-13-5-21-14-23-23" fill="none" stroke="#FFFFFF" strokeWidth="9.6" strokeLinecap="round" />
+              <circle cx="23" cy="60" r="5.6" fill={`url(#skin-${uid})`} stroke="#E6A982" strokeWidth="1" />
             </g>
-            <path d="M92 88c9 5 12 14 12 21" fill="none" stroke="#CBD5E1" strokeWidth="12.5" strokeLinecap="round" />
-            <path d="M92 88c9 5 12 14 12 21" fill="none" stroke="#FFFFFF" strokeWidth="10" strokeLinecap="round" />
-            <circle cx="104" cy="110" r="5.8" fill={`url(#skin-${uid})`} stroke="#E6A982" strokeWidth="1" />
+            <path d="M91 86c10 5 14 13 15 21" fill="none" stroke="#CBD5E1" strokeWidth="12" strokeLinecap="round" />
+            <path d="M91 86c10 5 14 13 15 21" fill="none" stroke="#FFFFFF" strokeWidth="9.6" strokeLinecap="round" />
+            <circle cx="106" cy="108" r="5.6" fill={`url(#skin-${uid})`} stroke="#E6A982" strokeWidth="1" />
 
             {/* Flowing Hijab Drape & Hood with Soft Folds */}
             <path d="M33.5 62c0-24.5 15-38.5 34.5-38.5S102.5 37.5 102.5 62c0 22.5-10 35.5-34.5 35.5S33.5 84.5 33.5 62z" fill={`url(#hijab-${uid})`} />

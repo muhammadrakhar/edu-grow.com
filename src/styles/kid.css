@@ -403,28 +403,27 @@
 }
 .scenic-sky {
   position: relative;
-  background: #CBEFFF;
-  height: 222px;
+  background: #74C6FF;
 }
 .scenic-sky-svg {
   width: 100%;
-  height: 100%;
+  height: auto;
   display: block;
 }
 .park-mascot-entry {
   position: absolute;
   left: 50%;
-  bottom: -8px;
+  bottom: -6px;
   transform: translateX(-50%);
   z-index: 3;
 }
 .park-mascot-entry.is-flanking {
   width: 100%;
-  max-width: 580px;
+  max-width: 610px;
   display: flex;
   align-items: flex-end;
   justify-content: space-between;
-  padding: 0 1.6rem;
+  padding: 0 2.2rem;
   pointer-events: none;
 }
 .mascot-knoll {
@@ -449,11 +448,13 @@
 
 .scenic-turf {
   position: relative;
+  margin-top: -1px;
   background: linear-gradient(180deg, #52BF43 0%, #46AF38 58%, #3B9C2E 100%);
-  padding: 1.5rem 1.2rem 2.3rem;
+  padding: 1.35rem 1.2rem 2.3rem;
   min-height: 580px;
 }
-.winding-road-svg {
+.winding-road-svg,
+.garden-props-svg {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -2791,8 +2792,11 @@
 @media (max-width: 600px) {
   .sky-greeting { font-size: 1.35rem; }
   .unit-banner-card { flex-wrap: wrap; padding: 0.72rem 0.85rem; }
-  .scenic-sky { height: 176px; }
-  .scenic-turf { padding: 1.4rem 0.75rem 2rem; min-height: 520px; }
+  .scenic-sky { height: auto; }
+  .park-mascot-entry.is-flanking { padding: 0 0.65rem; bottom: -8px; }
+  .park-mascot-entry.is-flanking .mascot { width: 64px; height: 73px; }
+  .mascot-knoll::before { width: 46px; height: 10px; }
+  .scenic-turf { padding: 1.25rem 0.75rem 2rem; min-height: 510px; }
   .path-step.is-left,
   .path-step.is-right {
     transform: none;
