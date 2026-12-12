@@ -180,9 +180,10 @@ AR_PHRASES = [
 
 def prep_id_text(text: str) -> str:
     t = re.sub(r"[۞✦✧★☆→←↔·•]", " ", text)
-    t = re.sub(r"Assalamu[’'`]?alaikum", "Assalaamu'alaikum", t, flags=re.I)
-    t = re.sub(r"Masya\s*Allah", "Masyaa Allah", t, flags=re.I)
-    t = re.sub(r"Barakallah", "Baarakallaah", t, flags=re.I)
+    # Natural Indonesian orthography so id-ID-GadisNeural says Assalamualaikum smoothly without robotic syllable breaks
+    t = re.sub(r"Assalamu[’'`]?alaikum", "Assalamualaikum", t, flags=re.I)
+    t = re.sub(r"Masya\s*Allah", "Masya Allah", t, flags=re.I)
+    t = re.sub(r"\bBarakallah\b", "Barokalloh", t, flags=re.I)
     t = re.sub(r"\s+", " ", t).strip()
     return t
 
@@ -227,12 +228,14 @@ async def main():
         tasks.append(gen_clip(sem, prep_id_text(txt), "id-ID-GadisNeural", "-3%", "+0Hz", dest))
 
     ar_jobs = []
-    for txt in unique_ar:
+    # First 15 AR items are Salat dhikr & Doa Belajar -> warm dignified Ustadz voice (ar-SA-HamedNeural)
+    # Remaining items are Iqro letters/drills -> clear, steady pronunciation (ar-SA-ZariyahNeural)
+    for idx, txt in enumerate(unique_ar):
         h = slug_hash(txt)
         dest = AR_DIR / f"{h}.mp3"
         ar_jobs.append((txt, dest))
-        # Pad isolated diacritic letter slightly if needed? edge-tts handles plain text cleanly with spaces
-        tasks.append(gen_clip(sem, txt, "ar-SA-ZariyahNeural", "-12%", "+0Hz", dest))
+        ar_voice = "ar-SA-HamedNeural" if idx < 15 else "ar-SA-ZariyahNeural"
+        tasks.append(gen_clip(sem, txt, ar_voice, "-15%", "+0Hz", dest))
 
     print(f"Memproses {len(tasks)} klip studio (cache dilewati otomatis)...", flush=True)
     await asyncio.gather(*tasks)
@@ -254,7 +257,11 @@ async def main():
         "hangat": manifest_hangat,
         "ar": manifest_ar,
     }
-    (OUT / "manifest.json").write_text(json.dumps(manifest, ensure_ascii=False, indent=2), encoding="utf-8")
+    manifest_json = json.dumps(manifest, ensure_ascii=False, indent=2)
+    (OUT / "manifest.json").write_text(manifest_json, encoding="utf-8")
+    src_data = ROOT / "src" / "data"
+    src_data.mkdir(parents=True, exist_ok=True)
+    (src_data / "audioManifest.json").write_text(manifest_json, encoding="utf-8")
     print(f"Selesai! Murottal: {len(manifest_murottal)}, ID Ceria: {len(manifest_ceria)}, Hangat: {len(manifest_hangat)}, Doa/Iqro: {len(manifest_ar)}", flush=True)
 
 

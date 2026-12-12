@@ -11,6 +11,7 @@
  *  4) Smooth Web Speech fallback (zero robotic pitch-shift distortion, natural clause pauses).
  */
 import { useSyncExternalStore } from 'react';
+import rawManifest from '../data/audioManifest.json';
 
 export type Lang = 'id-ID' | 'ar-SA';
 export type VoiceStyle = 'ceria' | 'hangat';
@@ -81,7 +82,13 @@ const normArKey = (s: string) =>
     .replace(/\s+/g, ' ')
     .trim();
 
-// Separate normalized lookup tables for instant offline-capable studio audio
+const stripHarakat = (s: string) =>
+  normArKey(s)
+    .replace(/[\u064B-\u065F\u0670\u06D6-\u06ED]/g, '')
+    .replace(/[أإآٱ]/g, 'ا')
+    .replace(/ى/g, 'ي');
+
+// Separate normalized lookup tables bundled synchronously (0ms load, zero stale cache)
 const murottalMap = new Map<string, AudioRef>();
 const ceriaMap = new Map<string, AudioRef>();
 const hangatMap = new Map<string, AudioRef>();
@@ -92,27 +99,22 @@ const addEntries = (target: Map<string, AudioRef>, rec: Record<string, AudioRef>
   if (!rec) return;
   for (const [k, v] of Object.entries(rec)) {
     target.set(k, v);
-    target.set(isArabic ? normArKey(k) : normKey(k), v);
+    if (isArabic) {
+      target.set(normArKey(k), v);
+      target.set(stripHarakat(k), v);
+    } else {
+      target.set(normKey(k), v);
+    }
   }
 };
 
-const manifestReady =
-  typeof fetch !== 'undefined'
-    ? fetch('/audio/manifest.json')
-        .then((r) => (r.ok ? r.json() : {}))
-        .then((raw: StructuredManifest | Record<string, AudioRef>) => {
-          if (raw && ('murottal' in raw || 'ceria' in raw || 'hangat' in raw || 'ar' in raw)) {
-            const m = raw as StructuredManifest;
-            addEntries(murottalMap, m.murottal, true);
-            addEntries(ceriaMap, m.ceria, false);
-            addEntries(hangatMap, m.hangat, false);
-            addEntries(arMap, m.ar, true);
-          } else if (raw) {
-            addEntries(ceriaMap, raw as Record<string, AudioRef>, false);
-          }
-        })
-        .catch(() => {})
-    : Promise.resolve();
+(() => {
+  const m = rawManifest as StructuredManifest;
+  addEntries(murottalMap, m.murottal, true);
+  addEntries(ceriaMap, m.ceria, false);
+  addEntries(hangatMap, m.hangat, false);
+  addEntries(arMap, m.ar, true);
+})();
 
 let voices: SpeechSynthesisVoice[] = [];
 let voiceChoiceIdx = 0;
@@ -182,9 +184,9 @@ export const hasArabicVoice = () => {
 function naturalizeIndonesian(raw: string): string {
   return raw
     .replace(/[۞✦✧★☆→←↔·•]/g, ' ')
-    .replace(/Assalamu[’'`]?alaikum/gi, "Assalaamu'alaikum")
-    .replace(/Masya\s*Allah/gi, 'Masyaa Allah')
-    .replace(/Barakallah/gi, 'Baarakallaah')
+    .replace(/Assalamu[’'`]?alaikum/gi, 'Assalamualaikum')
+    .replace(/Masya\s*Allah/gi, 'Masya Allah')
+    .replace(/\bBarakallah\b/gi, 'Barokalloh')
     .replace(/\b(Yeay|Hore|Wah|Nah|Yuk|Ayo)\b(?!,)/gi, '$1,')
     .replace(/(\d+)\s*[×x]\b/gi, '$1 kali')
     .replace(/(\d+)\s*[–-]\s*(\d+)/g, '$1 sampai $2')
@@ -196,23 +198,26 @@ function naturalizeIndonesian(raw: string): string {
     .trim();
 }
 
-function lookupAudio(text: string, lang: Lang): AudioRef | undefined {
+function lookupAudio(text: string, lang: Lang): { ref: AudioRef; isMurottal: boolean } | undefined {
   const raw = text.trim();
   const arNorm = normArKey(raw);
+  const arBare = stripHarakat(raw);
   const idNorm = normKey(raw);
 
   // 1. ALWAYS check real Qari Murottal first for Quranic ayahs / surahs (never AI voice)
-  const murottal = murottalMap.get(raw) ?? murottalMap.get(arNorm);
-  if (murottal) return murottal;
+  const murottal = murottalMap.get(raw) ?? murottalMap.get(arNorm) ?? murottalMap.get(arBare);
+  if (murottal) return { ref: murottal, isMurottal: true };
 
   // 2. Non-Quranic Arabic dhikr / doa / Iqro tiles
   if (lang === 'ar-SA') {
-    return arMap.get(raw) ?? arMap.get(arNorm);
+    const ar = arMap.get(raw) ?? arMap.get(arNorm) ?? arMap.get(arBare);
+    return ar ? { ref: ar, isMurottal: false } : undefined;
   }
 
   // 3. Indonesian Studio Human Voices (style-specific)
   const styleMap = state.style === 'hangat' ? hangatMap : ceriaMap;
-  return styleMap.get(raw) ?? styleMap.get(idNorm) ?? ceriaMap.get(raw) ?? ceriaMap.get(idNorm);
+  const idRef = styleMap.get(raw) ?? styleMap.get(idNorm) ?? ceriaMap.get(raw) ?? ceriaMap.get(idNorm);
+  return idRef ? { ref: idRef, isMurottal: false } : undefined;
 }
 
 function playAudioSequence(urls: string[], myToken: number, rate = 1): Promise<boolean> {
@@ -231,7 +236,14 @@ function playAudioSequence(urls: string[], myToken: number, rate = 1): Promise<b
       el.playbackRate = rate;
       el.onended = () => playNext(i + 1);
       el.onerror = () => resolve(false);
-      el.play().catch(() => resolve(false));
+      el.play().catch((err) => {
+        // Autoplay policy blocked before user interaction: stop silently instead of falling back to robotic Web Speech
+        if (err && (err.name === 'NotAllowedError' || /user didn't interact/i.test(String(err.message)))) {
+          resolve(true);
+        } else {
+          resolve(false);
+        }
+      });
     };
     playNext(0);
   });
@@ -331,18 +343,14 @@ export async function speak(text: string, opts: SpeakOpts = {}): Promise<void> {
   set({ speaking: true });
   const done = () => my === token && set({ speaking: false });
 
-  await manifestReady;
-  if (my !== token) return;
-
   const lang: Lang = opts.lang ?? 'id-ID';
 
-  // 1) Pre-generated Studio Clips & Authentic Qari Murottal (zero robot!)
-  const staticClip = lookupAudio(text, lang);
-  if (staticClip) {
+  // 1) Pre-generated Studio Clips & Authentic Qari Murottal (zero robot, synchronous lookup!)
+  const found = lookupAudio(text, lang);
+  if (found) {
     set({ voiceLabel: shortVoiceLabel(true) });
-    const list = Array.isArray(staticClip) ? staticClip : [staticClip];
-    // Never speed-distort Qari Murottal; in Hangat mode play ID studio clips gently at 0.94x without pitch distortion
-    const isWarmFallback = lang === 'id-ID' && state.style === 'hangat' && !hangatMap.has(text.trim());
+    const list = Array.isArray(found.ref) ? found.ref : [found.ref];
+    const isWarmFallback = !found.isMurottal && lang === 'id-ID' && state.style === 'hangat' && !hangatMap.has(text.trim());
     const ok = await playAudioSequence(list, my, isWarmFallback ? 0.94 : 1);
     if (ok) {
       done();
