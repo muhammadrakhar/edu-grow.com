@@ -4,7 +4,7 @@ import { Stars, Burst } from '../components/Tunas';
 import { Mascot, type Mood } from '../components/Mascot';
 import { AnswerPanel, type Mode } from '../components/AnswerPanel';
 import { StickerSeal } from '../components/ArtBadges';
-import { FestiveGarland } from '../components/IslamicDecor';
+import { FestiveGarland, TreehouseVignette } from '../components/IslamicDecor';
 import { Icon } from '../components/Icon';
 import { makeRound, isCorrect, type Question, type Track } from '../data/calistung';
 import { addRaport, useProfile, useRaport } from '../lib/store';
@@ -143,7 +143,9 @@ function TrackSceneArt({ track }: { track: Track }) {
         <circle cx="192" cy="64" r="9" fill="#FF5252" />
         <circle cx="212" cy="64" r="9" fill="#FF5252" />
         <circle cx="202" cy="50" r="9" fill="#FF5252" />
+        <path d="M202 41q3-4 6-2" stroke="#2ECC71" strokeWidth="2.4" fill="none" strokeLinecap="round" />
       </g>
+      <path d="M0 116Q90 104 185 114T280 112V132H0Z" fill="rgba(255,255,255,0.18)" />
     </svg>
   );
 }
@@ -365,6 +367,10 @@ export default function Calistung() {
                 ))}
                 <span className="warmup-hint">← Sentuh balon bunyi!</span>
               </div>
+            </div>
+
+            <div className="hero-side-art hide-sm">
+              <TreehouseVignette size={148} />
             </div>
           </div>
         </section>

@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { Mascot } from '../components/Mascot';
 import { AvatarArt, AVATAR_LIST } from '../components/ArtBadges';
+import { BismillahBadge, FestiveGarland } from '../components/IslamicDecor';
 import { Icon } from '../components/Icon';
 import { loginAdminAsync, loginUserAsync, registerUserAsync } from '../lib/auth';
 import type { AgeGroup } from '../lib/store';
@@ -33,7 +34,7 @@ export default function AuthPage() {
   const [rPin, setRPin] = useState('');
   const [rParent, setRParent] = useState('');
   const [rAge, setRAge] = useState<AgeGroup>('6-7');
-  const [rAvatar, setRAvatar] = useState('kucing');
+  const [rAvatar, setRAvatar] = useState('zidan');
 
   // Admin login state
   const [aEmail, setAEmail] = useState('');
@@ -103,10 +104,21 @@ export default function AuthPage() {
         <Link to="/" className="btn btn-white">
           <Icon name="back" size={18} /> Lihat Beranda
         </Link>
+        <BismillahBadge
+          onPlay={() => {
+            chime('pop');
+            speak('بِسْمِ اللّٰهِ الرَّحْمٰنِ الرَّحِيْمِ', {
+              lang: 'ar-SA',
+              rate: 0.78,
+              fallback: 'Bismillaahir-rahmaanir-rahiim',
+            });
+          }}
+        />
       </div>
 
       <div className="auth-wrap">
-        <section className="auth-card">
+        <section className="auth-card has-garland is-islamic-auth">
+          <FestiveGarland />
           {/* Role Switcher: Siswa vs Admin */}
           <div className="auth-role-switch" role="tablist" aria-label="Pilih jenis pengguna">
             <button
@@ -132,8 +144,9 @@ export default function AuthPage() {
           {role === 'user' ? (
             <>
               <div className="auth-hero">
-                <Mascot mood="cheer" size={92} />
+                <Mascot character={tab === 'login' ? 'zidan' : 'aisyah'} mood="cheer" size={92} />
                 <div>
+                  <span className="pill-tag is-warm">۞ Assalamu’alaikum Sahabat!</span>
                   <h1>{tab === 'login' ? 'Masuk ke Taman Belajar!' : 'Buat Akun Petualang Baru'}</h1>
                   <p>
                     {params.get('next')
@@ -194,10 +207,10 @@ export default function AuthPage() {
                     <span>Coba cepat akun siswa contoh:</span>
                     <div className="demo-chips">
                       <button type="button" onClick={() => fillDemoUser('aisyah', '1234')}>
-                        🐰 Aisyah (PIN: 1234)
+                        🧕 Aisyah (PIN: 1234)
                       </button>
                       <button type="button" onClick={() => fillDemoUser('rafa', '1234')}>
-                        🦊 Rafa (PIN: 1234)
+                        👳 Rafa (PIN: 1234)
                       </button>
                     </div>
                   </div>

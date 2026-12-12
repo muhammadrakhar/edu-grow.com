@@ -1,8 +1,26 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <rect width="64" height="64" rx="18" fill="#E4F5EC"/>
-  <path d="M16 52V36c0-11 7-18 16-22 9 4 16 11 16 22v16z" fill="#23B29E"/>
-  <path d="M23 35c2-7 5-12 9-15" stroke="#7CEBE0" stroke-width="3.5" stroke-linecap="round" fill="none"/>
-  <path d="M32 7a5.5 5.5 0 1 0 4.8 8.2A4.4 4.4 0 1 1 32 7z" fill="#F59F00"/>
-  <rect x="13" y="46" width="38" height="8" rx="4" fill="#FFFFFF"/>
-  <path d="M27 54v-9a5 5 0 0 1 10 0v9z" fill="#FFD43B"/>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#D1FAE5"/>
+      <stop offset="100%" stop-color="#E0F2FE"/>
+    </linearGradient>
+    <linearGradient id="dome" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#2DD4BF"/>
+      <stop offset="100%" stop-color="#0D9488"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#FDE047"/>
+      <stop offset="100%" stop-color="#F59E0B"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="18" fill="url(#bg)"/>
+  <rect x="11" y="30" width="6" height="22" rx="2" fill="#FFF8EE"/>
+  <path d="M10 31c0-4 1.8-6.5 4-8 2.2 1.5 4 4 4 8z" fill="url(#gold)"/>
+  <rect x="47" y="30" width="6" height="22" rx="2" fill="#FFF8EE"/>
+  <path d="M46 31c0-4 1.8-6.5 4-8 2.2 1.5 4 4 4 8z" fill="url(#gold)"/>
+  <path d="M17 48V35c0-10 6.5-17 15-21 8.5 4 15 11 15 21v13z" fill="url(#dome)"/>
+  <path d="M23 33c2-6 5-11 9-14" stroke="#99F6E4" stroke-width="3" stroke-linecap="round" fill="none"/>
+  <path d="M32 5a5 5 0 1 0 4.5 7.4A4 4 0 1 1 32 5z" fill="#F59E0B"/>
+  <path d="M12 49q10-4 20 2 10-6 20-2v7q-10-4-20 2-10-6-20-2z" fill="#FFFFFF"/>
+  <path d="M12 54q10-4 20 2 10-6 20-2" stroke="#10B981" stroke-width="2.4" fill="none" stroke-linecap="round"/>
 </svg>

@@ -93,3 +93,88 @@ export function SoundWaveBars({ active = false }: { active?: boolean }) {
     </span>
   );
 }
+
+export function BismillahBadge({ onPlay }: { onPlay?: () => void }) {
+  return (
+    <button
+      type="button"
+      className="bismillah-ribbon"
+      onClick={onPlay}
+      title="Klik untuk mendengarkan Basmalah"
+    >
+      <span className="bis-star" aria-hidden="true">۞</span>
+      <span className="bis-ar" lang="ar" dir="rtl">بِسْمِ اللّٰهِ الرَّحْمٰنِ الرَّحِيْمِ</span>
+      <span className="bis-star" aria-hidden="true">۞</span>
+    </button>
+  );
+}
+
+/** Transparent Vector Vignette for Ngaji Kids Hero: Open Glowing Mushaf on Wooden Rehal & Mihrab Arch */
+export function RehalMushafArt({ size = 148 }: { size?: number }) {
+  return (
+    <svg width={size} height={size * 0.92} viewBox="0 0 180 165" aria-hidden="true" className="hero-vignette">
+      <defs>
+        <radialGradient id="mushaf-halo" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stopColor="#FEF08A" stopOpacity="0.55" />
+          <stop offset="100%" stopColor="#FEF08A" stopOpacity="0" />
+        </radialGradient>
+      </defs>
+      <circle cx="90" cy="86" r="74" fill="url(#mushaf-halo)" />
+      {/* Pointed Golden Mihrab Outline */}
+      <path
+        d="M34 146V78c0-28 24-50 56-58 32 8 56 30 56 58v68"
+        fill="rgba(255,255,255,0.08)"
+        stroke="rgba(254, 240, 138, 0.55)"
+        strokeWidth="2.2"
+      />
+      {/* Sparkle Stars */}
+      <g className="art-twinkle" fill="#FDE047">
+        <path d="M54 52l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" />
+        <path d="M128 46l1.8 4.2 4.2 1.8-4.2 1.8-1.8 4.2-1.8-4.2-4.2-1.8 4.2-1.8z" />
+        <circle cx="90" cy="44" r="2.5" />
+      </g>
+      {/* Open Glowing Mushaf Pages */}
+      <path d="M36 106q27-12 54 4V66Q63 52 36 64z" fill="#FFFDF5" stroke="#FACC15" strokeWidth="2" />
+      <path d="M144 106q-27-12-54 4V66q27-14 54-2z" fill="#FEF9C3" stroke="#FACC15" strokeWidth="2" />
+      <line x1="90" y1="66" x2="90" y2="110" stroke="#D97706" strokeWidth="2.2" />
+      {/* Decorative Calligraphy Lines on Pages */}
+      <path d="M47 76h30M49 85h26M52 94h22M103 76h30M105 85h26M106 94h22" stroke="#B45309" strokeWidth="2.2" strokeLinecap="round" opacity="0.55" />
+      {/* Carved Wooden Rehal Stand */}
+      <path d="M44 144l46-31 46 31M54 114l36 27 36-27" stroke="#D98A46" strokeWidth="7" strokeLinecap="round" fill="none" />
+      <path d="M44 144l46-31 46 31" stroke="#F6AD55" strokeWidth="2.5" strokeLinecap="round" fill="none" />
+    </svg>
+  );
+}
+
+/** Transparent Vector Vignette for Calistung Hero: Sunny Orchard Treehouse & Rainbow Blocks */
+export function TreehouseVignette({ size = 148 }: { size?: number }) {
+  return (
+    <svg width={size} height={size * 0.9} viewBox="0 0 180 162" aria-hidden="true" className="hero-vignette">
+      {/* Soft Rainbow Arc */}
+      <path d="M24 116a66 66 0 0 1 132 0" fill="none" stroke="#FCA5A5" strokeWidth="6" strokeLinecap="round" opacity="0.45" />
+      <path d="M31 116a59 59 0 0 1 118 0" fill="none" stroke="#FDE047" strokeWidth="6" strokeLinecap="round" opacity="0.5" />
+      <path d="M38 116a52 52 0 0 1 104 0" fill="none" stroke="#86EFAC" strokeWidth="6" strokeLinecap="round" opacity="0.5" />
+      {/* Tree Trunk & Wooden Cabin */}
+      <ellipse cx="90" cy="148" rx="56" ry="9" fill="#15803D" opacity="0.16" />
+      <path d="M76 96h28l5 50H71z" fill="#9A5B32" />
+      <line x1="83" y1="108" x2="83" y2="144" stroke="#783F1D" strokeWidth="2.2" />
+      {/* Lush Multi-Puff Canopy */}
+      <circle cx="56" cy="70" r="24" fill="#34B334" />
+      <circle cx="124" cy="70" r="24" fill="#34B334" />
+      <circle cx="90" cy="50" r="34" fill="#4ADE80" />
+      {/* Cozy Treehouse Cabin */}
+      <rect x="68" y="54" width="44" height="36" rx="6" fill="#FDE68A" stroke="#B45309" strokeWidth="2" />
+      <polygon points="90,34 61,56 119,56" fill="#F97316" stroke="#C2410C" strokeWidth="2" strokeLinejoin="round" />
+      <path d="M84 90V73a6 6 0 0 1 12 0v17z" fill="#92400E" />
+      {/* Floating Playful Badges */}
+      <g className="art-swing">
+        <rect x="24" y="88" width="28" height="28" rx="9" fill="#FF648F" />
+        <text x="38" y="108" textAnchor="middle" fontFamily="Fredoka" fontWeight="700" fontSize="17" fill="#FFF">A</text>
+      </g>
+      <g className="art-swing-alt">
+        <rect x="128" y="86" width="28" height="28" rx="9" fill="#38BDF8" />
+        <text x="142" y="106" textAnchor="middle" fontFamily="Fredoka" fontWeight="700" fontSize="17" fill="#FFF">3</text>
+      </g>
+    </svg>
+  );
+}

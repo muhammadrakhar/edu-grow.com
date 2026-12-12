@@ -153,14 +153,31 @@ export function PrayerFigure({
           <stop offset="100%" stopColor="#FF7588" stopOpacity="0" />
         </radialGradient>
         <linearGradient id={`wall-grad-${uid}`} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor="#C4E3FA" />
+          <stop offset="0%" stopColor="#B8DCFA" />
           <stop offset="100%" stopColor="#DDF0FD" />
+        </linearGradient>
+        <linearGradient id={`light-beam-${uid}`} x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stopColor="#FFFDE7" stopOpacity="0.44" />
+          <stop offset="100%" stopColor="#FFFDE7" stopOpacity="0" />
+        </linearGradient>
+        <linearGradient id={`floor-grad-${uid}`} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="#E3A563" />
+          <stop offset="100%" stopColor="#C98541" />
         </linearGradient>
       </defs>
 
       <g clipPath={`url(#room-clip-${uid})`}>
-        {/* Upper Soft Sky-Blue Bedroom/Mushola Wall */}
+        {/* Upper Soft Sky-Blue Bedroom/Mushola Wall + Warm Window Sunbeam/Moonbeam */}
         <rect x="0" y="0" width="280" height="128" fill={`url(#wall-grad-${uid})`} />
+        <polygon points="38,14 96,14 214,186 84,186" fill={`url(#light-beam-${uid})`} />
+
+        {/* Cute Round Mushola Wall Clock */}
+        <g transform="translate(148 34)">
+          <circle cx="0" cy="0" r="13" fill="#FFFDF8" stroke="#E5B96E" strokeWidth="2.4" />
+          <line x1="0" y1="0" x2="0" y2="-7" stroke="#0F766E" strokeWidth="1.8" strokeLinecap="round" />
+          <line x1="0" y1="0" x2="5" y2="2" stroke="#D97706" strokeWidth="1.8" strokeLinecap="round" />
+          <circle cx="0" cy="0" r="1.5" fill="#0F766E" />
+        </g>
 
         {/* Hanging Golden Mushola Fanous Lantern (Top Right) */}
         <g className="art-swing" transform="translate(248 4)">
@@ -234,7 +251,7 @@ export function PrayerFigure({
         </g>
 
         {/* Warm Wooden Tiled Floor with Perspective Lines */}
-        <rect x="0" y="186" width="280" height="70" fill="#DC9D5B" />
+        <rect x="0" y="186" width="280" height="70" fill={`url(#floor-grad-${uid})`} />
         <line x1="0" y1="186" x2="280" y2="186" stroke="#C68443" strokeWidth="2" />
         <line x1="0" y1="216" x2="280" y2="216" stroke="#F4C992" strokeOpacity="0.45" strokeWidth="1" />
         <path d="M45 186L10 256M105 186L85 256M175 186l20 70M235 186l35 70" stroke="#EEC08B" strokeWidth="1.2" opacity="0.68" />

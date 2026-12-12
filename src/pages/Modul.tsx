@@ -118,6 +118,13 @@ export default function Modul() {
           return (
             <article key={m.id} className="book-cover-card" onMouseEnter={() => speak(fixSalat(m.title))}>
               <div className="book-cover-art" style={{ background: theme.grad }}>
+                {/* Subtle Storybook Hardcover Spine & Islamic Arch Backdrop */}
+                <span className="book-spine" aria-hidden="true" />
+                <svg className="book-arch-bg" viewBox="0 0 240 130" preserveAspectRatio="xMaxYMax meet" aria-hidden="true">
+                  <path d="M135 130V64c0-24 20-42 44-48 24 6 44 24 44 48v66z" fill="rgba(255,255,255,0.18)" />
+                  <circle cx="48" cy="96" r="24" fill="rgba(255,255,255,0.1)" />
+                  <path d="M114 34l2 4.5 4.5 2-4.5 2-2 4.5-2-4.5-4.5-2 4.5-2z" fill="rgba(255,255,255,0.55)" />
+                </svg>
                 <div className="book-cover-badges">
                   <span className="book-cat-pill" style={{ background: theme.pillBg, color: theme.pillText }}>
                     {m.category === 'shalat' ? 'salat' : m.category}

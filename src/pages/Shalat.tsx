@@ -54,45 +54,51 @@ const TIME_META: Record<
 
 function SkyBannerSvg({ id }: { id: string }) {
   return (
-    <svg viewBox="0 0 240 90" className="prayer-sky-svg" aria-hidden="true">
+    <svg viewBox="0 0 240 96" className="prayer-sky-svg" aria-hidden="true" preserveAspectRatio="xMidYMax slice">
       {id === 'subuh' && (
         <g>
-          <circle cx="44" cy="24" r="1.8" fill="#FFF9DB" />
-          <circle cx="195" cy="20" r="2" fill="#FFF9DB" />
-          <circle cx="165" cy="74" r="22" fill="#FFE082" opacity="0.88" />
-          <path d="M0 72Q70 54 140 68T240 66V92H0Z" fill="rgba(255,255,255,0.22)" />
+          <circle cx="44" cy="22" r="1.8" fill="#FFF9DB" />
+          <circle cx="195" cy="18" r="2" fill="#FFF9DB" />
+          <circle cx="176" cy="68" r="24" fill="#FFE082" opacity="0.88" />
         </g>
       )}
       {id === 'dzuhur' && (
         <g>
-          <circle cx="184" cy="32" r="18" fill="#FFE047" />
-          <circle cx="184" cy="32" r="25" fill="#FFE047" opacity="0.25" />
-          <path d="M26 62h54a11 11 0 0 0 0-22 16 16 0 0 0-30-5 12 12 0 0 0-24 27z" fill="#FFFFFF" opacity="0.85" />
+          <circle cx="188" cy="28" r="17" fill="#FFE047" />
+          <circle cx="188" cy="28" r="24" fill="#FFE047" opacity="0.25" />
+          <path d="M24 54h48a10 10 0 0 0 0-20 14 14 0 0 0-27-4 11 11 0 0 0-21 24z" fill="#FFFFFF" opacity="0.82" />
         </g>
       )}
       {id === 'ashar' && (
         <g>
-          <circle cx="176" cy="42" r="17" fill="#FFF3BF" />
-          <path d="M24 68h62a12 12 0 0 0 0-24 17 17 0 0 0-32-5 13 13 0 0 0-30 29z" fill="#FFFFFF" opacity="0.78" />
-          <path d="M150 74h52a9 9 0 0 0 0-18 13 13 0 0 0-24-4 10 10 0 0 0-28 22z" fill="#FFFFFF" opacity="0.6" />
+          <circle cx="182" cy="36" r="16" fill="#FFF3BF" />
+          <path d="M22 60h56a11 11 0 0 0 0-22 15 15 0 0 0-29-4 12 12 0 0 0-27 26z" fill="#FFFFFF" opacity="0.76" />
         </g>
       )}
       {id === 'maghrib' && (
         <g>
-          <circle cx="120" cy="70" r="24" fill="#FFD166" opacity="0.92" />
-          <path d="M0 72Q80 62 150 70T240 68V92H0Z" fill="#3B235A" opacity="0.45" />
-          <circle cx="48" cy="24" r="1.8" fill="#FFF3BF" />
+          <circle cx="170" cy="68" r="25" fill="#FFD166" opacity="0.92" />
+          <circle cx="48" cy="22" r="1.8" fill="#FFF3BF" />
+          <circle cx="96" cy="18" r="1.5" fill="#FFF3BF" />
         </g>
       )}
       {id === 'isya' && (
         <g>
-          <path d="M174 18a16 16 0 1 0 14 23 13 13 0 1 1-14-23z" fill="#FFE066" />
-          <circle cx="38" cy="24" r="2" fill="#FFF9DB" />
-          <circle cx="88" cy="36" r="1.6" fill="#FFF9DB" />
-          <circle cx="128" cy="20" r="2.2" fill="#FFF9DB" />
-          <circle cx="62" cy="58" r="1.5" fill="#FFF9DB" />
+          <path d="M180 14a15 15 0 1 0 13 22 12 12 0 1 1-13-22z" fill="#FFE066" />
+          <circle cx="38" cy="22" r="2" fill="#FFF9DB" />
+          <circle cx="88" cy="32" r="1.6" fill="#FFF9DB" />
+          <circle cx="128" cy="18" r="2.1" fill="#FFF9DB" />
         </g>
       )}
+      {/* Atmospheric Mosque Dome & Minaret Horizon Silhouette */}
+      <g fill={id === 'ashar' ? 'rgba(120,53,15,0.13)' : 'rgba(255,255,255,0.2)'}>
+        <path d="M0 84Q75 74 148 82T240 80V98H0Z" />
+        <rect x="142" y="54" width="6" height="32" rx="1.5" />
+        <path d="M141 55c0-4 2-6.5 4-8 2 1.5 4 4 4 8z" />
+        <path d="M153 84V72c0-11 8-18 19-21 11 3 19 10 19 21v12z" />
+        <rect x="196" y="58" width="5.5" height="28" rx="1.5" />
+        <path d="M195 59c0-3.5 1.8-6 3.7-7.5 1.9 1.5 3.7 4 3.7 7.5z" />
+      </g>
     </svg>
   );
 }

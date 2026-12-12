@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { Mascot } from '../components/Mascot';
 import { PlaceArt, type PlaceKind } from '../components/PlaceArt';
 import { AvatarArt, AVATAR_LIST, resolveAvatar, StickerSeal } from '../components/ArtBadges';
-import { FestiveGarland, SoundWaveBars } from '../components/IslamicDecor';
+import { BismillahBadge, FestiveGarland, SoundWaveBars } from '../components/IslamicDecor';
 import { Icon, type IconName } from '../components/Icon';
 import { Stars } from '../components/Tunas';
 import { useRaport, useSettings, type AgeGroup } from '../lib/store';
@@ -206,6 +206,16 @@ export default function Home() {
           </div>
 
           <div className="sky-pills">
+            <BismillahBadge
+              onPlay={() => {
+                chime('pop');
+                speak('بِسْمِ اللّٰهِ الرَّحْمٰنِ الرَّحِيْمِ', {
+                  lang: 'ar-SA',
+                  rate: 0.78,
+                  fallback: 'Bismillaahir-rahmaanir-rahiim',
+                });
+              }}
+            />
             <span className="stat-cap is-gem">
               <Icon name="gem" size={16} />
               <b>{user ? gems : 0}</b>
@@ -296,8 +306,14 @@ export default function Home() {
                 <path d="M598 58q5-6 10 0q5-6 10 0" />
               </g>
 
-              {/* Soft Distant Garden Hills */}
+              {/* Soft Distant Garden Hills & Date-Palm Silhouettes */}
               <path d="M0 224Q160 184 340 212T700 206Q790 198 860 214V292H0Z" fill="#8CD97E" opacity="0.72" />
+              <g fill="#5CB852" opacity="0.72">
+                <rect x="211" y="156" width="4" height="48" rx="2" />
+                <path d="M213 158c-12-8-22-4-26 3 8-2 16-1 26-3zm0 0c12-8 22-4 26 3-8-2-16-1-26-3zm0 0c-8-13-18-13-23-9 7 1 15 4 23 9zm0 0c8-13 18-13 23-9-7 1-15 4-23 9z" />
+                <rect x="645" y="154" width="4" height="48" rx="2" />
+                <path d="M647 156c-12-8-22-4-26 3 8-2 16-1 26-3zm0 0c12-8 22-4 26 3-8-2-16-1-26-3zm0 0c-8-13-18-13-23-9 7 1 15 4 23 9zm0 0c8-13 18-13 23-9-7 1-15 4-23 9z" />
+              </g>
               <path d="M0 236Q220 204 430 218T860 222V292H0Z" fill="#68C759" />
 
               {/* Ornate Storybook Grand Mosque Complex — Full Dome & Crescent Finials Unclipped! */}
@@ -352,6 +368,8 @@ export default function Home() {
                   <g key={cx}>
                     <path d={`M${cx - 12} 166v-23c0-8 5.4-13 12-13s12 5 12 13v23z`} fill="#38BDF8" />
                     <path d={`M${cx - 7} 166v-18c0-4.5 3.1-8 7-8s7 3.5 7 8v18z`} fill="#BAE6FD" />
+                    <line x1={cx} y1="130" x2={cx} y2="138" stroke="#D97706" strokeWidth="1.2" />
+                    <circle cx={cx} cy="140" r="2.4" fill="#FDE047" />
                   </g>
                 ))}
 
@@ -493,6 +511,16 @@ export default function Home() {
               <ellipse cx="610" cy="152" rx="11" ry="6.5" fill="#D6C1A7" />
               <ellipse cx="628" cy="160" rx="7.5" ry="4.5" fill="#C2AA8E" />
               <ellipse cx="222" cy="390" rx="10.5" ry="6" fill="#D6C1A7" />
+
+              {/* Fluttering Golden & Rose Garden Butterflies */}
+              <g className="art-twinkle" transform="translate(238 118)">
+                <ellipse cx="-4" cy="0" rx="5" ry="3.5" fill="#FDE047" transform="rotate(-25 -4 0)" />
+                <ellipse cx="4" cy="0" rx="5" ry="3.5" fill="#FDE047" transform="rotate(25 4 0)" />
+              </g>
+              <g className="art-twinkle" transform="translate(604 426)">
+                <ellipse cx="-4" cy="0" rx="4.5" ry="3.2" fill="#FB7185" transform="rotate(-25 -4 0)" />
+                <ellipse cx="4" cy="0" rx="4.5" ry="3.2" fill="#FB7185" transform="rotate(25 4 0)" />
+              </g>
             </svg>
 
             <ol className="path-nodes">
@@ -541,13 +569,15 @@ export default function Home() {
                       </div>
 
                       <div className="node-caption">
-                        <PlaceArt kind={s.kind} size={62} />
+                        <PlaceArt kind={s.kind} size={60} />
                         <div className="node-copy">
                           <span className="node-pos-pill">{s.tag}</span>
                           <strong>{s.name}</strong>
                           <small>{s.hint}</small>
-                          <span className="node-guest-cta">{user ? 'Mulai Belajar →' : 'Masuk untuk mulai →'}</span>
                         </div>
+                        <span className="node-play-dot" aria-hidden="true">
+                          <Icon name="play" size={15} />
+                        </span>
                       </div>
                     </Link>
                   </li>

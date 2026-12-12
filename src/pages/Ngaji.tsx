@@ -4,6 +4,7 @@ import { Burst, Stars } from '../components/Tunas';
 import { Mascot } from '../components/Mascot';
 import { DrawCanvas, type DrawHandle } from '../components/DrawCanvas';
 import { StickerSeal } from '../components/ArtBadges';
+import { RehalMushafArt } from '../components/IslamicDecor';
 import { Icon } from '../components/Icon';
 import { IQRO_STAGES, type IqroStage, type IqroTile } from '../data/ngaji';
 import { addRaport, setProgress, useProfile, useProgress } from '../lib/store';
@@ -227,6 +228,10 @@ export default function Ngaji() {
                   </button>
                 ))}
               </div>
+            </div>
+
+            <div className="hero-side-art hide-sm">
+              <RehalMushafArt size={146} />
             </div>
           </div>
         </section>
