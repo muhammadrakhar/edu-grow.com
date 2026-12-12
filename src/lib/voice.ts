@@ -1,10 +1,14 @@
 /**
- * EduGrow Cheerful & Natural Voice Engine (Kak Zidan & Kak Aisyah).
- * Priority:
- *  1) Pre-generated studio neural AI audio (`public/audio/manifest.json` via `npm run audio:generate`)
- *  2) Highest-ranked Neural / Online Natural Web Speech voice (`Microsoft Gadis Online (Natural)`,
- *     `Google Bahasa Indonesia`, `Microsoft Zariyah Online (Natural)`, etc.) enhanced with
- *     clause-level cheerful prosody, phonetic smoothing, and warm musical chimes.
+ * EduGrow Human-Like Cheerful Voice & Authentic Qari Murottal Engine.
+ *
+ * Audio Priority:
+ *  1) Quranic Verses (Al-Fatihah, Al-Ikhlas, Al-Kautsar, Basmalah):
+ *     ALWAYS authentic Qari Murottal MP3s (`public/audio/murottal/` — Sheikh Mishary Alafasy),
+ *     NEVER synthetic AI speech. Multi-ayah recitations play sequentially ayah-by-ayah.
+ *  2) Pre-generated Studio Neural MP3 clips (`public/audio/id-ceria/`, `id-hangat/`, `ar/`)
+ *     generated via `id-ID-GadisNeural` & `ar-SA-ZariyahNeural` for 0ms human narration.
+ *  3) Live Cached Neural Studio TTS (`/api?action=tts`) for dynamic text (names, math sums, AI pose feedback).
+ *  4) Smooth Web Speech fallback (zero robotic pitch-shift distortion, natural clause pauses).
  */
 import { useSyncExternalStore } from 'react';
 
@@ -15,7 +19,7 @@ export interface SpeakOpts {
   lang?: Lang;
   rate?: number;
   pitch?: number;
-  /** Fallback text (Latin) used when no Arabic voice exists on the device. */
+  /** Fallback text (Latin) used only if audio & Arabic TTS are unavailable offline. */
   fallback?: string;
 }
 
@@ -25,6 +29,15 @@ interface State {
   hasLast: boolean;
   style: VoiceStyle;
   voiceLabel: string;
+}
+
+type AudioRef = string | string[];
+
+interface StructuredManifest {
+  murottal?: Record<string, AudioRef>;
+  ceria?: Record<string, AudioRef>;
+  hangat?: Record<string, AudioRef>;
+  ar?: Record<string, AudioRef>;
 }
 
 const MUTE_KEY = 'eg.muted';
@@ -38,7 +51,7 @@ let state: State = {
   speaking: false,
   hasLast: false,
   style: readInitialStyle(),
-  voiceLabel: 'Suara Ceria',
+  voiceLabel: 'Kak Gadis & Murottal ✨',
 };
 
 const subs = new Set<() => void>();
@@ -49,8 +62,6 @@ const set = (p: Partial<State>) => {
 
 let last: { text: string; opts: SpeakOpts } | null = null;
 let audioEl: HTMLAudioElement | null = null;
-let manifest: Record<string, string> = {};
-let normManifest: Record<string, string> = {};
 let token = 0;
 const synth = typeof window !== 'undefined' ? window.speechSynthesis : undefined;
 
@@ -58,42 +69,70 @@ const normKey = (s: string) =>
   s
     .trim()
     .toLowerCase()
+    .replace(/[۞✦✧★☆]/g, '')
     .replace(/[’‘`]/g, "'")
-    .replace(/\s+/g, ' ');
+    .replace(/\s+/g, ' ')
+    .trim();
 
-fetch('/audio/manifest.json')
-  .then((r) => (r.ok ? r.json() : {}))
-  .then((m) => {
-    manifest = m || {};
-    normManifest = {};
-    for (const [k, v] of Object.entries(manifest)) {
-      normManifest[normKey(k)] = v;
-    }
-  })
-  .catch(() => {});
+const normArKey = (s: string) =>
+  s
+    .trim()
+    .replace(/[۞✦✧★☆]/g, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+
+// Separate normalized lookup tables for instant offline-capable studio audio
+const murottalMap = new Map<string, AudioRef>();
+const ceriaMap = new Map<string, AudioRef>();
+const hangatMap = new Map<string, AudioRef>();
+const arMap = new Map<string, AudioRef>();
+const liveAudioCache = new Map<string, string>(); // in-memory cached Blob URLs for dynamic TTS
+
+const addEntries = (target: Map<string, AudioRef>, rec: Record<string, AudioRef> | undefined, isArabic = false) => {
+  if (!rec) return;
+  for (const [k, v] of Object.entries(rec)) {
+    target.set(k, v);
+    target.set(isArabic ? normArKey(k) : normKey(k), v);
+  }
+};
+
+const manifestReady =
+  typeof fetch !== 'undefined'
+    ? fetch('/audio/manifest.json')
+        .then((r) => (r.ok ? r.json() : {}))
+        .then((raw: StructuredManifest | Record<string, AudioRef>) => {
+          if (raw && ('murottal' in raw || 'ceria' in raw || 'hangat' in raw || 'ar' in raw)) {
+            const m = raw as StructuredManifest;
+            addEntries(murottalMap, m.murottal, true);
+            addEntries(ceriaMap, m.ceria, false);
+            addEntries(hangatMap, m.hangat, false);
+            addEntries(arMap, m.ar, true);
+          } else if (raw) {
+            addEntries(ceriaMap, raw as Record<string, AudioRef>, false);
+          }
+        })
+        .catch(() => {})
+    : Promise.resolve();
 
 let voices: SpeechSynthesisVoice[] = [];
 let voiceChoiceIdx = 0;
 
-function shortVoiceLabel(v?: SpeechSynthesisVoice): string {
+function shortVoiceLabel(hasStudio = true): string {
+  if (hasStudio) return state.style === 'ceria' ? 'Kak Gadis & Qari ✨' : 'Suara Hangat & Qari';
+  const v = pickVoice('id-ID');
   if (!v) return state.style === 'ceria' ? 'Ceria AI' : 'Hangat AI';
   if (/gadis/i.test(v.name)) return 'Kak Gadis ✨';
-  if (/ardi/i.test(v.name)) return 'Kak Ardi ✨';
   if (/google/i.test(v.name)) return 'Kak Ceria ✨';
   if (/damayanti/i.test(v.name)) return 'Kak Damayanti';
-  if (/natural|neural/i.test(v.name)) return 'Natural AI ✨';
   return v.name.replace(/Microsoft |Google |Online |\(Natural\)|- Indonesian.*/gi, '').trim() || 'Suara AI';
 }
 
 const loadVoices = () => {
   voices = synth?.getVoices() ?? [];
-  const best = pickVoice('id-ID');
-  if (best) set({ voiceLabel: shortVoiceLabel(best) });
 };
 loadVoices();
 synth?.addEventListener?.('voiceschanged', loadVoices);
 
-/** Wait briefly on first page load so Chrome/Edge finish populating neural voices instead of falling back to SAPI. */
 function ensureVoices(): Promise<void> {
   if (!synth || voices.length > 0) return Promise.resolve();
   loadVoices();
@@ -109,7 +148,7 @@ function ensureVoices(): Promise<void> {
     };
     const onVoices = () => finish();
     synth?.addEventListener?.('voiceschanged', onVoices);
-    setTimeout(finish, 380);
+    setTimeout(finish, 360);
   });
 }
 
@@ -117,13 +156,12 @@ function rankVoices(lang: Lang): SpeechSynthesisVoice[] {
   const base = lang.slice(0, 2).toLowerCase();
   const list = voices.filter((v) => v.lang.replace('_', '-').toLowerCase().startsWith(base));
   const score = (v: SpeechSynthesisVoice) =>
-    (/natural|neural/i.test(v.name) ? 12 : 0) +
-    (/online/i.test(v.name) ? 7 : 0) +
+    (/natural|neural/i.test(v.name) ? 14 : 0) +
+    (/online/i.test(v.name) ? 8 : 0) +
     (/gadis|zariyah/i.test(v.name) ? 6 : 0) +
-    (/ardi|hamed/i.test(v.name) ? 4 : 0) +
-    (/google/i.test(v.name) ? 5 : 0) +
-    (/damayanti|female|wanita/i.test(v.name) ? 3 : 0) +
-    (/andika/i.test(v.name) && !/online|natural/i.test(v.name) ? -4 : 0) +
+    (/google/i.test(v.name) ? 6 : 0) +
+    (/damayanti|female|wanita/i.test(v.name) ? 4 : 0) +
+    (/andika/i.test(v.name) && !/online|natural/i.test(v.name) ? -8 : 0) +
     (v.lang.replace('_', '-') === lang ? 2 : 0);
   return [...list].sort((a, b) => score(b) - score(a));
 }
@@ -140,12 +178,14 @@ export const hasArabicVoice = () => {
   return rankVoices('ar-SA').length > 0;
 };
 
-/** Clean decorative symbols & expand abbreviations so Indonesian TTS sounds warm, smooth, and natural. */
+/** Expand symbols & add subtle human breathing commas for Web Speech fallback. */
 function naturalizeIndonesian(raw: string): string {
   return raw
     .replace(/[۞✦✧★☆→←↔·•]/g, ' ')
     .replace(/Assalamu[’'`]?alaikum/gi, "Assalaamu'alaikum")
     .replace(/Masya\s*Allah/gi, 'Masyaa Allah')
+    .replace(/Barakallah/gi, 'Baarakallaah')
+    .replace(/\b(Yeay|Hore|Wah|Nah|Yuk|Ayo)\b(?!,)/gi, '$1,')
     .replace(/(\d+)\s*[×x]\b/gi, '$1 kali')
     .replace(/(\d+)\s*[–-]\s*(\d+)/g, '$1 sampai $2')
     .replace(/\/100\b/g, ' dari seratus')
@@ -154,6 +194,73 @@ function naturalizeIndonesian(raw: string): string {
     .replace(/\bAI\b/g, 'pintar')
     .replace(/\s+/g, ' ')
     .trim();
+}
+
+function lookupAudio(text: string, lang: Lang): AudioRef | undefined {
+  const raw = text.trim();
+  const arNorm = normArKey(raw);
+  const idNorm = normKey(raw);
+
+  // 1. ALWAYS check real Qari Murottal first for Quranic ayahs / surahs (never AI voice)
+  const murottal = murottalMap.get(raw) ?? murottalMap.get(arNorm);
+  if (murottal) return murottal;
+
+  // 2. Non-Quranic Arabic dhikr / doa / Iqro tiles
+  if (lang === 'ar-SA') {
+    return arMap.get(raw) ?? arMap.get(arNorm);
+  }
+
+  // 3. Indonesian Studio Human Voices (style-specific)
+  const styleMap = state.style === 'hangat' ? hangatMap : ceriaMap;
+  return styleMap.get(raw) ?? styleMap.get(idNorm) ?? ceriaMap.get(raw) ?? ceriaMap.get(idNorm);
+}
+
+function playAudioSequence(urls: string[], myToken: number, rate = 1): Promise<boolean> {
+  return new Promise((resolve) => {
+    const playNext = (i: number) => {
+      if (myToken !== token) {
+        resolve(true);
+        return;
+      }
+      if (i >= urls.length) {
+        resolve(true);
+        return;
+      }
+      const el = new Audio(urls[i]);
+      audioEl = el;
+      el.playbackRate = rate;
+      el.onended = () => playNext(i + 1);
+      el.onerror = () => resolve(false);
+      el.play().catch(() => resolve(false));
+    };
+    playNext(0);
+  });
+}
+
+async function fetchLiveNeuralTts(text: string, lang: Lang, myToken: number): Promise<string | null> {
+  const clean = lang === 'id-ID' ? naturalizeIndonesian(text) : normArKey(text);
+  if (!clean || clean.length > 400) return null;
+  const cacheKey = `${lang}|${state.style}|${clean}`;
+  const cached = liveAudioCache.get(cacheKey);
+  if (cached) return cached;
+
+  try {
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 3500);
+    const url = `/api?action=tts&text=${encodeURIComponent(clean)}&lang=${encodeURIComponent(lang)}&style=${encodeURIComponent(state.style)}`;
+    const res = await fetch(url, { signal: ctrl.signal });
+    clearTimeout(timer);
+    if (!res.ok || myToken !== token) return null;
+    const ct = res.headers.get('content-type') || '';
+    if (!ct.includes('audio')) return null;
+    const blob = await res.blob();
+    if (blob.size < 800 || myToken !== token) return null;
+    const objUrl = URL.createObjectURL(blob);
+    liveAudioCache.set(cacheKey, objUrl);
+    return objUrl;
+  } catch {
+    return null;
+  }
 }
 
 interface ProsodyPart {
@@ -165,14 +272,13 @@ interface ProsodyPart {
 const CHEER_RE =
   /!|assalaamu|masyaa|alhamdulillah|subhanallah|hebat|pintar|yeay|hore|keren|mantap|bagus|berhasil|selamat|ayo|yuk|semangat/i;
 
-/** Break sentences into expressive micro-clauses with lively, smiling intonation for kids. */
 function buildExpressiveParts(text: string, lang: Lang, opts: SpeakOpts): ProsodyPart[] {
   if (lang === 'ar-SA') {
     const parts = text.match(/[^.!?،؛]+[.!?،؛]*|.+$/g)?.map((s) => s.trim()).filter(Boolean) ?? [text];
     return parts.map((p) => ({
       text: p,
       rate: opts.rate ?? 0.82,
-      pitch: opts.pitch ?? 1.02,
+      pitch: Math.min(1.04, opts.pitch ?? 1.0),
     }));
   }
 
@@ -180,30 +286,28 @@ function buildExpressiveParts(text: string, lang: Lang, opts: SpeakOpts): Prosod
   const rawClauses = clean.match(/[^.!?]+[.!?]+|[^.!?]+$/g)?.map((s) => s.trim()).filter(Boolean) ?? [clean];
 
   const isCeria = state.style === 'ceria';
-  const baseRate = opts.rate ?? (isCeria ? 1.03 : 0.96);
-  const basePitch = opts.pitch ?? (isCeria ? 1.18 : 1.08);
+  // Keep Web Speech pitch close to 1.0 so neural/SAPI voices NEVER get metallic vocoder artifacts
+  const baseRate = opts.rate ?? (isCeria ? 1.02 : 0.94);
+  const basePitch = opts.pitch ?? (isCeria ? 1.05 : 0.99);
 
-  return rawClauses.map((clause, idx) => {
+  return rawClauses.map((clause) => {
     const isExclaim = clause.endsWith('!') || CHEER_RE.test(clause);
     const isQuestion = clause.endsWith('?');
     let rate = baseRate;
     let pitch = basePitch;
 
     if (isExclaim) {
-      rate = opts.rate ?? (isCeria ? 1.06 : 0.99);
-      pitch = opts.pitch ?? (isCeria ? 1.24 : 1.13);
+      rate = opts.rate ?? (isCeria ? 1.05 : 0.96);
+      pitch = opts.pitch ?? (isCeria ? 1.08 : 1.01);
     } else if (isQuestion) {
-      rate = opts.rate ?? (isCeria ? 1.02 : 0.96);
-      pitch = opts.pitch ?? (isCeria ? 1.21 : 1.12);
-    } else if (idx === 0 && rawClauses.length > 1) {
-      // Friendly upbeat opening clause
-      pitch = basePitch + 0.03;
+      rate = opts.rate ?? (isCeria ? 1.0 : 0.94);
+      pitch = opts.pitch ?? (isCeria ? 1.07 : 1.01);
     }
 
     return {
       text: clause,
-      rate: Math.min(1.25, Math.max(0.75, rate)),
-      pitch: Math.min(1.38, Math.max(0.85, pitch)),
+      rate: Math.min(1.16, Math.max(0.78, rate)),
+      pitch: Math.min(1.09, Math.max(0.92, pitch)),
     };
   });
 }
@@ -227,16 +331,38 @@ export async function speak(text: string, opts: SpeakOpts = {}): Promise<void> {
   set({ speaking: true });
   const done = () => my === token && set({ speaking: false });
 
-  const file = manifest[text] ?? normManifest[normKey(text)];
-  if (file) {
-    return new Promise((res) => {
-      audioEl = new Audio(file);
-      audioEl.playbackRate = state.style === 'ceria' ? 1.03 : 0.97;
-      audioEl.onended = audioEl.onerror = () => (done(), res());
-      audioEl.play().catch(() => (done(), res()));
-    });
+  await manifestReady;
+  if (my !== token) return;
+
+  const lang: Lang = opts.lang ?? 'id-ID';
+
+  // 1) Pre-generated Studio Clips & Authentic Qari Murottal (zero robot!)
+  const staticClip = lookupAudio(text, lang);
+  if (staticClip) {
+    set({ voiceLabel: shortVoiceLabel(true) });
+    const list = Array.isArray(staticClip) ? staticClip : [staticClip];
+    // Never speed-distort Qari Murottal; in Hangat mode play ID studio clips gently at 0.94x without pitch distortion
+    const isWarmFallback = lang === 'id-ID' && state.style === 'hangat' && !hangatMap.has(text.trim());
+    const ok = await playAudioSequence(list, my, isWarmFallback ? 0.94 : 1);
+    if (ok) {
+      done();
+      return;
+    }
   }
 
+  // 2) Live Neural Studio TTS endpoint (/api?action=tts) for dynamic phrases
+  const liveUrl = await fetchLiveNeuralTts(text, lang, my);
+  if (my !== token) return;
+  if (liveUrl) {
+    set({ voiceLabel: shortVoiceLabel(true) });
+    const ok = await playAudioSequence([liveUrl], my, 1);
+    if (ok) {
+      done();
+      return;
+    }
+  }
+
+  // 3) Smooth Web Speech Fallback (strictly pitch-capped for natural warmth)
   if (!synth) {
     done();
     return;
@@ -245,16 +371,16 @@ export async function speak(text: string, opts: SpeakOpts = {}): Promise<void> {
   await ensureVoices();
   if (my !== token) return;
 
-  let lang: Lang = opts.lang ?? 'id-ID';
+  let fbLang: Lang = lang;
   let say = text;
-  if (lang === 'ar-SA' && !hasArabicVoice()) {
-    lang = 'id-ID';
+  if (fbLang === 'ar-SA' && !hasArabicVoice()) {
+    fbLang = 'id-ID';
     say = opts.fallback ?? text;
   }
 
-  const voice = pickVoice(lang);
-  if (lang === 'id-ID' && voice) set({ voiceLabel: shortVoiceLabel(voice) });
-  const parts = buildExpressiveParts(say, lang, opts);
+  const voice = pickVoice(fbLang);
+  set({ voiceLabel: shortVoiceLabel(false) });
+  const parts = buildExpressiveParts(say, fbLang, opts);
 
   return new Promise((res) => {
     const next = (i: number) => {
@@ -265,12 +391,22 @@ export async function speak(text: string, opts: SpeakOpts = {}): Promise<void> {
       }
       const part = parts[i];
       const u = new SpeechSynthesisUtterance(part.text);
-      u.lang = lang;
+      u.lang = fbLang;
       if (voice) u.voice = voice;
       u.rate = part.rate;
       u.pitch = part.pitch;
       u.volume = 1;
-      u.onend = () => next(i + 1);
+      u.onend = () => {
+        if (my !== token) {
+          res();
+          return;
+        }
+        if (i + 1 < parts.length) {
+          setTimeout(() => next(i + 1), 105);
+        } else {
+          next(i + 1);
+        }
+      };
       u.onerror = () => {
         done();
         res();
@@ -298,8 +434,7 @@ export function toggleVoiceStyle() {
   if (ranked.length > 1 && nextStyle === 'ceria') {
     voiceChoiceIdx = (voiceChoiceIdx + 1) % Math.min(2, ranked.length);
   }
-  const v = pickVoice('id-ID');
-  set({ style: nextStyle, voiceLabel: shortVoiceLabel(v) });
+  set({ style: nextStyle, voiceLabel: shortVoiceLabel(true) });
   chime('pop');
   speak(
     nextStyle === 'ceria'
@@ -351,7 +486,6 @@ export function chime(kind: ChimeKind = 'good') {
     const seq = sequences[kind];
     seq.notes.forEach((f, i) => {
       const t = now + i * seq.step;
-      // Warm fundamental + bell overtone
       [1, 2].forEach((mult, idx) => {
         const o = ctx.createOscillator();
         const g = ctx.createGain();

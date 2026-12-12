@@ -9,12 +9,73 @@ ini_set('display_errors', '0');
 header('Access-Control-Allow-Origin: *');
 header('Access-Control-Allow-Methods: GET, POST, OPTIONS');
 header('Access-Control-Allow-Headers: Content-Type, Authorization');
-header('Content-Type: application/json; charset=utf-8');
 
 if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'OPTIONS') {
   http_response_code(204);
   exit;
 }
+
+// Fast Human-like Neural TTS Endpoint (Edge Neural Studio Voice + Disk Cache, Zero DB Overhead)
+if (($_GET['action'] ?? '') === 'tts') {
+  $text = trim((string) ($_GET['text'] ?? ''));
+  $lang = ($_GET['lang'] ?? 'id-ID') === 'ar-SA' ? 'ar-SA' : 'id-ID';
+  $style = ($_GET['style'] ?? 'ceria') === 'hangat' ? 'hangat' : 'ceria';
+
+  if ($text === '' || mb_strlen($text, 'UTF-8') > 420) {
+    http_response_code(400);
+    header('Content-Type: application/json; charset=utf-8');
+    echo json_encode(['ok' => false, 'error' => 'Invalid TTS text']);
+    exit;
+  }
+
+  $voice = $lang === 'ar-SA' ? 'ar-SA-ZariyahNeural' : 'id-ID-GadisNeural';
+  $rate = $lang === 'ar-SA' ? '-12%' : ($style === 'ceria' ? '+7%' : '-3%');
+  $pitch = $lang === 'ar-SA' ? '+0Hz' : ($style === 'ceria' ? '+5Hz' : '+0Hz');
+
+  $cacheDir = __DIR__ . '/tts_cache';
+  if (!is_dir($cacheDir)) {
+    @mkdir($cacheDir, 0775, true);
+  }
+  $hash = sha1("{$voice}|{$rate}|{$pitch}|{$text}");
+  $mp3File = "{$cacheDir}/{$hash}.mp3";
+
+  if (!is_file($mp3File) || filesize($mp3File) < 800) {
+    $txtFile = "{$cacheDir}/{$hash}.txt";
+    file_put_contents($txtFile, $text);
+    $worker = __DIR__ . '/tts_worker.py';
+    $pyBin = is_file('C:\\Python314\\python.exe') ? 'C:\\Python314\\python.exe' : 'python';
+    $proc = @proc_open(
+      [$pyBin, $worker, $txtFile, $voice, $rate, $pitch, $mp3File],
+      [0 => ['pipe', 'r'], 1 => ['pipe', 'w'], 2 => ['pipe', 'w']],
+      $pipes,
+      __DIR__
+    );
+    if (is_resource($proc)) {
+      fclose($pipes[0]);
+      stream_get_contents($pipes[1]);
+      stream_get_contents($pipes[2]);
+      fclose($pipes[1]);
+      fclose($pipes[2]);
+      proc_close($proc);
+    }
+    @unlink($txtFile);
+  }
+
+  if (is_file($mp3File) && filesize($mp3File) > 800) {
+    header('Content-Type: audio/mpeg');
+    header('Cache-Control: public, max-age=31536000, immutable');
+    header('Content-Length: ' . filesize($mp3File));
+    readfile($mp3File);
+    exit;
+  }
+
+  http_response_code(503);
+  header('Content-Type: application/json; charset=utf-8');
+  echo json_encode(['ok' => false, 'error' => 'TTS unavailable']);
+  exit;
+}
+
+header('Content-Type: application/json; charset=utf-8');
 
 $dbHost = getenv('DB_HOST') ?: '127.0.0.1';
 $dbPort = getenv('DB_PORT') ?: '3306';
