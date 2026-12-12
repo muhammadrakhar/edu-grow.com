@@ -28,9 +28,9 @@ if (($_GET['action'] ?? '') === 'tts') {
     exit;
   }
 
-  $voice = $lang === 'ar-SA' ? 'ar-SA-ZariyahNeural' : 'id-ID-GadisNeural';
-  $rate = $lang === 'ar-SA' ? '-12%' : ($style === 'ceria' ? '+7%' : '-3%');
-  $pitch = $lang === 'ar-SA' ? '+0Hz' : ($style === 'ceria' ? '+5Hz' : '+0Hz');
+  $voice = $lang === 'ar-SA' ? 'ar-SA-HamedNeural' : 'id-ID-GadisNeural';
+  $rate = $lang === 'ar-SA' ? '-15%' : ($style === 'ceria' ? '+5%' : '-3%');
+  $pitch = $lang === 'ar-SA' ? '+0Hz' : ($style === 'ceria' ? '+3Hz' : '+0Hz');
 
   $cacheDir = __DIR__ . '/tts_cache';
   if (!is_dir($cacheDir)) {

@@ -2,9 +2,9 @@
 EduGrow Studio Audio & Authentic Qari Murottal Generator
 1) Downloads authentic Qari Mishary Rashid Alafasy Murottal MP3s for Quranic verses
    (Al-Fatihah 1-7, Al-Ikhlas 1-4, Al-Kautsar 1-3, Basmalah) into public/audio/murottal/.
-2) Uses Microsoft Edge Neural studio voices (id-ID-GadisNeural for lively cheerful Indonesian
-   & ar-SA-ZariyahNeural for non-Quranic Salat dhikr, Doa Belajar, and Iqro drills).
-3) Retries gracefully with gentle concurrency and writes public/audio/manifest.json.
+2) Uses ar-SA-HamedNeural with Tajwid/Waqf-corrected Arabic endings for Salat dhikr & prayers,
+   ar-SA-ZariyahNeural for Iqro letters/drills, and id-ID-GadisNeural for cheerful Indonesian.
+3) Writes public/audio/manifest.json and src/data/audioManifest.json.
 """
 import asyncio
 import hashlib
@@ -103,19 +103,20 @@ ID_PHRASES = [
     *[f"Ayo tulis huruf {ch}." for ch in "abcdeikmostu"],
     "Selamat datang di Halaman Masjid Salat Kids! Pilih waktu salat di bawah, lalu kita praktik berurutan dari niat sampai salam.",
     "Salat Subuh, 2 rakaat.", "Salat Dzuhur, 4 rakaat.", "Salat Ashar, 4 rakaat.", "Salat Maghrib, 3 rakaat.", "Salat Isya, 4 rakaat.",
-    # Rakaat 1 specific niat & takbir
+    # Rakaat 1 Niat, Takbir & Doa Iftitah
     "Rakaat 1. Berdiri dan niat. Berdiri tegak menghadap kiblat. Ucapkan niat di dalam hati: Aku niat salat Subuh dua rakaat karena Allah.",
     "Rakaat 1. Berdiri dan niat. Berdiri tegak menghadap kiblat. Ucapkan niat di dalam hati: Aku niat salat Dzuhur empat rakaat karena Allah.",
     "Rakaat 1. Berdiri dan niat. Berdiri tegak menghadap kiblat. Ucapkan niat di dalam hati: Aku niat salat Ashar empat rakaat karena Allah.",
     "Rakaat 1. Berdiri dan niat. Berdiri tegak menghadap kiblat. Ucapkan niat di dalam hati: Aku niat salat Maghrib tiga rakaat karena Allah.",
     "Rakaat 1. Berdiri dan niat. Berdiri tegak menghadap kiblat. Ucapkan niat di dalam hati: Aku niat salat Isya empat rakaat karena Allah.",
     "Rakaat 1. Takbiratul ihram. Angkat kedua tangan sejajar telinga, lalu ucapkan:",
+    "Rakaat 1. Doa Iftitah. Letakkan tangan kanan di atas tangan kiri di dada, lalu baca Doa Iftitah:",
     # Core Salat steps across Rakaat 1..4
     *[
         f"Rakaat {rk}. {name}. {guide}"
         for rk in range(1, 5)
         for name, guide in [
-            ("Membaca Al-Fatihah", "Tangan kanan di atas tangan kiri di depan dada. Baca Al-Fatihah:"),
+            ("Membaca Al-Fatihah", "Tetap bersedekap dengan tenang, lalu baca Surat Al-Fatihah:"),
             ("Rukuk", "Membungkuk, tangan memegang lutut, punggung lurus. Baca tiga kali:"),
             ("I’tidal", "Bangun dari rukuk sampai berdiri tegak, lalu baca:"),
             ("Sujud", "Dahi, hidung, kedua telapak tangan, lutut, dan ujung kaki menempel. Baca tiga kali:"),
@@ -125,15 +126,15 @@ ID_PHRASES = [
     ],
     *[f"Rakaat {rk}. Membaca surat pendek. Lanjutkan dengan surat pendek:" for rk in (1, 2)],
     *[f"Rakaat {rk}. Berdiri untuk rakaat ke-{rk}. Bangun sambil mengucapkan takbir." for rk in (2, 3, 4)],
-    "Rakaat 2. Tasyahud awal. Duduk tasyahud dan baca:",
+    "Rakaat 2. Tasyahud awal. Duduk tasyahud awal dengan jari telunjuk kanan menunjuk saat syahadat:",
     *[
         f"Rakaat {rk}. {name}. {guide}"
         for rk in (2, 3, 4)
         for name, guide in [
-            ("Tasyahud akhir", "Duduk tasyahud akhir. Baca tasyahud:"),
-            ("Shalawat", "Lanjutkan dengan shalawat:"),
-            ("Salam ke kanan", "Tengokkan kepala ke kanan sambil mengucapkan:"),
-            ("Salam ke kiri", "Lalu tengokkan kepala ke kiri:"),
+            ("Tasyahud akhir", "Duduk tasyahud akhir. Baca bacaan tasyahud:"),
+            ("Shalawat Ibrahimiyah", "Lanjutkan dengan membaca Shalawat Ibrahimiyah:"),
+            ("Salam ke kanan", "Tengokkan kepala ke kanan sambil mengucapkan salam:"),
+            ("Salam ke kiri", "Lalu tengokkan kepala ke kiri sambil mengucapkan salam:"),
         ]
     ],
     *[f"Alhamdulillah, MasyaAllah hebat sekali! Salat {name} selesai tuntas dari niat sampai salam. Ini raport bintangmu!" for name in ["Subuh","Dzuhur","Ashar","Maghrib","Isya"]],
@@ -149,23 +150,64 @@ ID_PHRASES = [
     "Posisimu sudah siap! Sekarang klik Cek Gerakanku!",
 ]
 
-AR_PHRASES = [
-    "رَبِّ زِدْنِي عِلْمًا وَارْزُقْنِي فَهْمًا",
-    "اللّٰهُ أَكْبَرُ",
-    "سُبْحَانَ رَبِّيَ الْعَظِيْمِ",
-    "سَمِعَ اللّٰهُ لِمَنْ حَمِدَهُ",
-    "رَبَّنَا لَكَ الْحَمْدُ",
-    "سَمِعَ اللّٰهُ لِمَنْ حَمِدَهُ . رَبَّنَا لَكَ الْحَمْدُ",
-    "سُبْحَانَ رَبِّيَ الْاَعْلٰى",
-    "رَبِّ اغْفِرْ لِيْ وَارْحَمْنِيْ وَاجْبُرْنِيْ وَارْفَعْنِيْ وَارْزُقْنِيْ وَاهْدِنِيْ وَعَافِنِيْ وَاعْفُ عَنِّيْ",
-    "اَلتَّحِيَّاتُ لِلّٰهِ وَالصَّلَوَاتُ وَالطَّيِّبَاتُ",
-    "اَلسَّلَامُ عَلَيْكَ اَيُّهَا النَّبِيُّ وَرَحْمَةُ اللّٰهِ وَبَرَكَاتُهُ",
-    "اَلسَّلَامُ عَلَيْنَا وَعَلٰى عِبَادِ اللّٰهِ الصَّالِحِيْنَ",
-    "اَشْهَدُ اَنْ لَا اِلٰهَ اِلَّا اللّٰهُ وَاَشْهَدُ اَنَّ مُحَمَّدًا رَسُوْلُ اللّٰهِ",
-    "اَلتَّحِيَّاتُ لِلّٰهِ وَالصَّلَوَاتُ وَالطَّيِّبَاتُ . اَلسَّلَامُ عَلَيْكَ اَيُّهَا النَّبِيُّ وَرَحْمَةُ اللّٰهِ وَبَرَكَاتُهُ . اَلسَّلَامُ عَلَيْنَا وَعَلٰى عِبَادِ اللّٰهِ الصَّالِحِيْنَ . اَشْهَدُ اَنْ لَا اِلٰهَ اِلَّا اللّٰهُ وَاَشْهَدُ اَنَّ مُحَمَّدًا رَسُوْلُ اللّٰهِ",
-    "اَللّٰهُمَّ صَلِّ عَلٰى مُحَمَّدٍ وَعَلٰى اٰلِ مُحَمَّدٍ",
-    "اَلسَّلَامُ عَلَيْكُمْ وَرَحْمَةُ اللّٰهِ",
-    # Iqro tiles & drills
+# Arabic prayer readings: (display_key_matching_shalat_ts, waqf_tts_text_for_correct_tajwid)
+PRAYER_AR_PAIRS = [
+    # Doa Belajar
+    ("رَبِّ زِدْنِي عِلْمًا وَارْزُقْنِي فَهْمًا", "رَبِّ زِدْنِي عِلْمًا وَارْزُقْنِي فَهْمَا"),
+    # Niat 5 waktu
+    ("اُصَلِّيْ فَرْضَ الصُّبْحِ رَكْعَتَيْنِ مُسْتَقْبِلَ الْقِبْلَةِ اَدَاءً لِلّٰهِ تَعَالٰى", "أُصَلِّي فَرْضَ الصُّبْحِ رَكْعَتَيْنِ مُسْتَقْبِلَ الْقِبْلَةِ أَدَاءً لِلّٰهِ تَعَالٰى"),
+    ("اُصَلِّيْ فَرْضَ الظُّهْرِ اَرْبَعَ رَكَعَاتٍ مُسْتَقْبِلَ الْقِبْلَةِ اَدَاءً لِلّٰهِ تَعَالٰى", "أُصَلِّي فَرْضَ الظُّهْرِ أَرْبَعَ رَكَعَاتٍ مُسْتَقْبِلَ الْقِبْلَةِ أَدَاءً لِلّٰهِ تَعَالٰى"),
+    ("اُصَلِّيْ فَرْضَ الْعَصْرِ اَرْبَعَ رَكَعَاتٍ مُسْتَقْبِلَ الْقِبْلَةِ اَدَاءً لِلّٰهِ تَعَالٰى", "أُصَلِّي فَرْضَ الْعَصْرِ أَرْبَعَ رَكَعَاتٍ مُسْتَقْبِلَ الْقِبْلَةِ أَدَاءً لِلّٰهِ تَعَالٰى"),
+    ("اُصَلِّيْ فَرْضَ الْمَغْرِبِ ثَلَاثَ رَكَعَاتٍ مُسْتَقْبِلَ الْقِبْلَةِ اَدَاءً لِلّٰهِ تَعَالٰى", "أُصَلِّي فَرْضَ الْمَغْرِبِ ثَلَاثَ رَكَعَاتٍ مُسْتَقْبِلَ الْقِبْلَةِ أَدَاءً لِلّٰهِ تَعَالٰى"),
+    ("اُصَلِّيْ فَرْضَ الْعِشَاءِ اَرْبَعَ رَكَعَاتٍ مُسْتَقْبِلَ الْقِبْلَةِ اَدَاءً لِلّٰهِ تَعَالٰى", "أُصَلِّي فَرْضَ الْعِشَاءِ أَرْبَعَ رَكَعَاتٍ مُسْتَقْبِلَ الْقِبْلَةِ أَدَاءً لِلّٰهِ تَعَالٰى"),
+    # Takbir
+    ("اللّٰهُ أَكْبَرُ", "اللّٰهُ أَكْبَرْ"),
+    # Doa Iftitah lines & full sequence
+    ("اَللّٰهُ اَكْبَرُ كَبِيْرًا وَالْحَمْدُ لِلّٰهِ كَثِيْرًا وَسُبْحَانَ اللّٰهِ بُكْرَةً وَاَصِيْلًا", "اَللّٰهُ أَكْبَرُ كَبِيرًا، وَالْحَمْدُ لِلّٰهِ كَثِيرًا، وَسُبْحَانَ اللّٰهِ بُكْرَةً وَأَصِيلَا"),
+    ("اِنِّيْ وَجَّهْتُ وَجْهِيَ لِلَّذِيْ فَطَرَ السَّمٰوٰتِ وَالْاَرْضَ حَنِيْفًا مُسْلِمًا وَمَا اَنَا مِنَ الْمُشْرِكِيْنَ", "إِنِّي وَجَّهْتُ وَجْهِيَ لِلَّذِي فَطَرَ السَّمَاوَاتِ وَالْأَرْضَ حَنِيفًا مُسْلِمًا وَمَا أَنَا مِنَ الْمُشْرِكِينْ"),
+    ("اِنَّ صَلَاتِيْ وَنُسُكِيْ وَمَحْيَايَ وَمَمَاتِيْ لِلّٰهِ رَبِّ الْعٰلَمِيْنَ لَا شَرِيْكَ لَهُ وَبِذٰلِكَ اُمِرْتُ وَاَنَا مِنَ الْمُسْلِمِيْنَ", "إِنَّ صَلَاتِي وَنُسُكِي وَمَحْيَايَ وَمَمَاتِي لِلّٰهِ رَبِّ الْعَالَمِينْ، لَا شَرِيكَ لَهُ وَبِذٰلِكَ أُمِرْتُ وَأَنَا مِنَ الْمُسْلِمِينْ"),
+    (
+        "اَللّٰهُ اَكْبَرُ كَبِيْرًا وَالْحَمْدُ لِلّٰهِ كَثِيْرًا وَسُبْحَانَ اللّٰهِ بُكْرَةً وَاَصِيْلًا . اِنِّيْ وَجَّهْتُ وَجْهِيَ لِلَّذِيْ فَطَرَ السَّمٰوٰتِ وَالْاَرْضَ حَنِيْفًا مُسْلِمًا وَمَا اَنَا مِنَ الْمُشْرِكِيْنَ . اِنَّ صَلَاتِيْ وَنُسُكِيْ وَمَحْيَايَ وَمَمَاتِيْ لِلّٰهِ رَبِّ الْعٰلَمِيْنَ لَا شَرِيْكَ لَهُ وَبِذٰلِكَ اُمِرْتُ وَاَنَا مِنَ الْمُسْلِمِيْنَ",
+        "اَللّٰهُ أَكْبَرُ كَبِيرًا، وَالْحَمْدُ لِلّٰهِ كَثِيرًا، وَسُبْحَانَ اللّٰهِ بُكْرَةً وَأَصِيلَا. إِنِّي وَجَّهْتُ وَجْهِيَ لِلَّذِي فَطَرَ السَّمَاوَاتِ وَالْأَرْضَ حَنِيفًا مُسْلِمًا وَمَا أَنَا مِنَ الْمُشْرِكِينْ. إِنَّ صَلَاتِي وَنُسُكِي وَمَحْيَايَ وَمَمَاتِي لِلّٰهِ رَبِّ الْعَالَمِينْ، لَا شَرِيكَ لَهُ وَبِذٰلِكَ أُمِرْتُ وَأَنَا مِنَ الْمُسْلِمِينْ",
+    ),
+    # Rukuk & Sujud (dengan waqf sukun)
+    ("سُبْحَانَ رَبِّيَ الْعَظِيْمِ وَبِحَمْدِهِ", "سُبْحَانَ رَبِّيَ الْعَظِيمِ وَبِحَمْدِهْ"),
+    ("سُبْحَانَ رَبِّيَ الْاَعْلٰى وَبِحَمْدِهِ", "سُبْحَانَ رَبِّيَ الْأَعْلَى وَبِحَمْدِهْ"),
+    # I'tidal
+    ("سَمِعَ اللّٰهُ لِمَنْ حَمِدَهُ", "سَمِعَ اللّٰهُ لِمَنْ حَمِدَهْ"),
+    ("رَبَّنَا وَلَكَ الْحَمْدُ مِلْءَ السَّمٰوٰتِ وَمِلْءَ الْاَرْضِ وَمِلْءَ مَا شِئْتَ مِنْ شَيْءٍ بَعْدُ", "رَبَّنَا وَلَكَ الْحَمْدْ، مِلْءَ السَّمَاوَاتِ وَمِلْءَ الْأَرْضِ وَمِلْءَ مَا شِئْتَ مِنْ شَيْءٍ بَعْدْ"),
+    (
+        "سَمِعَ اللّٰهُ لِمَنْ حَمِدَهُ . رَبَّنَا وَلَكَ الْحَمْدُ مِلْءَ السَّمٰوٰتِ وَمِلْءَ الْاَرْضِ وَمِلْءَ مَا شِئْتَ مِنْ شَيْءٍ بَعْدُ",
+        "سَمِعَ اللّٰهُ لِمَنْ حَمِدَهْ. رَبَّنَا وَلَكَ الْحَمْدْ، مِلْءَ السَّمَاوَاتِ وَمِلْءَ الْأَرْضِ وَمِلْءَ مَا شِئْتَ مِنْ شَيْءٍ بَعْدْ",
+    ),
+    # Duduk di antara dua sujud
+    ("رَبِّ اغْفِرْ لِيْ وَارْحَمْنِيْ وَاجْبُرْنِيْ وَارْفَعْنِيْ وَارْزُقْنِيْ وَاهْدِنِيْ وَعَافِنِيْ وَاعْفُ عَنِّيْ", "رَبِّ اغْفِرْ لِي، وَارْحَمْنِي، وَاجْبُرْنِي، وَارْفَعْنِي، وَارْزُقْنِي، وَاهْدِنِي، وَعَافِنِي، وَاعْفُ عَنِّي"),
+    # Tasyahud Awal & Akhir + Shalawat Ibrahimiyah
+    ("اَلتَّحِيَّاتُ الْمُبَارَكَاتُ الصَّلَوَاتُ الطَّيِّبَاتُ لِلّٰهِ", "اَلتَّحِيَّاتُ الْمُبَارَكَاتُ الصَّلَوَاتُ الطَّيِّبَاتُ لِلّٰهْ"),
+    ("اَلسَّلَامُ عَلَيْكَ اَيُّهَا النَّبِيُّ وَرَحْمَةُ اللّٰهِ وَبَرَكَاتُهُ", "اَلسَّلَامُ عَلَيْكَ أَيُّهَا النَّبِيُّ وَرَحْمَةُ اللّٰهِ وَبَرَكَاتُهْ"),
+    ("اَلسَّلَامُ عَلَيْنَا وَعَلٰى عِبَادِ اللّٰهِ الصَّالِحِيْنَ", "اَلسَّلَامُ عَلَيْنَا وَعَلَى عِبَادِ اللّٰهِ الصَّالِحِينْ"),
+    ("اَشْهَدُ اَنْ لَا اِلٰهَ اِلَّا اللّٰهُ وَاَشْهَدُ اَنَّ مُحَمَّدًا رَسُوْلُ اللّٰهِ", "أَشْهَدُ أَنْ لَا إِلٰهَ إِلَّا اللّٰهُ، وَأَشْهَدُ أَنَّ مُحَمَّدًا رَسُولُ اللّٰهْ"),
+    ("اَللّٰهُمَّ صَلِّ عَلٰى مُحَمَّدٍ وَعَلٰى اٰلِ مُحَمَّدٍ", "اَللّٰهُمَّ صَلِّ عَلَى مُحَمَّدٍ، وَعَلَى آلِ مُحَمَّدْ"),
+    (
+        "اَلتَّحِيَّاتُ الْمُبَارَكَاتُ الصَّلَوَاتُ الطَّيِّبَاتُ لِلّٰهِ . اَلسَّلَامُ عَلَيْكَ اَيُّهَا النَّبِيُّ وَرَحْمَةُ اللّٰهِ وَبَرَكَاتُهُ . اَلسَّلَامُ عَلَيْنَا وَعَلٰى عِبَادِ اللّٰهِ الصَّالِحِيْنَ . اَشْهَدُ اَنْ لَا اِلٰهَ اِلَّا اللّٰهُ وَاَشْهَدُ اَنَّ مُحَمَّدًا رَسُوْلُ اللّٰهِ . اَللّٰهُمَّ صَلِّ عَلٰى مُحَمَّدٍ وَعَلٰى اٰلِ مُحَمَّدٍ",
+        "اَلتَّحِيَّاتُ الْمُبَارَكَاتُ الصَّلَوَاتُ الطَّيِّبَاتُ لِلّٰهْ. اَلسَّلَامُ عَلَيْكَ أَيُّهَا النَّبِيُّ وَرَحْمَةُ اللّٰهِ وَبَرَكَاتُهْ. اَلسَّلَامُ عَلَيْنَا وَعَلَى عِبَادِ اللّٰهِ الصَّالِحِينْ. أَشْهَدُ أَنْ لَا إِلٰهَ إِلَّا اللّٰهُ، وَأَشْهَدُ أَنَّ مُحَمَّدًا رَسُولُ اللّٰهْ. اَللّٰهُمَّ صَلِّ عَلَى مُحَمَّدٍ، وَعَلَى آلِ مُحَمَّدْ",
+    ),
+    (
+        "اَلتَّحِيَّاتُ الْمُبَارَكَاتُ الصَّلَوَاتُ الطَّيِّبَاتُ لِلّٰهِ . اَلسَّلَامُ عَلَيْكَ اَيُّهَا النَّبِيُّ وَرَحْمَةُ اللّٰهِ وَبَرَكَاتُهُ . اَلسَّلَامُ عَلَيْنَا وَعَلٰى عِبَادِ اللّٰهِ الصَّالِحِيْنَ . اَشْهَدُ اَنْ لَا اِلٰهَ اِلَّا اللّٰهُ وَاَشْهَدُ اَنَّ مُحَمَّدًا رَسُوْلُ اللّٰهِ",
+        "اَلتَّحِيَّاتُ الْمُبَارَكَاتُ الصَّلَوَاتُ الطَّيِّبَاتُ لِلّٰهْ. اَلسَّلَامُ عَلَيْكَ أَيُّهَا النَّبِيُّ وَرَحْمَةُ اللّٰهِ وَبَرَكَاتُهْ. اَلسَّلَامُ عَلَيْنَا وَعَلَى عِبَادِ اللّٰهِ الصَّالِحِينْ. أَشْهَدُ أَنْ لَا إِلٰهَ إِلَّا اللّٰهُ، وَأَشْهَدُ أَنَّ مُحَمَّدًا رَسُولُ اللّٰهْ",
+    ),
+    ("كَمَا صَلَّيْتَ عَلٰى اِبْرَاهِيْمَ وَعَلٰى اٰلِ اِبْرَاهِيْمَ", "كَمَا صَلَّيْتَ عَلَى إِبْرَاهِيمَ وَعَلَى آلِ إِبْرَاهِيمْ"),
+    ("وَبَارِكْ عَلٰى مُحَمَّدٍ وَعَلٰى اٰلِ مُحَمَّدٍ", "وَبَارِكْ عَلَى مُحَمَّدٍ وَعَلَى آلِ مُحَمَّدْ"),
+    ("كَمَا بَارَكْتَ عَلٰى اِبْرَاهِيْمَ وَعَلٰى اٰلِ اِبْرَاهِيْمَ فِي الْعٰلَمِيْنَ اِنَّكَ حَمِيْدٌ مَجِيْدٌ", "كَمَا بَارَكْتَ عَلَى إِبْرَاهِيمَ وَعَلَى آلِ إِبْرَاهِيمَ فِي الْعَالَمِينَ إِنَّكَ حَمِيدٌ مَجِيدْ"),
+    (
+        "اَللّٰهُمَّ صَلِّ عَلٰى مُحَمَّدٍ وَعَلٰى اٰلِ مُحَمَّدٍ . كَمَا صَلَّيْتَ عَلٰى اِبْرَاهِيْمَ وَعَلٰى اٰلِ اِبْرَاهِيْمَ . وَبَارِكْ عَلٰى مُحَمَّدٍ وَعَلٰى اٰلِ مُحَمَّدٍ . كَمَا بَارَكْتَ عَلٰى اِبْرَاهِيْمَ وَعَلٰى اٰلِ اِبْرَاهِيْمَ فِي الْعٰلَمِيْنَ اِنَّكَ حَمِيْدٌ مَجِيْدٌ",
+        "اَللّٰهُمَّ صَلِّ عَلَى مُحَمَّدٍ، وَعَلَى آلِ مُحَمَّدْ. كَمَا صَلَّيْتَ عَلَى إِبْرَاهِيمَ وَعَلَى آلِ إِبْرَاهِيمْ. وَبَارِكْ عَلَى مُحَمَّدٍ، وَعَلَى آلِ مُحَمَّدْ. كَمَا بَارَكْتَ عَلَى إِبْرَاهِيمَ وَعَلَى آلِ إِبْرَاهِيمَ فِي الْعَالَمِينَ إِنَّكَ حَمِيدٌ مَجِيدْ",
+    ),
+    # Salam
+    ("اَلسَّلَامُ عَلَيْكُمْ وَرَحْمَةُ اللّٰهِ", "اَلسَّلَامُ عَلَيْكُمْ وَرَحْمَةُ اللّٰهْ"),
+]
+
+IQRO_AR_LIST = [
     "اَ", "بَ", "تَ", "ثَ", "جَ", "حَ", "خَ", "دَ", "ذَ", "رَ", "زَ", "سَ",
     "بَتَ", "تَبَ", "كَتَبَ", "فَتَحَ", "نَصَرَ",
     "بَ بِ بُ", "تَ تِ تُ", "كُتِبَ", "رُسُلُ", "حُمِدَ",
@@ -180,8 +222,8 @@ AR_PHRASES = [
 
 def prep_id_text(text: str) -> str:
     t = re.sub(r"[۞✦✧★☆→←↔·•]", " ", text)
-    # Natural Indonesian orthography so id-ID-GadisNeural says Assalamualaikum smoothly without robotic syllable breaks
-    t = re.sub(r"Assalamu[’'`]?alaikum", "Assalamualaikum", t, flags=re.I)
+    # Natural Indonesian phrasing so Assalamualaikum & Islamic words sound smooth & warm
+    t = re.sub(r"Assalamu[’'`]?alaikum[!.,]?", "Assalamualaikum,", t, flags=re.I)
     t = re.sub(r"Masya\s*Allah", "Masya Allah", t, flags=re.I)
     t = re.sub(r"\bBarakallah\b", "Barokalloh", t, flags=re.I)
     t = re.sub(r"\s+", " ", t).strip()
@@ -210,7 +252,6 @@ async def main():
     sem = asyncio.Semaphore(3)
 
     unique_id = list(dict.fromkeys(ID_PHRASES))
-    unique_ar = list(dict.fromkeys(AR_PHRASES))
 
     tasks = []
     id_jobs = []
@@ -218,7 +259,7 @@ async def main():
         h = slug_hash(txt)
         dest = ID_CERIA_DIR / f"{h}.mp3"
         id_jobs.append((txt, dest))
-        tasks.append(gen_clip(sem, prep_id_text(txt), "id-ID-GadisNeural", "+7%", "+5Hz", dest))
+        tasks.append(gen_clip(sem, prep_id_text(txt), "id-ID-GadisNeural", "+5%", "+3Hz", dest))
 
     hangat_jobs = []
     for txt in ID_HANGAT_ONLY:
@@ -228,16 +269,19 @@ async def main():
         tasks.append(gen_clip(sem, prep_id_text(txt), "id-ID-GadisNeural", "-3%", "+0Hz", dest))
 
     ar_jobs = []
-    # First 15 AR items are Salat dhikr & Doa Belajar -> warm dignified Ustadz voice (ar-SA-HamedNeural)
-    # Remaining items are Iqro letters/drills -> clear, steady pronunciation (ar-SA-ZariyahNeural)
-    for idx, txt in enumerate(unique_ar):
+    for disp_key, spoken_waqf in PRAYER_AR_PAIRS:
+        h = slug_hash(f"v2|{disp_key}")
+        dest = AR_DIR / f"{h}.mp3"
+        ar_jobs.append((disp_key, dest))
+        tasks.append(gen_clip(sem, spoken_waqf, "ar-SA-HamedNeural", "-16%", "+0Hz", dest))
+
+    for txt in IQRO_AR_LIST:
         h = slug_hash(txt)
         dest = AR_DIR / f"{h}.mp3"
         ar_jobs.append((txt, dest))
-        ar_voice = "ar-SA-HamedNeural" if idx < 15 else "ar-SA-ZariyahNeural"
-        tasks.append(gen_clip(sem, txt, ar_voice, "-15%", "+0Hz", dest))
+        tasks.append(gen_clip(sem, txt, "ar-SA-ZariyahNeural", "-15%", "+0Hz", dest))
 
-    print(f"Memproses {len(tasks)} klip studio (cache dilewati otomatis)...", flush=True)
+    print(f"Memproses {len(tasks)} klip studio (cache lama dilewati)...", flush=True)
     await asyncio.gather(*tasks)
 
     manifest_murottal = {}
@@ -262,7 +306,7 @@ async def main():
     src_data = ROOT / "src" / "data"
     src_data.mkdir(parents=True, exist_ok=True)
     (src_data / "audioManifest.json").write_text(manifest_json, encoding="utf-8")
-    print(f"Selesai! Murottal: {len(manifest_murottal)}, ID Ceria: {len(manifest_ceria)}, Hangat: {len(manifest_hangat)}, Doa/Iqro: {len(manifest_ar)}", flush=True)
+    print(f"Selesai! Murottal: {len(manifest_murottal)}, ID Ceria: {len(manifest_ceria)}, Doa/Salat/Iqro: {len(manifest_ar)}", flush=True)
 
 
 if __name__ == "__main__":

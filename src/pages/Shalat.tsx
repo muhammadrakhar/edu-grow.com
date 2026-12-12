@@ -570,7 +570,7 @@ export default function Shalat() {
             <>
               <div className="bacaan-wide-top">
                 <div className="bacaan-title-group">
-                  <h2>Bacaan {POSE_LABEL[step.pose]}</h2>
+                  <h2>Bacaan · {step.name}</h2>
                   <div className="bacaan-tools">
                     <button type="button" className="btn btn-leaf btn-sm" onClick={() => sayReading(step)}>
                       <Icon name="sound" size={17} /> Dengarkan Bacaan

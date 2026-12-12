@@ -637,7 +637,7 @@ export default function Home() {
             <p className="doa-ar" lang="ar" dir="rtl">
               رَبِّ زِدْنِي عِلْمًا وَارْزُقْنِي فَهْمًا
             </p>
-            <small className="doa-lat">“Rabbi zidnī ‘ilman warzuqnī fahman”</small>
+            <small className="doa-lat">“Rabbi zidnī ‘ilmā warzuqnī fahmā”</small>
             <small className="doa-arti">Artinya: Ya Allah, tambahkanlah ilmuku dan karuniakanlah kepadaku pemahaman.</small>
           </div>
 

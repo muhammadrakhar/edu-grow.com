@@ -184,7 +184,7 @@ export const hasArabicVoice = () => {
 function naturalizeIndonesian(raw: string): string {
   return raw
     .replace(/[۞✦✧★☆→←↔·•]/g, ' ')
-    .replace(/Assalamu[’'`]?alaikum/gi, 'Assalamualaikum')
+    .replace(/Assalamu[’'`]?alaikum[!.,]?/gi, 'Assalamualaikum,')
     .replace(/Masya\s*Allah/gi, 'Masya Allah')
     .replace(/\bBarakallah\b/gi, 'Barokalloh')
     .replace(/\b(Yeay|Hore|Wah|Nah|Yuk|Ayo)\b(?!,)/gi, '$1,')
