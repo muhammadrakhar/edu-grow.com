@@ -12,6 +12,7 @@
  */
 import { useSyncExternalStore } from 'react';
 import rawManifest from '../data/audioManifest.json';
+import { pushSpeechAmplitude } from '../services/characterAnimationService';
 
 export type Lang = 'id-ID' | 'ar-SA';
 export type VoiceStyle = 'ceria' | 'hangat';
@@ -65,6 +66,23 @@ let last: { text: string; opts: SpeakOpts } | null = null;
 let audioEl: HTMLAudioElement | null = null;
 let token = 0;
 const synth = typeof window !== 'undefined' ? window.speechSynthesis : undefined;
+
+let ampTimer: number | null = null;
+function startAmplitudePulse(el?: HTMLAudioElement) {
+  if (ampTimer !== null) window.clearInterval(ampTimer);
+  ampTimer = window.setInterval(() => {
+    if (!state.speaking) {
+      pushSpeechAmplitude(0);
+      if (ampTimer !== null) {
+        window.clearInterval(ampTimer);
+        ampTimer = null;
+      }
+      return;
+    }
+    const base = el && !el.paused ? 0.52 + 0.4 * Math.abs(Math.sin(performance.now() * 0.015)) : 0.45;
+    pushSpeechAmplitude(base);
+  }, 55);
+}
 
 const normKey = (s: string) =>
   s
@@ -180,20 +198,114 @@ export const hasArabicVoice = () => {
   return rankVoices('ar-SA').length > 0;
 };
 
-/** Expand symbols & add subtle human breathing commas for Web Speech fallback. */
+/**
+ * Naturalize Indonesian & Islamic pronunciation for TTS (studio /api?action=tts & Web Speech)
+ * without ever altering visible Indonesian text on screen.
+ * - Tafkhim (tebal): Allah -> Awloh, MasyaAllah -> Masya Awloh, Allahu Akbar -> Awlohu Akbar, etc.
+ * - Tarqiq (tipis setelah kasrah): Bismillah -> Bismillaah, Alhamdulillah -> Alhamdulillaah, Lillahi -> Lillaahi.
+ * - Istilah salat/ngaji/tahsin & angka/jeda dibuat mengalir natural khas penutur Indonesia.
+ */
 function naturalizeIndonesian(raw: string): string {
   return raw
-    .replace(/[۞✦✧★☆→←↔·•]/g, ' ')
-    .replace(/Assalamu[’'`]?alaikum[!.,]?/gi, 'Assalamualaikum,')
-    .replace(/Masya\s*Allah/gi, 'Masya Allah')
-    .replace(/\bBarakallah\b/gi, 'Barokalloh')
+    .replace(/[۞✦✧★☆→←↔•]/g, ' ')
+    .replace(/\s*·\s*/g, ', ')
+    .replace(/\(\s*[\u0600-\u06FF\s]+\s*\)/g, '')
+    .replace(/[\u0600-\u06FF]+/g, ' ')
+    .replace(/[’‘`]/g, "'")
+    // Salam & ungkapan Islami (urutan majemuk lebih dulu agar tarqiq tidak tertimpa tafkhim)
+    .replace(/Assalamu'?alaikum[!.,]?/gi, 'Assalaamu alaikum,')
+    .replace(/Wa'?alaikumussala+m[!.,]?/gi, 'Wa alaikumussalaam,')
+    .replace(/\bBismilla+h\b/gi, 'Bismillaah')
+    .replace(/\bAlhamdulilla+h\b/gi, 'Alhamdulillaah')
+    .replace(/\bLilla+hi\s+ta'?a+la\b/gi, 'Lillaahi Taala')
+    .replace(/\bLilla+hi\b/gi, 'Lillaahi')
+    .replace(/\bLilla+h\b/gi, 'Lillaah')
+    .replace(/\bMa+syaa?\s*Allah\b/gi, 'Masya Awloh')
+    .replace(/\bIn\s*syaa?\s*Allah\b/gi, 'Insya Awloh')
+    .replace(/\bSubha+nallah\b/gi, 'Subhanawloh')
+    .replace(/\bBa+rakallah\b/gi, 'Barokawloh')
+    .replace(/\bAstaghfirullah\b/gi, 'Astaghfiruwloh')
+    .replace(/\bJaza+kallah\b/gi, 'Jazakawloh')
+    .replace(/\bAllahu\s*Akbar\b/gi, 'Awlohu Akbar')
+    .replace(/\bAllahumma\b/gi, 'Awlohumma')
+    .replace(/\bAllah\s+Ta'?ala\b/gi, 'Awloh Taala')
+    .replace(/\bYa+\s+Allah\b/gi, 'Yaa Awloh')
+    .replace(/\bAllah\b/gi, 'Awloh')
+    .replace(/\bMahabesar\b/gi, 'Maha Besar')
+    .replace(/\bMahasuci\b/gi, 'Maha Suci')
+    // Istilah salat, doa & waktu salat
+    .replace(/\bRakaat\s*1\./gi, 'Rokaat pertama,')
+    .replace(/\bRakaat\s*2\./gi, 'Rokaat kedua,')
+    .replace(/\bRakaat\s*3\./gi, 'Rokaat ketiga,')
+    .replace(/\bRakaat\s*4\./gi, 'Rokaat keempat,')
+    .replace(/\bke-2\b/gi, 'kedua')
+    .replace(/\bke-3\b/gi, 'ketiga')
+    .replace(/\bke-4\b/gi, 'keempat')
+    .replace(/\b2\s+rakaat\b/gi, 'dua rokaat')
+    .replace(/\b3\s+rakaat\b/gi, 'tiga rokaat')
+    .replace(/\b4\s+rakaat\b/gi, 'empat rokaat')
+    .replace(/\b1\s+rakaat\b/gi, 'satu rokaat')
+    .replace(/\bShalat\b|\bSalat\b/gi, 'Solat')
+    .replace(/\bShalawat\b|\bSalawat\b/gi, 'Solawat')
+    .replace(/\bIbrahimiyah\b/gi, 'Ibrohimiyah')
+    .replace(/\bTakbiratul\s+ihram\b/gi, 'Takbirotul ihrom')
+    .replace(/\bIftitah\b/gi, 'Iftitaah')
+    .replace(/\bRakaat\b/gi, 'Rokaat')
+    .replace(/\bDzuhur\b/gi, 'Zuhur')
+    .replace(/\bAshar\b/gi, 'Asar')
+    .replace(/\bMaghrib\b/gi, 'Magrib')
+    .replace(/\bRukuk\b/gi, 'Ruku')
+    .replace(/\bI'?tidal\b/gi, 'Itidal')
+    .replace(/\bTasyahud\b/gi, 'Tasyahhud')
+    .replace(/\bAl-Fatihah\b/gi, 'Al Fatihah')
+    .replace(/\bAl-Ikhlas\b/gi, 'Al Ikhlas')
+    .replace(/\bAl-Kautsar\b/gi, 'Al Kausar')
+    .replace(/\bAl-Falaq\b/gi, 'Al Falaq')
+    .replace(/\bAn-Nas\b/gi, 'An Nas')
+    // Istilah Ngaji, Iqro & Tahsin
+    .replace(/\bAl-Halq\b/gi, 'Al Halq')
+    .replace(/\bAl-Lisan\b/gi, 'Al Lisan')
+    .replace(/\bAsy-Syafatan\b/gi, 'Asy Syafatan')
+    .replace(/\bMakharijul\b/gi, 'Makhorijul')
+    .replace(/\bMakhraj\b/gi, 'Makhroj')
+    .replace(/\bHarakat\b/gi, 'Harokat')
+    .replace(/\bKasrah\b/gi, 'Kasroh')
+    .replace(/\bDhammah\b|\bDhommah\b/gi, 'Dommah')
+    .replace(/\bQalqalah\b/gi, 'Qolqolah')
+    .replace(/\bGhunnah\b/gi, 'Gunnah')
+    .replace(/\bThabi'?i\b/gi, 'Tobii')
+    .replace(/\bTawassuth\b/gi, 'Tawasut')
+    .replace(/\bIsti'?la\b/gi, 'Istila')
+    .replace(/\bHijaiyah\b/gi, 'Hijaiyyah')
+    .replace(/\bQaf\b/gi, 'Qof')
+    .replace(/\bShad\b/gi, 'Sod')
+    .replace(/\bDzal\b/gi, 'Zal')
+    .replace(/\bTho\b/gi, 'To')
+    .replace(/\bWawu\b/gi, 'Wau')
+    // Bahasa Indonesia natural & singkatan
+    .replace(/\bEduGrow\b/gi, 'Edu Grou')
+    .replace(/\braport\b/gi, 'rapor')
+    .replace(/\bpraktek\b/gi, 'praktik')
+    .replace(/\bTahap\s*1\b/gi, 'Tahap satu')
+    .replace(/\bTahap\s*2\b/gi, 'Tahap dua')
+    .replace(/\bTahap\s*3\b/gi, 'Tahap tiga')
+    .replace(/\bTahap\s*4\b/gi, 'Tahap empat')
+    .replace(/\bTahap\s*5\b/gi, 'Tahap lima')
+    .replace(/\b2\s+ketukan\b/gi, 'dua ketukan')
+    .replace(/\b1\s+ketukan\b/gi, 'satu ketukan')
     .replace(/\b(Yeay|Hore|Wah|Nah|Yuk|Ayo)\b(?!,)/gi, '$1,')
     .replace(/(\d+)\s*[×x]\b/gi, '$1 kali')
     .replace(/(\d+)\s*[–-]\s*(\d+)/g, '$1 sampai $2')
     .replace(/\/100\b/g, ' dari seratus')
     .replace(/\bthn\b/gi, 'tahun')
+    .replace(/\bRPP\b/g, 'R P P')
     .replace(/\bXP\b/g, 'poin semangat')
     .replace(/\bAI\b/g, 'pintar')
+    // Jeda baca natural
+    .replace(/:\s*$/g, '.')
+    .replace(/:\s+/g, ', ')
+    .replace(/\s+,/g, ',')
+    .replace(/,+/g, ',')
     .replace(/\s+/g, ' ')
     .trim();
 }
@@ -234,8 +346,15 @@ function playAudioSequence(urls: string[], myToken: number, rate = 1): Promise<b
       const el = new Audio(urls[i]);
       audioEl = el;
       el.playbackRate = rate;
-      el.onended = () => playNext(i + 1);
-      el.onerror = () => resolve(false);
+      el.onplay = () => startAmplitudePulse(el);
+      el.onended = () => {
+        pushSpeechAmplitude(0);
+        playNext(i + 1);
+      };
+      el.onerror = () => {
+        pushSpeechAmplitude(0);
+        resolve(false);
+      };
       el.play().catch((err) => {
         // Autoplay policy blocked before user interaction: stop silently instead of falling back to robotic Web Speech
         if (err && (err.name === 'NotAllowedError' || /user didn't interact/i.test(String(err.message)))) {

@@ -1,5 +1,6 @@
 import { useEffect, useMemo } from 'react';
-import { Mascot, type Mood } from './Mascot';
+import { type Mood } from './Mascot';
+import { CharacterStage } from './CharacterStage';
 import { Icon } from './Icon';
 import { speak, useVoice } from '../lib/voice';
 
@@ -12,7 +13,7 @@ export function TunasSays({ text, say, mood = 'happy', character = 'zidan', auto
   }, [spoken, auto]);
   return (
     <div className={`tunas-says ${className}`}>
-      <Mascot mood={mood} character={character} talking={v.speaking} size={size} />
+      <CharacterStage mood={mood} character={character} speaking={v.speaking} size={size} />
       <div className="bubble" aria-live="polite">
         <p>{text}</p>
         <button className="bubble-play" onClick={() => speak(spoken)} aria-label="Dengarkan panduan suara">

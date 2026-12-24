@@ -1,0 +1,162 @@
+/* ==========================================================================
+   CharacterStage, Layered Procedural Animation, & Debug Panel Styles
+   ========================================================================== */
+
+.character-stage {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 0;
+  user-select: none;
+  flex-shrink: 0;
+}
+
+.character-stage svg.character-svg {
+  overflow: visible;
+  display: block;
+  will-change: transform;
+}
+
+.character-mic-badge {
+  position: absolute;
+  bottom: 2px;
+  right: -2px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #10b981, #059669);
+  color: #ffffff;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  box-shadow: 0 4px 12px rgba(16, 185, 129, 0.35);
+  pointer-events: none;
+}
+
+.character-tahsin-chip {
+  position: absolute;
+  top: -6px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #fff7ed;
+  border: 1.5px solid #fdba74;
+  color: #9a3412;
+  font-size: 10px;
+  font-weight: 800;
+  white-space: nowrap;
+  box-shadow: 0 4px 10px rgba(234, 88, 12, 0.16);
+  pointer-events: none;
+}
+
+.character-particles {
+  position: absolute;
+  inset: -14px;
+  pointer-events: none;
+  overflow: visible;
+}
+
+.character-particles span {
+  position: absolute;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  opacity: 0;
+  animation: charParticlePop 1.4s ease-out infinite;
+}
+
+@keyframes charParticlePop {
+  0% {
+    transform: translate(0, 0) scale(0.4);
+    opacity: 0.95;
+  }
+  70% {
+    opacity: 0.9;
+  }
+  100% {
+    transform: translate(var(--px, 0px), var(--py, -26px)) scale(1.1);
+    opacity: 0;
+  }
+}
+
+/* Debug Panel (DEV or ?animdebug=1 only) */
+.char-debug-panel {
+  margin-top: 10px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: #0f172a;
+  color: #e2e8f0;
+  font-size: 12px;
+  border: 1px solid #334155;
+  box-shadow: 0 10px 26px rgba(15, 23, 42, 0.25);
+}
+
+.char-debug-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.char-debug-head strong {
+  color: #38bdf8;
+  font-size: 12.5px;
+}
+
+.char-debug-meta {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.char-debug-pill {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #1e293b;
+  border: 1px solid #334155;
+  color: #cbd5e1;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.char-debug-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.char-debug-btn {
+  padding: 5px 9px;
+  border-radius: 8px;
+  border: 1px solid #334155;
+  background: #1e293b;
+  color: #cbd5e1;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s;
+}
+
+.char-debug-btn:hover {
+  background: #334155;
+}
+
+.char-debug-btn.is-active {
+  background: #0ea5e9;
+  border-color: #38bdf8;
+  color: #082f49;
+  font-weight: 800;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .character-particles span {
+    animation: none !important;
+    opacity: 0 !important;
+  }
+}

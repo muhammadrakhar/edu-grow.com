@@ -5,6 +5,7 @@ import type { Profile, RaportEntry } from '../lib/store';
 
 const AREA_LABEL: Record<RaportEntry['area'], string> = {
   shalat: 'Salat Kids',
+  tahsin: 'Tahsin',
   calistung: 'Calistung',
   ngaji: 'Ngaji Kids',
 };

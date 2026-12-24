@@ -1,6 +1,7 @@
 <?php
 /**
  * EduGrow REST API (PHP 8+ PDO MySQL/MariaDB) -> Database: `edugrow_db`
+ * Full real-database persistence for Classrooms, Subjects, Students, Teachers, Admins, Grades, Modules, Platforms, Settings, Raports.
  */
 declare(strict_types=1);
 error_reporting(E_ALL & ~E_DEPRECATED & ~E_NOTICE);
@@ -29,8 +30,8 @@ if (($_GET['action'] ?? '') === 'tts') {
   }
 
   $voice = $lang === 'ar-SA' ? 'ar-SA-HamedNeural' : 'id-ID-GadisNeural';
-  $rate = $lang === 'ar-SA' ? '-15%' : ($style === 'ceria' ? '+5%' : '-3%');
-  $pitch = $lang === 'ar-SA' ? '+0Hz' : ($style === 'ceria' ? '+3Hz' : '+0Hz');
+  $rate = $lang === 'ar-SA' ? '-15%' : ($style === 'ceria' ? '+2%' : '-3%');
+  $pitch = $lang === 'ar-SA' ? '+0Hz' : ($style === 'ceria' ? '+2Hz' : '+0Hz');
 
   $cacheDir = __DIR__ . '/tts_cache';
   if (!is_dir($cacheDir)) {
@@ -89,6 +90,14 @@ function respond(array $payload, int $code = 200): never {
   exit;
 }
 
+function verifySecret(string $stored, string $input): bool {
+  if ($stored === '') return false;
+  if (str_starts_with($stored, '$2y$') || str_starts_with($stored, '$argon2')) {
+    return password_verify($input, $stored);
+  }
+  return hash_equals($stored, $input);
+}
+
 try {
   $pdo = new PDO(
     "mysql:host={$dbHost};port={$dbPort};charset=utf8mb4",
@@ -100,15 +109,16 @@ try {
     ]
   );
 
-  // Ensure database & schema exist
-  $stmt = $pdo->query("SHOW DATABASES LIKE " . $pdo->quote($dbName));
-  if (!$stmt->fetch()) {
+  $pdo->exec("CREATE DATABASE IF NOT EXISTS `{$dbName}` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci");
+  $pdo->exec("USE `{$dbName}`");
+
+  $hasStudents = $pdo->query("SHOW TABLES LIKE 'students'")->fetch();
+  if (!$hasStudents) {
     $schemaPath = dirname(__DIR__) . '/database/schema.sql';
     if (is_file($schemaPath)) {
       $pdo->exec((string) file_get_contents($schemaPath));
     }
   }
-  $pdo->exec("USE `{$dbName}`");
 } catch (Throwable $e) {
   respond(['ok' => false, 'error' => 'Koneksi MySQL gagal: ' . $e->getMessage()], 500);
 }
@@ -117,62 +127,118 @@ $action = $_GET['action'] ?? 'bootstrap';
 $rawBody = file_get_contents('php://input');
 $body = $rawBody ? (json_decode($rawBody, true) ?? []) : [];
 
-function formatUserRow(array $r): array {
+function formatStudentRow(array $r): array {
   return [
     'id' => $r['id'],
+    'nis' => $r['nis'],
+    'nisn' => $r['nisn'] ?? '',
     'username' => $r['username'],
-    'password' => $r['password'],
-    'name' => $r['name'],
-    'age' => $r['age'],
-    'avatar' => $r['avatar'],
+    'name' => $r['full_name'],
+    'gender' => $r['gender'] ?? 'L',
+    'birthPlace' => $r['birth_place'] ?? '',
+    'birthDate' => substr((string) $r['birth_date'], 0, 10),
+    'address' => $r['address'] ?? '',
     'parentName' => $r['parent_name'] ?? '',
+    'parentPhone' => $r['parent_phone'] ?? '',
+    'classId' => $r['class_id'],
+    'age' => $r['age_group'] ?: '8-9',
+    'avatar' => $r['avatar'] ?: 'zidan',
     'iqroLevel' => (int) ($r['iqro_level'] ?? 1),
     'createdAt' => date('c', strtotime($r['created_at'] ?: 'now')),
     'lastActive' => date('c', strtotime($r['last_active'] ?: 'now')),
-    'source' => $r['source'] ?? 'database',
+  ];
+}
+
+function formatTeacherRow(array $r): array {
+  return [
+    'id' => $r['id'],
+    'nip' => $r['nip'] ?? '',
+    'username' => $r['username'],
+    'email' => $r['email'],
+    'name' => $r['full_name'],
+    'scope' => $r['scope'],
+    'scopeLabel' => $r['scope_label'],
+    'homeroomClassId' => $r['homeroom_class_id'] ?: null,
+    'assignedClassIds' => json_decode($r['assigned_classes'] ?: '[]', true) ?: [],
+    'subjectIds' => json_decode($r['subject_ids'] ?: '[]', true) ?: [],
+    'avatar' => $r['avatar'] ?: 'aisyah',
+    'createdAt' => date('c', strtotime($r['created_at'] ?: 'now')),
+  ];
+}
+
+function formatAdminRow(array $r): array {
+  return [
+    'id' => $r['id'],
+    'code' => $r['code'],
+    'email' => $r['email'],
+    'name' => $r['full_name'],
+    'roleTitle' => $r['role_title'],
+    'tier' => $r['admin_tier'] ?? 'super_admin',
+    'badgeLabel' => $r['badge_label'] ?? 'Admin Utama',
   ];
 }
 
 function buildBootstrap(PDO $pdo): array {
-  $userRows = $pdo->query("SELECT * FROM `users` ORDER BY `last_active` DESC")->fetchAll();
-  $users = array_map('formatUserRow', $userRows);
+  $classrooms = array_map(fn($c) => [
+    'id' => $c['id'],
+    'code' => $c['code'],
+    'name' => $c['name'],
+    'gradeLevel' => $c['grade_level'],
+    'academicYear' => $c['academic_year'],
+  ], $pdo->query("SELECT * FROM `classrooms` ORDER BY `code` ASC")->fetchAll());
 
-  $adminRows = $pdo->query("SELECT * FROM `admins` ORDER BY `created_at` ASC")->fetchAll();
-  $admins = array_map(fn($a) => [
-    'id' => $a['id'],
-    'email' => $a['email'],
-    'password' => $a['password'],
-    'name' => $a['name'],
-    'roleTitle' => $a['role_title'],
-  ], $adminRows);
+  $subjects = array_map(fn($s) => [
+    'id' => $s['id'],
+    'code' => $s['code'],
+    'name' => $s['name'],
+    'moduleArea' => $s['module_area'],
+    'displayOrder' => (int) $s['display_order'],
+    'accentColor' => $s['accent_color'],
+    'bgColor' => $s['bg_color'],
+    'isActive' => (bool) $s['is_active'],
+  ], $pdo->query("SELECT * FROM `subjects` ORDER BY `display_order` ASC")->fetchAll());
 
-  $platRows = $pdo->query("SELECT * FROM `platforms` ORDER BY `id` ASC")->fetchAll();
+  $students = array_map('formatStudentRow', $pdo->query("SELECT * FROM `students` ORDER BY `full_name` ASC")->fetchAll());
+  $teachers = array_map('formatTeacherRow', $pdo->query("SELECT * FROM `teachers` ORDER BY `created_at` ASC")->fetchAll());
+  $admins = array_map('formatAdminRow', $pdo->query("SELECT * FROM `admins` ORDER BY `created_at` ASC")->fetchAll());
+
+  $grades = array_map(fn($g) => [
+    'id' => $g['id'],
+    'studentId' => $g['student_id'],
+    'classId' => $g['class_id'],
+    'subjectId' => $g['subject_id'],
+    'semester' => $g['semester'],
+    'score' => (int) $g['score'],
+    'predicate' => $g['predicate'],
+    'teacherNote' => $g['teacher_note'] ?? '',
+    'updatedBy' => $g['updated_by'],
+    'updatedByName' => $g['updated_by_name'],
+    'updatedAt' => date('c', strtotime($g['updated_at'] ?: 'now')),
+  ], $pdo->query("SELECT * FROM `grades` ORDER BY `updated_at` DESC")->fetchAll());
+
   $platforms = array_map(fn($p) => [
     'id' => $p['id'],
     'name' => $p['name'],
     'url' => $p['url'],
     'note' => $p['note'],
-  ], $platRows);
+  ], $pdo->query("SELECT * FROM `platforms` ORDER BY `id` ASC")->fetchAll());
 
   $modRows = $pdo->query("SELECT * FROM `modules` ORDER BY `updated_at` DESC, `id` ASC")->fetchAll();
-  $modules = array_map(fn($m) => [
-    'id' => $m['id'],
-    'title' => $m['title'],
-    'category' => $m['category'],
-    'ages' => json_decode($m['ages_json'] ?: '[]', true) ?: ['4-5', '6-7', '8-9'],
-    'summary' => $m['summary'],
-    'internalPath' => $m['internal_path'] ?: undefined_to_null($m['internal_path']),
-    'platformId' => $m['platform_id'] ?: null,
-    'materials' => json_decode($m['materials_json'] ?: '[]', true) ?: [],
-    'published' => (bool) $m['published'],
-    'updatedAt' => date('c', strtotime($m['updated_at'] ?: 'now')),
-  ], $modRows);
-  // Strip null optional fields cleanly
-  foreach ($modules as &$m) {
-    if ($m['internalPath'] === null) unset($m['internalPath']);
-    if ($m['platformId'] === null) unset($m['platformId']);
-  }
-  unset($m);
+  $modules = array_map(function ($m) {
+    $row = [
+      'id' => $m['id'],
+      'title' => $m['title'],
+      'category' => $m['category'],
+      'ages' => json_decode($m['ages_json'] ?: '[]', true) ?: ['4-5', '6-7', '8-9'],
+      'summary' => $m['summary'],
+      'materials' => json_decode($m['materials_json'] ?: '[]', true) ?: [],
+      'published' => (bool) $m['published'],
+      'updatedAt' => date('c', strtotime($m['updated_at'] ?: 'now')),
+    ];
+    if (!empty($m['internal_path'])) $row['internalPath'] = $m['internal_path'];
+    if (!empty($m['platform_id'])) $row['platformId'] = $m['platform_id'];
+    return $row;
+  }, $modRows);
 
   $rapRows = $pdo->query("SELECT * FROM `raports` ORDER BY `created_at` DESC LIMIT 300")->fetchAll();
   $raports = array_map(function ($r) {
@@ -205,35 +271,37 @@ function buildBootstrap(PDO $pdo): array {
     $settings[$s['setting_key']] = $s['setting_value'];
   }
 
-  // Build Peserta summary per student from `users` + `raports`
-  $peserta = [];
-  foreach ($users as $u) {
-    $mine = array_values(array_filter($raports, fn($rp) => $rp['profileId'] === $u['id']));
+  $peserta = array_map(function ($st) use ($raports) {
+    $mine = array_values(array_filter($raports, fn($rp) => $rp['profileId'] === $st['id']));
     $summary = [];
-    foreach (['calistung', 'shalat', 'ngaji'] as $area) {
+    foreach (['shalat', 'calistung', 'ngaji'] as $area) {
       $areaList = array_filter($mine, fn($rp) => $rp['area'] === $area);
       $cnt = count($areaList);
       $avg = $cnt > 0 ? (int) round(array_sum(array_column($areaList, 'score')) / $cnt) : 0;
       $summary[] = ['area' => $area, 'sessions' => $cnt, 'avg' => $avg];
     }
-    $peserta[] = [
-      'id' => $u['id'],
-      'name' => $u['name'],
-      'age' => $u['age'],
-      'avatar' => $u['avatar'],
-      'createdAt' => $u['createdAt'],
-      'lastActive' => $u['lastActive'],
-      'source' => $u['source'] === 'impor' ? 'impor' : 'perangkat ini',
+    return [
+      'id' => $st['id'],
+      'name' => $st['name'],
+      'age' => $st['age'],
+      'avatar' => $st['avatar'],
+      'createdAt' => $st['createdAt'],
+      'lastActive' => $st['lastActive'],
+      'source' => 'perangkat ini',
       'summary' => $summary,
     ];
-  }
+  }, $students);
 
   return [
     'ok' => true,
     'db' => 'edugrow_db',
     'adminerUrl' => 'http://localhost:8088/',
-    'users' => $users,
+    'classrooms' => $classrooms,
+    'subjects' => $subjects,
+    'students' => $students,
+    'teachers' => $teachers,
     'admins' => $admins,
+    'grades' => $grades,
     'platforms' => $platforms,
     'modules' => $modules,
     'raports' => $raports,
@@ -242,117 +310,238 @@ function buildBootstrap(PDO $pdo): array {
   ];
 }
 
-function undefined_to_null($v) {
-  return $v ?: null;
-}
-
 try {
   switch ($action) {
     case 'health':
-      respond([
-        'ok' => true,
-        'db' => $dbName,
-        'adminerUrl' => 'http://localhost:8088/',
-      ]);
+      respond(['ok' => true, 'db' => $dbName, 'adminerUrl' => 'http://localhost:8088/']);
 
     case 'bootstrap':
       respond(buildBootstrap($pdo));
 
-    case 'login_user': {
+    case 'login_student': {
+      $fullName = strtolower(preg_replace('/\s+/', ' ', trim((string) ($body['fullName'] ?? ''))));
+      $classId = trim((string) ($body['classId'] ?? ''));
+      $birthIso = trim((string) ($body['birthDate'] ?? ''));
+
+      $sql = "SELECT * FROM `students` WHERE (LOWER(TRIM(`full_name`)) = ? OR LOWER(`username`) = ?)";
+      $params = [$fullName, str_replace(' ', '', $fullName)];
+      if ($classId !== '') {
+        $sql .= " AND `class_id` = ?";
+        $params[] = $classId;
+      }
+      $st = $pdo->prepare($sql);
+      $st->execute($params);
+      $rows = $st->fetchAll();
+
+      if (count($rows) === 0) {
+        respond(['ok' => false, 'error' => 'Nama siswa tidak ditemukan pada kelas yang dipilih.'], 401);
+      }
+      $matched = null;
+      foreach ($rows as $r) {
+        if (substr((string) $r['birth_date'], 0, 10) === $birthIso) {
+          $matched = $r;
+          break;
+        }
+      }
+      if (!$matched) {
+        respond(['ok' => false, 'error' => 'Tanggal lahir belum sesuai. Gunakan format DDMMYYYY (contoh: 24102017).'], 401);
+      }
+      $pdo->prepare("UPDATE `students` SET `last_active` = NOW() WHERE `id` = ?")->execute([$matched['id']]);
+      respond(['ok' => true, 'student' => formatStudentRow($matched)]);
+    }
+
+    case 'login_staff': {
       $ident = strtolower(trim((string) ($body['identifier'] ?? '')));
       $pass = trim((string) ($body['password'] ?? ''));
-      $st = $pdo->prepare("SELECT * FROM `users` WHERE LOWER(`username`) = ? OR LOWER(`name`) = ? LIMIT 1");
-      $st->execute([$ident, $ident]);
-      $row = $st->fetch();
-      if (!$row || $row['password'] !== $pass) {
-        respond(['ok' => false, 'error' => 'Username atau PIN belum sesuai. Coba periksa kembali ya!'], 401);
+
+      $tSt = $pdo->prepare("SELECT * FROM `teachers` WHERE LOWER(`username`) = ? OR LOWER(`email`) = ? OR LOWER(`full_name`) = ? LIMIT 1");
+      $tSt->execute([$ident, $ident, $ident]);
+      $tRow = $tSt->fetch();
+      if ($tRow) {
+        if (!verifySecret((string) $tRow['password_hash'], $pass)) {
+          respond(['ok' => false, 'error' => 'Kata sandi akun Guru belum sesuai.'], 401);
+        }
+        respond(['ok' => true, 'role' => 'guru', 'teacher' => formatTeacherRow($tRow)]);
       }
-      $pdo->prepare("UPDATE `users` SET `last_active` = NOW() WHERE `id` = ?")->execute([$row['id']]);
-      $row['last_active'] = date('Y-m-d H:i:s');
-      respond(['ok' => true, 'user' => formatUserRow($row)]);
+
+      $aSt = $pdo->prepare("SELECT * FROM `admins` WHERE LOWER(`code`) = ? OR LOWER(`email`) = ? OR LOWER(SUBSTRING_INDEX(`email`, '@', 1)) = ? LIMIT 1");
+      $aSt->execute([$ident, $ident, $ident]);
+      $aRow = $aSt->fetch();
+      if ($aRow) {
+        if (!verifySecret((string) $aRow['password_hash'], $pass)) {
+          respond(['ok' => false, 'error' => 'Kata sandi akun Admin belum sesuai.'], 401);
+        }
+        respond(['ok' => true, 'role' => 'admin', 'admin' => formatAdminRow($aRow)]);
+      }
+
+      respond(['ok' => false, 'error' => 'Akun Guru atau Admin tidak ditemukan.'], 401);
     }
 
-    case 'register_user': {
-      $id = trim((string) ($body['id'] ?? ('u-' . bin2hex(random_bytes(5)))));
-      $uname = preg_replace('/\s+/', '', strtolower(trim((string) ($body['username'] ?? ''))));
-      $pass = trim((string) ($body['password'] ?? ''));
-      $name = trim((string) ($body['name'] ?? ''));
-      $age = in_array(($body['age'] ?? ''), ['4-5', '6-7', '8-9'], true) ? $body['age'] : '6-7';
-      $avatar = trim((string) ($body['avatar'] ?? 'zidan'));
-      $parent = trim((string) ($body['parentName'] ?? '')) ?: null;
+    case 'save_student': {
+      $s = is_array($body['student'] ?? null) ? $body['student'] : $body;
+      $id = trim((string) ($s['id'] ?? ('s-' . bin2hex(random_bytes(4)))));
+      $ins = $pdo->prepare("
+        INSERT INTO `students` (`id`, `nis`, `nisn`, `username`, `full_name`, `gender`, `birth_place`, `birth_date`, `address`, `parent_name`, `parent_phone`, `class_id`, `age_group`, `avatar`, `iqro_level`)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        ON DUPLICATE KEY UPDATE
+          `nis` = VALUES(`nis`),
+          `full_name` = VALUES(`full_name`),
+          `birth_date` = VALUES(`birth_date`),
+          `parent_name` = VALUES(`parent_name`),
+          `class_id` = VALUES(`class_id`),
+          `age_group` = VALUES(`age_group`),
+          `avatar` = VALUES(`avatar`)
+      ");
+      $ins->execute([
+        $id,
+        $s['nis'],
+        $s['nisn'] ?? null,
+        $s['username'] ?? strtolower(preg_replace('/[^a-z0-9]/i', '', (string) $s['name'])),
+        $s['name'],
+        $s['gender'] ?? 'L',
+        $s['birthPlace'] ?? null,
+        $s['birthDate'],
+        $s['address'] ?? null,
+        $s['parentName'] ?? null,
+        $s['parentPhone'] ?? null,
+        $s['classId'],
+        $s['age'] ?? '8-9',
+        $s['avatar'] ?? 'zidan',
+        (int) ($s['iqroLevel'] ?? 1),
+      ]);
+      respond(['ok' => true, 'id' => $id]);
+    }
 
-      if (strlen($uname) < 3) respond(['ok' => false, 'error' => 'Username minimal 3 huruf/angka.'], 400);
-      if (strlen($pass) < 4) respond(['ok' => false, 'error' => 'PIN / Kata sandi minimal 4 karakter.'], 400);
-
-      $chk = $pdo->prepare("SELECT `id` FROM `users` WHERE LOWER(`username`) = ? LIMIT 1");
-      $chk->execute([$uname]);
-      if ($chk->fetch()) {
-        respond(['ok' => false, 'error' => 'Username tersebut sudah dipakai di database. Pilih username lain ya!'], 409);
+    case 'delete_student': {
+      $id = trim((string) ($body['id'] ?? ''));
+      if ($id) {
+        $pdo->prepare("DELETE FROM `raports` WHERE `profile_id` = ?")->execute([$id]);
+        $pdo->prepare("DELETE FROM `students` WHERE `id` = ?")->execute([$id]);
       }
+      respond(['ok' => true]);
+    }
+
+    case 'save_teacher': {
+      $t = is_array($body['teacher'] ?? null) ? $body['teacher'] : $body;
+      $id = trim((string) ($t['id'] ?? ('t-' . bin2hex(random_bytes(4)))));
+      $newPass = trim((string) ($body['password'] ?? ''));
+      $exists = $pdo->prepare("SELECT `password_hash` FROM `teachers` WHERE `id` = ?");
+      $exists->execute([$id]);
+      $prev = $exists->fetch();
+      $passHash = $newPass !== '' ? password_hash($newPass, PASSWORD_BCRYPT) : ($prev['password_hash'] ?? 'guru123');
 
       $ins = $pdo->prepare("
-        INSERT INTO `users` (`id`, `username`, `password`, `name`, `age`, `avatar`, `parent_name`, `iqro_level`, `source`, `created_at`, `last_active`)
-        VALUES (?, ?, ?, ?, ?, ?, ?, 1, 'database', NOW(), NOW())
+        INSERT INTO `teachers` (`id`, `nip`, `username`, `email`, `password_hash`, `full_name`, `scope`, `scope_label`, `homeroom_class_id`, `assigned_classes`, `subject_ids`, `avatar`)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        ON DUPLICATE KEY UPDATE
+          `nip` = VALUES(`nip`),
+          `username` = VALUES(`username`),
+          `email` = VALUES(`email`),
+          `password_hash` = VALUES(`password_hash`),
+          `full_name` = VALUES(`full_name`),
+          `scope` = VALUES(`scope`),
+          `scope_label` = VALUES(`scope_label`),
+          `homeroom_class_id` = VALUES(`homeroom_class_id`),
+          `assigned_classes` = VALUES(`assigned_classes`),
+          `subject_ids` = VALUES(`subject_ids`)
       ");
-      $ins->execute([$id, $uname, $pass, $name, $age, $avatar, $parent]);
-      $st = $pdo->prepare("SELECT * FROM `users` WHERE `id` = ?");
-      $st->execute([$id]);
-      respond(['ok' => true, 'user' => formatUserRow($st->fetch())]);
+      $ins->execute([
+        $id,
+        $t['nip'] ?? '',
+        $t['username'],
+        $t['email'],
+        $passHash,
+        $t['name'],
+        $t['scope'],
+        $t['scopeLabel'] ?? '',
+        $t['homeroomClassId'] ?? null,
+        json_encode($t['assignedClassIds'] ?? []),
+        json_encode($t['subjectIds'] ?? []),
+        $t['avatar'] ?? 'aisyah',
+      ]);
+      respond(['ok' => true, 'id' => $id]);
     }
 
-    case 'update_user': {
+    case 'delete_teacher': {
       $id = trim((string) ($body['id'] ?? ''));
-      if (!$id) respond(['ok' => false, 'error' => 'ID user kosong'], 400);
-      $st = $pdo->prepare("
-        UPDATE `users`
-        SET `name` = COALESCE(?, `name`),
-            `age` = COALESCE(?, `age`),
-            `avatar` = COALESCE(?, `avatar`),
-            `iqro_level` = GREATEST(`iqro_level`, COALESCE(?, `iqro_level`)),
-            `last_active` = NOW()
-        WHERE `id` = ?
+      if ($id) $pdo->prepare("DELETE FROM `teachers` WHERE `id` = ?")->execute([$id]);
+      respond(['ok' => true]);
+    }
+
+    case 'save_classroom': {
+      $c = is_array($body['classroom'] ?? null) ? $body['classroom'] : $body;
+      $ins = $pdo->prepare("
+        INSERT INTO `classrooms` (`id`, `code`, `name`, `grade_level`, `academic_year`)
+        VALUES (?, ?, ?, ?, ?)
+        ON DUPLICATE KEY UPDATE
+          `code` = VALUES(`code`),
+          `name` = VALUES(`name`),
+          `grade_level` = VALUES(`grade_level`),
+          `academic_year` = VALUES(`academic_year`)
       ");
-      $st->execute([
-        $body['name'] ?? null,
-        $body['age'] ?? null,
-        $body['avatar'] ?? null,
-        isset($body['iqroLevel']) ? (int) $body['iqroLevel'] : null,
-        $id,
+      $ins->execute([$c['id'], $c['code'], $c['name'], $c['gradeLevel'], $c['academicYear']]);
+      respond(['ok' => true]);
+    }
+
+    case 'delete_classroom': {
+      $id = trim((string) ($body['id'] ?? ''));
+      $fallbackId = trim((string) ($body['fallbackId'] ?? ''));
+      if ($id && $fallbackId) {
+        $pdo->prepare("UPDATE `students` SET `class_id` = ? WHERE `class_id` = ?")->execute([$fallbackId, $id]);
+        $pdo->prepare("DELETE FROM `classrooms` WHERE `id` = ?")->execute([$id]);
+      }
+      respond(['ok' => true]);
+    }
+
+    case 'set_classroom_students': {
+      $classId = trim((string) ($body['classId'] ?? ''));
+      $studentIds = is_array($body['studentIds'] ?? null) ? $body['studentIds'] : [];
+      if ($classId && count($studentIds) > 0) {
+        $placeholders = implode(',', array_fill(0, count($studentIds), '?'));
+        $st = $pdo->prepare("UPDATE `students` SET `class_id` = ? WHERE `id` IN ({$placeholders})");
+        $st->execute([$classId, ...$studentIds]);
+      }
+      respond(['ok' => true]);
+    }
+
+    case 'upsert_grade': {
+      $g = is_array($body['grade'] ?? null) ? $body['grade'] : $body;
+      $ins = $pdo->prepare("
+        INSERT INTO `grades` (`id`, `student_id`, `class_id`, `subject_id`, `semester`, `score`, `predicate`, `teacher_note`, `updated_by`, `updated_by_name`)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        ON DUPLICATE KEY UPDATE
+          `score` = VALUES(`score`),
+          `predicate` = VALUES(`predicate`),
+          `teacher_note` = VALUES(`teacher_note`),
+          `updated_by` = VALUES(`updated_by`),
+          `updated_by_name` = VALUES(`updated_by_name`),
+          `updated_at` = NOW()
+      ");
+      $ins->execute([
+        $g['id'],
+        $g['studentId'],
+        $g['classId'],
+        $g['subjectId'],
+        $g['semester'],
+        (int) $g['score'],
+        $g['predicate'],
+        $g['teacherNote'] ?? '',
+        $g['updatedBy'],
+        $g['updatedByName'],
       ]);
       respond(['ok' => true]);
     }
 
-    case 'login_admin': {
-      $email = strtolower(trim((string) ($body['email'] ?? '')));
-      $pass = trim((string) ($body['password'] ?? ''));
-      $st = $pdo->prepare("SELECT * FROM `admins` WHERE LOWER(`email`) = ? OR LOWER(SUBSTRING_INDEX(`email`, '@', 1)) = ? LIMIT 1");
-      $st->execute([$email, $email]);
-      $row = $st->fetch();
-      if (!$row || $row['password'] !== $pass) {
-        respond(['ok' => false, 'error' => 'Email atau kata sandi Admin tidak valid.'], 401);
-      }
-      respond([
-        'ok' => true,
-        'admin' => [
-          'id' => $row['id'],
-          'email' => $row['email'],
-          'password' => $row['password'],
-          'name' => $row['name'],
-          'roleTitle' => $row['role_title'],
-        ],
-      ]);
-    }
-
     case 'update_admin': {
-      $id = trim((string) ($body['id'] ?? 'adm-main'));
+      $id = trim((string) ($body['id'] ?? 'adm-1'));
       $name = trim((string) ($body['name'] ?? ''));
       $email = trim((string) ($body['email'] ?? ''));
       $newPass = trim((string) ($body['newPassword'] ?? ''));
       if ($newPass !== '') {
-        $pdo->prepare("UPDATE `admins` SET `name` = ?, `email` = ?, `password` = ? WHERE `id` = ?")
-            ->execute([$name, $email, $newPass, $id]);
+        $pdo->prepare("UPDATE `admins` SET `full_name` = ?, `email` = ?, `password_hash` = ? WHERE `id` = ?")
+            ->execute([$name, $email, password_hash($newPass, PASSWORD_BCRYPT), $id]);
       } else {
-        $pdo->prepare("UPDATE `admins` SET `name` = ?, `email` = ? WHERE `id` = ?")
+        $pdo->prepare("UPDATE `admins` SET `full_name` = ?, `email` = ? WHERE `id` = ?")
             ->execute([$name, $email, $id]);
       }
       respond(['ok' => true]);
@@ -362,12 +551,6 @@ try {
       $id = trim((string) ($body['id'] ?? ('rp-' . bin2hex(random_bytes(5)))));
       $pid = trim((string) ($body['profileId'] ?? 'tamu'));
       $studentName = trim((string) ($body['studentName'] ?? '')) ?: null;
-      if (!$studentName && $pid !== 'tamu') {
-        $uSt = $pdo->prepare("SELECT `name` FROM `users` WHERE `id` = ?");
-        $uSt->execute([$pid]);
-        $uRow = $uSt->fetch();
-        if ($uRow) $studentName = $uRow['name'];
-      }
       $ins = $pdo->prepare("
         INSERT INTO `raports` (`id`, `profile_id`, `student_name`, `area`, `title`, `score`, `stars`, `duration_sec`, `badge`, `details_json`, `snapshots_json`, `created_at`)
         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW())
@@ -377,7 +560,7 @@ try {
         $id,
         $pid,
         $studentName,
-        $body['area'] ?? 'calistung',
+        $body['area'] ?? 'shalat',
         $body['title'] ?? 'Latihan',
         (int) ($body['score'] ?? 0),
         (int) ($body['stars'] ?? 1),
@@ -386,7 +569,7 @@ try {
         json_encode($body['details'] ?? [], JSON_UNESCAPED_UNICODE),
         !empty($body['snapshots']) ? json_encode($body['snapshots'], JSON_UNESCAPED_UNICODE) : null,
       ]);
-      $pdo->prepare("UPDATE `users` SET `last_active` = NOW() WHERE `id` = ?")->execute([$pid]);
+      $pdo->prepare("UPDATE `students` SET `last_active` = NOW() WHERE `id` = ?")->execute([$pid]);
       respond(['ok' => true, 'id' => $id]);
     }
 
@@ -435,15 +618,6 @@ try {
       ");
       foreach (['phone', 'address', 'teacher', 'pinHash'] as $k) {
         if (isset($s[$k])) $ins->execute([$k, (string) $s[$k]]);
-      }
-      respond(['ok' => true]);
-    }
-
-    case 'delete_user': {
-      $id = trim((string) ($body['id'] ?? ''));
-      if ($id) {
-        $pdo->prepare("DELETE FROM `raports` WHERE `profile_id` = ?")->execute([$id]);
-        $pdo->prepare("DELETE FROM `users` WHERE `id` = ?")->execute([$id]);
       }
       respond(['ok' => true]);
     }

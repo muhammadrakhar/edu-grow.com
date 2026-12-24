@@ -1,13 +1,17 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Burst, Stars } from '../components/Tunas';
-import { Mascot } from '../components/Mascot';
+import { CharacterStage } from '../components/CharacterStage';
 import { DrawCanvas, type DrawHandle } from '../components/DrawCanvas';
 import { StickerSeal } from '../components/ArtBadges';
 import { RehalMushafArt } from '../components/IslamicDecor';
+import { FeatureSectionShell } from '../components/FeatureSectionShell';
 import { Icon } from '../components/Icon';
 import { IQRO_STAGES, type IqroStage, type IqroTile } from '../data/ngaji';
 import { addRaport, setProgress, useProfile, useProgress } from '../lib/store';
+import { useUserSession } from '../lib/auth';
+import { markCurriculumSectionDone, type CurriculumSectionKey } from '../services/curriculumService';
+import { recordFeaturePracticeGrade } from '../services/gradeService';
 import { canRecord, startRecording } from '../lib/listen';
 import { chime, speak, stop, useVoice } from '../lib/voice';
 
@@ -32,10 +36,13 @@ const QUICK_HIJAIYAH = [
 ];
 
 export default function Ngaji() {
+  const user = useUserSession();
   const profile = useProfile();
+  const studentId = user?.id ?? profile?.id ?? 'tamu';
   const progress = useProgress();
   const v = useVoice();
 
+  const [sectionTab, setSectionTab] = useState<CurriculumSectionKey>('latihan');
   const unlocked = Math.max(1, progress['ngaji.level'] ?? 1);
   const [stage, setStage] = useState<IqroStage | null>(null);
   const [station, setStation] = useState<Station>('lentera');
@@ -173,124 +180,187 @@ export default function Ngaji() {
       ],
       badge: stage.badge,
     });
+    markCurriculumSectionDone(studentId, 'ngaji', 'latihan');
+    void recordFeaturePracticeGrade({
+      studentId,
+      classId: user?.classId,
+      subjectId: 'sub-ngaji',
+      score,
+      note: `Ngaji Kids (${stage.title}): skor ${score}, ${stars} bintang.`,
+    });
     setFinishedStars(stars);
     chime('fanfare');
     speak(`Alhamdulillah, Barakallah! Kamu berhasil menyalakan ${stage.badge} dan membuka tahap berikutnya!`);
   };
 
+  const materiNode = (
+    <div className="ngaji-materi-wrap">
+      <section className="clean-card ngaji-materi-card">
+        <div className="nm-head">
+          <div>
+            <span className="world-kicker">Materi Inti · Mengenal Huruf & Harakat Iqro</span>
+            <h2>Panduan Cepat 5 Tahap Lentera Iqro</h2>
+            <p>Sentuh huruf di bawah untuk mendengarkan bunyi aslinya sebelum menyalakan lentera di tab Latihan.</p>
+          </div>
+          <RehalMushafArt size={96} />
+        </div>
+
+        <div className="hijaiyah-quick-bar is-light" dir="rtl" aria-label="Coba bunyi huruf hijaiyah">
+          {QUICK_HIJAIYAH.map((h) => (
+            <button
+              key={h.ar}
+              type="button"
+              className="hijaiyah-gem"
+              onClick={() => {
+                chime('good');
+                speak(h.ar, { lang: 'ar-SA', rate: 0.78, fallback: h.say });
+              }}
+            >
+              <span lang="ar">{h.ar}</span>
+            </button>
+          ))}
+        </div>
+
+        <div className="materi-three-grid">
+          {IQRO_STAGES.map((st) => (
+            <article key={st.id} className="clean-card materi-mini-card">
+              <span className="pill-tag">Jilid {st.level}</span>
+              <h3>{st.title.replace(/^Tahap \d+ · /, '')}</h3>
+              <p>{st.story}</p>
+              <button
+                type="button"
+                className="btn btn-ghost btn-sm"
+                onClick={() => speak(`${st.title}. ${st.story}`)}
+              >
+                <Icon name="sound" size={15} /> Dengar Ringkasan
+              </button>
+            </article>
+          ))}
+        </div>
+      </section>
+    </div>
+  );
+
   if (!stage) {
     return (
       <div className="page page-ngaji">
-        {/* Magical Starry Twilight Lantern Hero */}
-        <section className="ngaji-twilight-hero">
-          <svg className="twilight-decor-svg" viewBox="0 0 900 220" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-            <circle cx="80" cy="40" r="2" fill="#FFF9DB" />
-            <circle cx="220" cy="28" r="1.8" fill="#FFF9DB" />
-            <circle cx="480" cy="36" r="2.2" fill="#FFF9DB" />
-            <circle cx="660" cy="54" r="1.8" fill="#FFF9DB" />
-            <path className="art-twinkle" d="M815 32a22 22 0 1 0 18 32 18 18 0 1 1-18-32z" fill="#FFE066" />
-            {/* Hanging Glowing Golden Lanterns */}
-            <g className="art-swing">
-              <line x1="720" y1="0" x2="720" y2="42" stroke="#FBBF24" strokeWidth="2.5" />
-              <rect x="706" y="42" width="28" height="7" rx="3.5" fill="#FBBF24" />
-              <path d="M704 49h32l5 36h-42z" fill="#FFE58A" opacity="0.92" />
-              <rect x="703" y="85" width="34" height="6" rx="3" fill="#F59E0B" />
-            </g>
-            <g className="art-swing-alt">
-              <line x1="772" y1="0" x2="772" y2="26" stroke="#FBBF24" strokeWidth="2" />
-              <path d="M761 26h22l4 24h-30z" fill="#FDE68A" opacity="0.82" />
-            </g>
-          </svg>
+        <FeatureSectionShell
+          featureId="ngaji"
+          activeTab={sectionTab}
+          onTabChange={setSectionTab}
+          materiContent={materiNode}
+          latihanContent={
+            <>
+              {/* Magical Starry Twilight Lantern Hero */}
+              <section className="ngaji-twilight-hero">
+                <svg className="twilight-decor-svg" viewBox="0 0 900 220" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+                  <circle cx="80" cy="40" r="2" fill="#FFF9DB" />
+                  <circle cx="220" cy="28" r="1.8" fill="#FFF9DB" />
+                  <circle cx="480" cy="36" r="2.2" fill="#FFF9DB" />
+                  <circle cx="660" cy="54" r="1.8" fill="#FFF9DB" />
+                  <path className="art-twinkle" d="M815 32a22 22 0 1 0 18 32 18 18 0 1 1-18-32z" fill="#FFE066" />
+                  <g className="art-swing">
+                    <line x1="720" y1="0" x2="720" y2="42" stroke="#FBBF24" strokeWidth="2.5" />
+                    <rect x="706" y="42" width="28" height="7" rx="3.5" fill="#FBBF24" />
+                    <path d="M704 49h32l5 36h-42z" fill="#FFE58A" opacity="0.92" />
+                    <rect x="703" y="85" width="34" height="6" rx="3" fill="#F59E0B" />
+                  </g>
+                  <g className="art-swing-alt">
+                    <line x1="772" y1="0" x2="772" y2="26" stroke="#FBBF24" strokeWidth="2" />
+                    <path d="M761 26h22l4 24h-30z" fill="#FDE68A" opacity="0.82" />
+                  </g>
+                </svg>
 
-          <div className="twilight-hero-content">
-            <Mascot character="aisyah" mood="happy" talking={v.speaking} size={102} />
-            <div className="twilight-copy">
-              <span className="twilight-pill">✨ Rumah Lentera Iqro · {unlocked} dari 5 Jilid Terbuka</span>
-              <h1>Nyalakan Lentera Bacaan Iqro</h1>
-              <p>
-                Belajar mengaji bertahap dari huruf tunggal berharakat Fathah, huruf sambung, hingga ayunan panjang Mad 2 ketukan
-                dan Tanwin dengan panduan suara AI.
-              </p>
+                <div className="twilight-hero-content">
+                  <CharacterStage character="aisyah" mood="happy" speaking={v.speaking} size={102} />
+                  <div className="twilight-copy">
+                    <span className="twilight-pill">✨ Rumah Lentera Iqro · {unlocked} dari 5 Jilid Terbuka</span>
+                    <h1>Nyalakan Lentera Bacaan Iqro</h1>
+                    <p>
+                      Belajar mengaji bertahap dari huruf tunggal berharakat Fathah, huruf sambung, hingga ayunan panjang Mad 2 ketukan
+                      dan Tanwin dengan panduan suara AI.
+                    </p>
 
-              {/* Quick Interactive Hijaiyah Chime Bar */}
-              <div className="hijaiyah-quick-bar" dir="rtl" aria-label="Coba bunyi huruf hijaiyah">
-                {QUICK_HIJAIYAH.map((h) => (
-                  <button
-                    key={h.ar}
-                    type="button"
-                    className="hijaiyah-gem"
-                    onClick={() => {
-                      chime('good');
-                      speak(h.ar, { lang: 'ar-SA', rate: 0.78, fallback: h.say });
-                    }}
-                  >
-                    <span lang="ar">{h.ar}</span>
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            <div className="hero-side-art hide-sm">
-              <RehalMushafArt size={146} />
-            </div>
-          </div>
-        </section>
-
-        {/* Colorful Lantern Pavilion Cards */}
-        <section className="ngaji-pavilion-grid" aria-label="Tahapan belajar Iqro">
-          {IQRO_STAGES.map((s, idx) => {
-            const theme = STAGE_THEMES[idx % STAGE_THEMES.length];
-            const isDone = s.level < unlocked;
-            return (
-              <article key={s.id} className={`pavilion-card ${isDone ? 'is-done' : ''}`}>
-                <div
-                  className="pavilion-top"
-                  style={{ background: theme.grad, color: theme.text }}
-                  onClick={() => openStage(s)}
-                >
-                  <div className="pavilion-head-meta">
-                    <span className="pavilion-jilid">Jilid Bertahap {s.level}</span>
-                    {isDone && <span className="pavilion-pass">⭐ Lulus</span>}
+                    <div className="hijaiyah-quick-bar" dir="rtl" aria-label="Coba bunyi huruf hijaiyah">
+                      {QUICK_HIJAIYAH.map((h) => (
+                        <button
+                          key={h.ar}
+                          type="button"
+                          className="hijaiyah-gem"
+                          onClick={() => {
+                            chime('good');
+                            speak(h.ar, { lang: 'ar-SA', rate: 0.78, fallback: h.say });
+                          }}
+                        >
+                          <span lang="ar">{h.ar}</span>
+                        </button>
+                      ))}
+                    </div>
                   </div>
 
-                  <div className="pavilion-main-row">
-                    <div>
-                      <h2>{s.title.replace(/^Tahap \d+ · /, '')}</h2>
-                      <small>{s.subtitle}</small>
-                    </div>
-                    <div className="pavilion-lantern" style={{ background: theme.lantern }}>
-                      <span lang="ar" dir="rtl">{s.traceSample}</span>
-                    </div>
+                  <div className="hero-side-art hide-sm">
+                    <RehalMushafArt size={146} />
                   </div>
                 </div>
+              </section>
 
-                <div className="pavilion-body">
-                  {/* Tappable Arabic preview tiles right on the card! */}
-                  <div className="pavilion-preview-tiles" dir="rtl" aria-label="Contoh bacaan tahap ini">
-                    {s.tiles.slice(0, 4).map((t) => (
-                      <button
-                        key={t.ar}
-                        type="button"
-                        className="mini-ar-chip"
-                        title={`Dengar: ${t.lat}`}
-                        onClick={() => sayTile(t)}
+              {/* Colorful Lantern Pavilion Cards */}
+              <section className="ngaji-pavilion-grid" aria-label="Tahapan belajar Iqro">
+                {IQRO_STAGES.map((s, idx) => {
+                  const theme = STAGE_THEMES[idx % STAGE_THEMES.length];
+                  const isDone = s.level < unlocked;
+                  return (
+                    <article key={s.id} className={`pavilion-card ${isDone ? 'is-done' : ''}`}>
+                      <div
+                        className="pavilion-top"
+                        style={{ background: theme.grad, color: theme.text }}
+                        onClick={() => openStage(s)}
                       >
-                        <span lang="ar">{t.ar}</span>
-                      </button>
-                    ))}
-                  </div>
+                        <div className="pavilion-head-meta">
+                          <span className="pavilion-jilid">Jilid Bertahap {s.level}</span>
+                          {isDone && <span className="pavilion-pass">⭐ Lulus</span>}
+                        </div>
 
-                  <div className="pavilion-foot">
-                    <StickerSeal label={s.badge} area="ngaji" size={26} />
-                    <button type="button" className="btn btn-grape btn-sm" onClick={() => openStage(s)}>
-                      <Icon name="play" size={15} /> Mulai Mengaji
-                    </button>
-                  </div>
-                </div>
-              </article>
-            );
-          })}
-        </section>
+                        <div className="pavilion-main-row">
+                          <div>
+                            <h2>{s.title.replace(/^Tahap \d+ · /, '')}</h2>
+                            <small>{s.subtitle}</small>
+                          </div>
+                          <div className="pavilion-lantern" style={{ background: theme.lantern }}>
+                            <span lang="ar" dir="rtl">{s.traceSample}</span>
+                          </div>
+                        </div>
+                      </div>
+
+                      <div className="pavilion-body">
+                        <div className="pavilion-preview-tiles" dir="rtl" aria-label="Contoh bacaan tahap ini">
+                          {s.tiles.slice(0, 4).map((t) => (
+                            <button
+                              key={t.ar}
+                              type="button"
+                              className="mini-ar-chip"
+                              title={`Dengar: ${t.lat}`}
+                              onClick={() => sayTile(t)}
+                            >
+                              <span lang="ar">{t.ar}</span>
+                            </button>
+                          ))}
+                        </div>
+
+                        <div className="pavilion-foot">
+                          <StickerSeal label={s.badge} area="ngaji" size={26} />
+                          <button type="button" className="btn btn-grape btn-sm" onClick={() => openStage(s)}>
+                            <Icon name="play" size={15} /> Mulai Mengaji
+                          </button>
+                        </div>
+                      </div>
+                    </article>
+                  );
+                })}
+              </section>
+            </>
+          }
+        />
       </div>
     );
   }
@@ -301,7 +371,7 @@ export default function Ngaji() {
       <div className="page page-ngaji">
         <section className="finish sticker">
           <Burst show />
-          <Mascot mood="cheer" talking={v.speaking} size={140} />
+          <CharacterStage mood="cheer" speaking={v.speaking} size={140} completed />
           <h1>Alhamdulillah, Lentera Menyala!</h1>
           <Stars n={finishedStars} size={44} />
           <p>
@@ -396,7 +466,7 @@ export default function Ngaji() {
           </section>
 
           <aside className="makhraj-box sticker">
-            <Mascot character="aisyah" mood="happy" talking={v.speaking} size={86} />
+            <CharacterStage character="aisyah" mood="happy" speaking={v.speaking} size={86} />
             {activeTile && (
               <>
                 <div className="makhraj-big" lang="ar" dir="rtl">{activeTile.ar}</div>
@@ -417,7 +487,7 @@ export default function Ngaji() {
       {station === 'tebak' && currentQ && (
         <section className="ngaji-quiz sticker">
           <div className="quiz-prompt">
-            <Mascot mood="happy" talking={v.speaking} size={90} />
+            <CharacterStage mood="happy" speaking={v.speaking} size={90} />
             <div>
               <span>Tebak Lentera ({qIdx + 1}/{quizItems.length})</span>
               <h2>Lentera mana yang berbunyi “{currentQ.target.lat}”?</h2>
@@ -446,7 +516,7 @@ export default function Ngaji() {
         <div className="ngaji-desk is-equal">
           <section className="recite-box sticker">
             <h2>Suaraku Mengaji</h2>
-            <p>Dengarkan contoh Kak Aisyah, lalu rekam suaramu membaca baris ini dengan lantang:</p>
+            <p>Dengarkan contoh bacaan, lalu rekam suaramu membaca baris ini dengan lantang:</p>
             <div className="recite-banner" lang="ar" dir="rtl">
               {stage.drills[0]?.ar}
             </div>

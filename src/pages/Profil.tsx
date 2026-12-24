@@ -8,13 +8,9 @@ import { Icon } from '../components/Icon';
 import { ProfileForm } from './Home';
 import { useProfile, useRaport, type Area } from '../lib/store';
 import { logoutUser, useUserSession } from '../lib/auth';
+import { RAPORT_AREA_FILTERS } from '../services/navigationService';
 
-const FILTERS: { v: 'semua' | Area; label: string }[] = [
-  { v: 'semua', label: 'Semua' },
-  { v: 'shalat', label: 'Salat Kids' },
-  { v: 'calistung', label: 'Calistung' },
-  { v: 'ngaji', label: 'Ngaji Kids' },
-];
+const FILTERS = RAPORT_AREA_FILTERS;
 
 export default function Profil() {
   const nav = useNavigate();
@@ -57,7 +53,8 @@ export default function Profil() {
             <div className="profil-meta">
               <h1>{displayProfile?.name}</h1>
               <p>
-                Username: <strong>@{user?.username ?? 'siswa'}</strong> · Usia {displayProfile?.age} tahun · Raport tersimpan di perangkat ini
+                NIS: <strong>{user?.nis ?? '—'}</strong> · Tgl Lahir: <strong>{user?.birthDate ?? '—'}</strong> · Usia{' '}
+                {displayProfile?.age} tahun
               </p>
             </div>
             <div className="profil-stats">
@@ -118,6 +115,7 @@ export default function Profil() {
             <p>Belum ada raport di kategori ini. Yuk selesaikan satu latihan seru!</p>
             <div className="finish-actions">
               <Link to="/salat" className="btn btn-leaf">Salat Kids</Link>
+              <Link to="/tahsin" className="btn btn-sun">Tahsin</Link>
               <Link to="/calistung" className="btn btn-white">Calistung</Link>
               <Link to="/ngaji" className="btn btn-white">Ngaji Kids</Link>
             </div>

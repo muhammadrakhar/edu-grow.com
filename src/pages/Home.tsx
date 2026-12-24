@@ -1,81 +1,17 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Mascot } from '../components/Mascot';
-import { PlaceArt, type PlaceKind } from '../components/PlaceArt';
+import { CharacterStage } from '../components/CharacterStage';
+import { PlaceArt } from '../components/PlaceArt';
 import { AvatarArt, AVATAR_LIST, resolveAvatar, StickerSeal } from '../components/ArtBadges';
 import { BismillahBadge, FestiveGarland, SoundWaveBars } from '../components/IslamicDecor';
-import { Icon, type IconName } from '../components/Icon';
+import { Icon } from '../components/Icon';
 import { Stars } from '../components/Tunas';
 import { useRaport, useSettings, type AgeGroup } from '../lib/store';
-import { updateCurrentUserProfile, useAdminSession, useUserSession } from '../lib/auth';
+import { updateCurrentUserProfile, useAdminSession, useTeacherSession, useUserSession } from '../lib/auth';
+import { HOME_FEATURE_STOPS } from '../services/navigationService';
 import { chime, speak, useVoice } from '../lib/voice';
 
-const STOPS: {
-  kind: PlaceKind;
-  icon: IconName;
-  to: string;
-  name: string;
-  hint: string;
-  tag: string;
-  color: string;
-  deep: string;
-  tint: string;
-  ring: number;
-  say: string;
-}[] = [
-  {
-    kind: 'calistung',
-    icon: 'abc',
-    to: '/calistung',
-    name: 'Calistung Ceria',
-    hint: 'Baca, tulis di kanvas & berhitung',
-    tag: 'Pos 1 · Rumah Pohon',
-    color: '#22C55E',
-    deep: '#15803D',
-    tint: '#ECFDF5',
-    ring: 78,
-    say: 'Calistung Ceria! Ayo membaca, menulis di kanvas, dan berhitung bersama!',
-  },
-  {
-    kind: 'shalat',
-    icon: 'mosque',
-    to: '/salat',
-    name: 'Salat Kids',
-    hint: 'Mengenal ibadah salat & kamera AI',
-    tag: 'Pos 2 · Mushola',
-    color: '#14B8A6',
-    deep: '#0F766E',
-    tint: '#F0FDFA',
-    ring: 68,
-    say: 'Salat Kids! Kita praktek gerakan salat langsung dari takbir sampai salam.',
-  },
-  {
-    kind: 'ngaji',
-    icon: 'lantern',
-    to: '/ngaji',
-    name: 'Ngaji Kids (Iqro)',
-    hint: '5 tahap lentera & rekam bacaan',
-    tag: 'Pos 3 · Lentera Iqro',
-    color: '#7C3AED',
-    deep: '#5B21B6',
-    tint: '#F5F3FF',
-    ring: 56,
-    say: 'Ngaji Kids! Nyalakan lentera bacaan hijaiyah bertahap.',
-  },
-  {
-    kind: 'modul',
-    icon: 'bag',
-    to: '/modul',
-    name: 'Modul Pembelajaran',
-    hint: 'Materi guru & bahan ajar lengkap',
-    tag: 'Pos 4 · Perpustakaan',
-    color: '#F97316',
-    deep: '#C2410C',
-    tint: '#FFF7ED',
-    ring: 92,
-    say: 'Modul Pembelajaran! Semua buku dan bahan ajar dari guru ada di sini.',
-  },
-];
+const STOPS = HOME_FEATURE_STOPS;
 
 const LEAGUES = [
   { name: 'Tunas', minXp: 0, outer: '#94A3B8', inner: '#64748B' },
@@ -166,6 +102,7 @@ function greetingByHour() {
 
 export default function Home() {
   const user = useUserSession();
+  const teacher = useTeacherSession();
   const admin = useAdminSession();
   const raport = useRaport();
   const settings = useSettings();
@@ -239,23 +176,17 @@ export default function Home() {
                 : 'Beranda dapat dilihat bebas — masuk akun untuk mulai latihan interaktif'}
             </strong>
           </div>
-          {user ? (
-            <button
-              type="button"
-              className={`unit-audio-btn ${v.speaking ? 'is-live' : ''}`}
-              onClick={() => {
-                chime('pop');
-                speak(greetText);
-              }}
-              aria-label="Dengarkan sapaan ceria"
-            >
-              {v.speaking ? <SoundWaveBars active /> : <Icon name="sound" size={19} />}
-            </button>
-          ) : (
-            <Link to="/masuk" className="btn btn-sun btn-sm">
-              Masuk / Daftar
-            </Link>
-          )}
+          <button
+            type="button"
+            className={`unit-audio-btn ${v.speaking ? 'is-live' : ''}`}
+            onClick={() => {
+              chime('pop');
+              speak(greetText);
+            }}
+            aria-label="Dengarkan sapaan ceria"
+          >
+            {v.speaking ? <SoundWaveBars active /> : <Icon name="sound" size={19} />}
+          </button>
         </div>
       </section>
 
@@ -415,10 +346,10 @@ export default function Home() {
             {/* Kak Zidan & Kak Aisyah Grounded Naturally on Left & Right Meadow Knolls Flanking the Plaza */}
             <div className="park-mascot-entry is-flanking">
               <div className="mascot-knoll">
-                <Mascot character="zidan" mood="cheer" talking={v.speaking} size={90} />
+                <CharacterStage character="zidan" mood="cheer" speaking={v.speaking} greeting size={108} />
               </div>
               <div className="mascot-knoll">
-                <Mascot character="aisyah" mood="happy" talking={v.speaking} size={86} />
+                <CharacterStage character="aisyah" mood="happy" speaking={v.speaking} greeting size={104} />
               </div>
             </div>
           </div>
@@ -589,32 +520,6 @@ export default function Home() {
 
         {/* RIGHT SIDEBAR: Colorful Islamic Storybook Cards */}
         <aside className="park-sidebar">
-          {!user && (
-            <div className="clean-card guest-gate-card is-colorful-gate">
-              <div className="gate-head">
-                <span className="pill-tag is-sky">✦ Mulai Petualangan</span>
-                <h2>Masuk untuk Membuka Fitur</h2>
-                <p>
-                  Simpan bintang XP, latihan kamera Salat Kids, rekaman Iqro, dan Raport Anak secara otomatis.
-                </p>
-              </div>
-              <div className="gate-btns">
-                <Link to="/masuk" className="btn btn-leaf">
-                  Masuk Siswa
-                </Link>
-                <Link to="/masuk?mode=register" className="btn btn-white">
-                  Daftar Baru
-                </Link>
-              </div>
-              <div className="gate-admin-link">
-                <span>Pendidik / Pengelola?</span>
-                <Link to={admin ? '/admin' : '/masuk?role=admin'}>
-                  {admin ? 'Dashboard Admin →' : 'Login Admin →'}
-                </Link>
-              </div>
-            </div>
-          )}
-
           {/* Interactive Islamic Daily Du'a Before Studying Card */}
           <div className="clean-card doa-daily-card">
             <div className="doa-card-top">
@@ -732,6 +637,19 @@ export default function Home() {
             </div>
           )}
 
+          {!user && (
+            <div className="clean-card guest-gate-card is-colorful-gate">
+              <div className="gate-head">
+                <span className="pill-tag">✦ Mulai Petualangan</span>
+                <h2>Masuk untuk Membuka Fitur</h2>
+                <p>Simpan bintang XP, latihan kamera Salat Kids, rekaman Iqro, dan Raport Anak secara otomatis.</p>
+              </div>
+              <Link to="/masuk" className="btn btn-leaf gate-single-btn">
+                <Icon name="user" size={16} /> Masuk
+              </Link>
+            </div>
+          )}
+
           <div className="clean-card info-mini-card is-lavender-card">
             <strong>🕌 Pendampingan Orang Tua & Guru</strong>
             <p>
@@ -739,7 +657,8 @@ export default function Home() {
             </p>
             <div className="info-mini-links">
               <a href={`https://wa.me/${settings.phone.replace(/\D/g, '')}`}>WA: {settings.phone}</a>
-              <Link to={admin ? '/admin' : '/masuk?role=admin'}>Portal Admin →</Link>
+              {teacher && <Link to="/guru">Panel Guru →</Link>}
+              {admin && <Link to="/admin">Portal Admin →</Link>}
             </div>
           </div>
         </aside>

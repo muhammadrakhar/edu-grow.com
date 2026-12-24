@@ -44,10 +44,31 @@ function pcmToWav(pcmBuffer, sampleRate = 24000, numChannels = 1, bitsPerSample 
   return Buffer.concat([header, pcmBuffer]);
 }
 
+function normalizeForTts(raw) {
+  return raw
+    .replace(/[’‘`]/g, "'")
+    .replace(/Assalamu'?alaikum[!.,]?/gi, 'Assalaamu alaikum,')
+    .replace(/\bBismilla+h\b/gi, 'Bismillaah')
+    .replace(/\bAlhamdulilla+h\b/gi, 'Alhamdulillaah')
+    .replace(/\bMa+syaa?\s*Allah\b/gi, 'Masya Awloh')
+    .replace(/\bIn\s*syaa?\s*Allah\b/gi, 'Insya Awloh')
+    .replace(/\bSubha+nallah\b/gi, 'Subhanawloh')
+    .replace(/\bBa+rakallah\b/gi, 'Barokawloh')
+    .replace(/\bAllahu\s*Akbar\b/gi, 'Awlohu Akbar')
+    .replace(/\bAllah\b/gi, 'Awloh')
+    .replace(/\bShalat\b|\bSalat\b/gi, 'Solat')
+    .replace(/\bRakaat\b/gi, 'Rokaat')
+    .replace(/\bEduGrow\b/gi, 'Edu Grou')
+    .replace(/\bpraktek\b/gi, 'praktik')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
 const PHRASES = [
   'Assalamu’alaikum! Selamat datang di Taman Belajar Islami EduGrow. Masuk akun dulu yuk untuk mulai berlatih!',
-  'Calistung Ceria! Ayo membaca, menulis di kanvas, dan berhitung bersama!',
   'Salat Kids! Kita praktek gerakan salat langsung dari takbir sampai salam.',
+  'Tahsin! Latihan makhraj dan sifat huruf hijaiyah agar bacaan makin fasih.',
+  'Calistung Ceria! Ayo membaca, menulis di kanvas, dan berhitung bersama!',
   'Ngaji Kids! Nyalakan lentera bacaan hijaiyah bertahap.',
   'Modul Pembelajaran! Semua buku dan bahan ajar dari guru ada di sini.',
   'Selamat datang di Halaman Masjid Salat Kids! Pilih waktu salat, lalu kita praktik berurutan dari niat sampai salam.',
@@ -64,7 +85,8 @@ const manifest = {};
 
 for (let i = 0; i < PHRASES.length; i++) {
   const text = PHRASES[i];
-  const prompt = `Bacakan kalimat berikut dengan gaya kakak pendamping anak Muslim Indonesia yang SANGAT ceria, antusias, tersenyum hangat, natural, dan penuh semangat (jangan datar): "${text}"`;
+  const spoken = normalizeForTts(text);
+  const prompt = `Bacakan kalimat berikut dengan gaya kakak pendamping anak Muslim Indonesia yang ceria, hangat, natural, dan pelafalan Islami fasih (lafadz Allah/Awloh dibaca tebal tafkhim, salat dibaca solat, Assalamu alaikum lembut dan tidak terburu-buru): "${spoken}"`;
 
   const res = await fetch(
     `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent?key=${KEY}`,

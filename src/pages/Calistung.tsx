@@ -1,13 +1,18 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Stars, Burst } from '../components/Tunas';
-import { Mascot, type Mood } from '../components/Mascot';
+import { type Mood } from '../components/Mascot';
+import { CharacterStage } from '../components/CharacterStage';
 import { AnswerPanel, type Mode } from '../components/AnswerPanel';
 import { StickerSeal } from '../components/ArtBadges';
 import { FestiveGarland, TreehouseVignette } from '../components/IslamicDecor';
+import { FeatureSectionShell } from '../components/FeatureSectionShell';
 import { Icon } from '../components/Icon';
 import { makeRound, isCorrect, type Question, type Track } from '../data/calistung';
 import { addRaport, useProfile, useRaport } from '../lib/store';
+import { useUserSession } from '../lib/auth';
+import { markCurriculumSectionDone, type CurriculumSectionKey } from '../services/curriculumService';
+import { recordFeaturePracticeGrade } from '../services/gradeService';
 import { chime, speak, useVoice } from '../lib/voice';
 
 const TRACKS: {
@@ -228,11 +233,14 @@ function QuestionView({ q }: { q: Question }) {
 }
 
 export default function Calistung() {
+  const user = useUserSession();
   const profile = useProfile();
+  const studentId = user?.id ?? profile?.id ?? 'tamu';
   const raports = useRaport();
   const age = profile?.age ?? '4-5';
   const v = useVoice();
 
+  const [sectionTab, setSectionTab] = useState<CurriculumSectionKey>('latihan');
   const [track, setTrack] = useState<Track | null>(null);
   const [round, setRound] = useState<Question[]>([]);
   const [idx, setIdx] = useState(0);
@@ -318,6 +326,14 @@ export default function Calistung() {
         ],
         badge: stars >= 2 ? tr.badge : undefined,
       });
+      markCurriculumSectionDone(studentId, 'calistung', 'latihan');
+      void recordFeaturePracticeGrade({
+        studentId,
+        classId: user?.classId,
+        subjectId: 'sub-calistung',
+        score,
+        note: `Calistung ${tr.name}: ${stars} bintang (skor ${score}).`,
+      });
       setState('done');
       setMood('cheer');
       chime('fanfare');
@@ -333,112 +349,177 @@ export default function Calistung() {
 
   const totalStars = useMemo(() => results.reduce((a, b) => a + b, 0), [results]);
 
+  const materiNode = (
+    <div className="cal-materi-wrap">
+      <section className="cal-hero has-garland">
+        <FestiveGarland />
+        <div className="cal-hero-main">
+          <CharacterStage mood="cheer" speaking={v.speaking} size={96} activeTab={sectionTab} />
+          <div className="cal-hero-copy">
+            <span className="world-kicker">Materi Inti · Literasi & Numerasi Usia {age} Tahun</span>
+            <h1>Kenali Bunyi Huruf, Garis Tulis & Konsep Hitung</h1>
+            <p>
+              Ketuk balon bunyi di bawah untuk melatih pelafalan vokal & angka, lalu simak 3 kunci belajar sebelum
+              mulai bermain di tab Latihan.
+            </p>
+            <div className="warmup-strip" aria-label="Balon bunyi pemanasan">
+              {WARMUP_BUBBLES.map((b) => (
+                <button
+                  key={b.label}
+                  type="button"
+                  className="warmup-bubble"
+                  style={{ background: b.bg }}
+                  onClick={() => {
+                    chime('good');
+                    speak(b.say);
+                  }}
+                >
+                  {b.label}
+                </button>
+              ))}
+              <span className="warmup-hint">← Sentuh balon bunyi!</span>
+            </div>
+          </div>
+          <div className="hero-side-art hide-sm">
+            <TreehouseVignette size={136} />
+          </div>
+        </div>
+      </section>
+
+      <div className="materi-three-grid">
+        {TRACKS.map((t) => (
+          <article key={t.t} className="clean-card materi-mini-card">
+            <span className="pill-tag">{t.name}</span>
+            <h3>{t.title}</h3>
+            <p>{t.line}</p>
+            <button
+              type="button"
+              className="btn btn-ghost btn-sm"
+              onClick={() => speak(`${t.title}. ${t.line}`)}
+            >
+              <Icon name="sound" size={15} /> Dengar Penjelasan
+            </button>
+          </article>
+        ))}
+      </div>
+    </div>
+  );
+
   if (!track) {
     return (
       <div className="page page-calistung">
-        {/* Scenic Orchard Adventure Banner */}
-        <section className="cal-hero has-garland">
-          <FestiveGarland />
-          <div className="cal-hero-main">
-            <Mascot mood="cheer" talking={v.speaking} size={104} />
-            <div className="cal-hero-copy">
-              <span className="world-kicker">Kebun Rumah Pohon · Usia {age} Tahun</span>
-              <h1>Petualangan Calistung Ceria</h1>
-              <p>
-                Sentuh balon bunyi untuk pemanasan, lalu pilih dunia permainanmu! Kamu bebas menjawab dengan{' '}
-                <strong>Suara</strong>, <strong>Ketikan</strong>, atau <strong>Menulis di Kanvas</strong>.
-              </p>
+        <FeatureSectionShell
+          featureId="calistung"
+          activeTab={sectionTab}
+          onTabChange={setSectionTab}
+          materiContent={materiNode}
+          latihanContent={
+            <>
+              {/* Scenic Orchard Adventure Banner */}
+              <section className="cal-hero has-garland">
+                <FestiveGarland />
+                <div className="cal-hero-main">
+                  <CharacterStage mood="cheer" speaking={v.speaking} size={104} activeTab={sectionTab} />
+                  <div className="cal-hero-copy">
+                    <span className="world-kicker">Kebun Rumah Pohon · Usia {age} Tahun</span>
+                    <h1>Petualangan Calistung Ceria</h1>
+                    <p>
+                      Sentuh balon bunyi untuk pemanasan, lalu pilih dunia permainanmu! Kamu bebas menjawab dengan{' '}
+                      <strong>Suara</strong>, <strong>Ketikan</strong>, atau <strong>Menulis di Kanvas</strong>.
+                    </p>
 
-              {/* Interactive Soundboard Bubbles right inside the hero! */}
-              <div className="warmup-strip" aria-label="Balon bunyi pemanasan">
-                {WARMUP_BUBBLES.map((b) => (
+                    <div className="warmup-strip" aria-label="Balon bunyi pemanasan">
+                      {WARMUP_BUBBLES.map((b) => (
+                        <button
+                          key={b.label}
+                          type="button"
+                          className="warmup-bubble"
+                          style={{ background: b.bg }}
+                          onClick={() => {
+                            chime('good');
+                            speak(b.say);
+                          }}
+                        >
+                          {b.label}
+                        </button>
+                      ))}
+                      <span className="warmup-hint">← Sentuh balon bunyi!</span>
+                    </div>
+                  </div>
+
+                  <div className="hero-side-art hide-sm">
+                    <TreehouseVignette size={148} />
+                  </div>
+                </div>
+              </section>
+
+              {/* 3 Vivid Illustrated Play Worlds */}
+              <section className="cal-worlds" aria-label="Pilih permainan Calistung">
+                {TRACKS.map((t) => {
+                  const played = myCalRaports.filter((r) => r.title.includes(t.name));
+                  const bestStars = played.reduce((m, r) => Math.max(m, r.stars), 0);
+                  return (
+                    <article key={t.t} className={`cal-world-card world-${t.t}`}>
+                      <div className="cal-world-art-wrap" onClick={() => start(t.t)}>
+                        <TrackSceneArt track={t.t} />
+                        <span className="cal-world-tag">{t.name}</span>
+                      </div>
+                      <div className="cal-world-body">
+                        <div className="cal-world-title-row">
+                          <h2>{t.title}</h2>
+                          <Stars n={bestStars} size={18} />
+                        </div>
+                        <p>{t.line}</p>
+                        <div className="cal-world-foot">
+                          <StickerSeal label={t.badge} area="calistung" size={26} />
+                          <button
+                            type="button"
+                            className={`btn ${t.btnClass}`}
+                            onClick={() => start(t.t)}
+                            onMouseEnter={() => speak(t.title)}
+                          >
+                            <Icon name="play" size={16} /> Main
+                          </button>
+                        </div>
+                      </div>
+                    </article>
+                  );
+                })}
+              </section>
+
+              {/* Interactive Preferred Answer Mode Strip */}
+              <section className="cal-mode-banner clean-card">
+                <div>
+                  <strong>Pilih Gaya Menjawab Favoritmu</strong>
+                  <small>Bisa diganti kapan saja di tengah permainan</small>
+                </div>
+                <div className="cal-mode-picks">
                   <button
-                    key={b.label}
                     type="button"
-                    className="warmup-bubble"
-                    style={{ background: b.bg }}
-                    onClick={() => {
-                      chime('good');
-                      speak(b.say);
-                    }}
+                    className={`cal-mode-pill ${mode === 'mic' ? 'is-on' : ''}`}
+                    onClick={() => { setMode('mic'); speak('Mode bicara dengan mikrofon aktif!'); }}
                   >
-                    {b.label}
+                    <Icon name="mic" size={18} /> Bicara Suara
                   </button>
-                ))}
-                <span className="warmup-hint">← Sentuh balon bunyi!</span>
-              </div>
-            </div>
-
-            <div className="hero-side-art hide-sm">
-              <TreehouseVignette size={148} />
-            </div>
-          </div>
-        </section>
-
-        {/* 3 Vivid Illustrated Play Worlds */}
-        <section className="cal-worlds" aria-label="Pilih permainan Calistung">
-          {TRACKS.map((t) => {
-            const played = myCalRaports.filter((r) => r.title.includes(t.name));
-            const bestStars = played.reduce((m, r) => Math.max(m, r.stars), 0);
-            return (
-              <article key={t.t} className={`cal-world-card world-${t.t}`}>
-                <div className="cal-world-art-wrap" onClick={() => start(t.t)}>
-                  <TrackSceneArt track={t.t} />
-                  <span className="cal-world-tag">{t.name}</span>
+                  <button
+                    type="button"
+                    className={`cal-mode-pill ${mode === 'type' ? 'is-on' : ''}`}
+                    onClick={() => { setMode('type'); speak('Mode papan ketik aktif!'); }}
+                  >
+                    <Icon name="keys" size={18} /> Ketik Jawaban
+                  </button>
+                  <button
+                    type="button"
+                    className={`cal-mode-pill ${mode === 'draw' ? 'is-on' : ''}`}
+                    onClick={() => { setMode('draw'); speak('Mode tulis di kanvas aktif!'); }}
+                  >
+                    <Icon name="pencil" size={18} /> Tulis di Kanvas
+                  </button>
                 </div>
-                <div className="cal-world-body">
-                  <div className="cal-world-title-row">
-                    <h2>{t.title}</h2>
-                    <Stars n={bestStars} size={18} />
-                  </div>
-                  <p>{t.line}</p>
-                  <div className="cal-world-foot">
-                    <StickerSeal label={t.badge} area="calistung" size={26} />
-                    <button
-                      type="button"
-                      className={`btn ${t.btnClass}`}
-                      onClick={() => start(t.t)}
-                      onMouseEnter={() => speak(t.title)}
-                    >
-                      <Icon name="play" size={16} /> Main
-                    </button>
-                  </div>
-                </div>
-              </article>
-            );
-          })}
-        </section>
-
-        {/* Interactive Preferred Answer Mode Strip */}
-        <section className="cal-mode-banner clean-card">
-          <div>
-            <strong>Pilih Gaya Menjawab Favoritmu</strong>
-            <small>Bisa diganti kapan saja di tengah permainan</small>
-          </div>
-          <div className="cal-mode-picks">
-            <button
-              type="button"
-              className={`cal-mode-pill ${mode === 'mic' ? 'is-on' : ''}`}
-              onClick={() => { setMode('mic'); speak('Mode bicara dengan mikrofon aktif!'); }}
-            >
-              <Icon name="mic" size={18} /> Bicara Suara
-            </button>
-            <button
-              type="button"
-              className={`cal-mode-pill ${mode === 'type' ? 'is-on' : ''}`}
-              onClick={() => { setMode('type'); speak('Mode papan ketik aktif!'); }}
-            >
-              <Icon name="keys" size={18} /> Ketik Jawaban
-            </button>
-            <button
-              type="button"
-              className={`cal-mode-pill ${mode === 'draw' ? 'is-on' : ''}`}
-              onClick={() => { setMode('draw'); speak('Mode tulis di kanvas aktif!'); }}
-            >
-              <Icon name="pencil" size={18} /> Tulis di Kanvas
-            </button>
-          </div>
-        </section>
+              </section>
+            </>
+          }
+        />
       </div>
     );
   }
@@ -462,7 +543,7 @@ export default function Calistung() {
       {state === 'done' ? (
         <section className="finish sticker">
           <Burst show />
-          <Mascot mood="cheer" talking={v.speaking} size={140} />
+          <CharacterStage mood="cheer" speaking={v.speaking} size={140} activeTab={sectionTab} completed />
           <h1>Selesai!</h1>
           <Stars
             n={
@@ -489,7 +570,13 @@ export default function Calistung() {
           <div className="workspace">
             <section className="stage" aria-live="polite">
               <div className="stage-tunas">
-                <Mascot mood={mood} talking={v.speaking} size={78} />
+                <CharacterStage
+                  mood={mood}
+                  speaking={v.speaking}
+                  size={78}
+                  activeTab={sectionTab}
+                  motionStatus={state === 'right' ? 'pass' : state === 'reveal' ? 'retry' : 'idle'}
+                />
                 <p className="stage-line">{line}</p>
                 <button className="icon-round" onClick={() => speak(q.say)} aria-label="Dengar soal lagi">
                   <Icon name="sound" />

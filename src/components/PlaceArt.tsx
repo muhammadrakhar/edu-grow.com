@@ -1,7 +1,7 @@
 /** Rich Painterly Islamic Storybook Landmark Vignettes (Golden & Turquoise Domes, Fanous Lantern Mihrab, Orchard Treehouse, Explorer Satchel). */
 import { useId } from 'react';
 
-export type PlaceKind = 'shalat' | 'calistung' | 'ngaji' | 'modul';
+export type PlaceKind = 'shalat' | 'tahsin' | 'calistung' | 'ngaji' | 'modul';
 
 export function PlaceArt({ kind, size = 132 }: { kind: PlaceKind; size?: number }) {
   const uid = useId().replace(/:/g, '');
@@ -58,6 +58,28 @@ export function PlaceArt({ kind, size = 132 }: { kind: PlaceKind; size?: number 
           {/* Foreground Lush Mosque Garden Bushes */}
           <ellipse cx="34" cy="137" rx="14" ry="7" fill="#4ADE80" />
           <ellipse cx="126" cy="137" rx="14" ry="7" fill="#4ADE80" />
+        </g>
+      )}
+
+      {kind === 'tahsin' && (
+        <g>
+          {/* Warm Emerald-Gold Islamic Mihrab Halo & Soundwave Arch */}
+          <path d="M35 138V74c0-25 20-44 45-50 25 6 45 25 45 50v64z" fill="#FEF3C7" stroke="#F59E0B" strokeWidth="2.5" />
+          <path d="M44 138V76c0-19 15-34 36-39 21 5 36 20 36 39v62z" fill="#0F766E" />
+          {/* Golden Rub-el-Hizb Crown */}
+          <g className="art-twinkle" transform="translate(80 58)">
+            <rect x="-11" y="-11" width="22" height="22" rx="3" fill="#FBBF24" />
+            <rect x="-11" y="-11" width="22" height="22" rx="3" transform="rotate(45)" fill="#F59E0B" />
+            <circle cx="0" cy="0" r="8" fill="#FFFBEB" />
+            <text x="0" y="5" textAnchor="middle" fontFamily="Scheherazade New" fontWeight="700" fontSize="14" fill="#0F766E">ق</text>
+          </g>
+          {/* Open Illuminated Mushaf on Carved Rehal */}
+          <path d="M46 98q17-8 34 3 17-11 34-3v24q-17-7-34 3-17-10-34-3z" fill="#FFFDF7" stroke="#FDE68A" strokeWidth="1.8" />
+          <path d="M80 101v24" stroke="#D97706" strokeWidth="2" />
+          <path d="M54 106h18M54 113h15M88 106h18M91 113h15" stroke="#0D9488" strokeWidth="2.6" strokeLinecap="round" />
+          <path d="M56 138l24-13 24 13M61 127l19 10 19-10" stroke="#B45309" strokeWidth="4.6" strokeLinecap="round" fill="none" />
+          {/* Gentle Melodic Voice Waves */}
+          <path d="M26 78q-6 8 0 16M134 78q6 8 0 16" fill="none" stroke="#F59E0B" strokeWidth="3" strokeLinecap="round" />
         </g>
       )}
 

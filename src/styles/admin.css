@@ -1048,3 +1048,60 @@
     grid-column: 1 / -1;
   }
 }
+
+/* ---------- Admin Raport Editor & Class Roster Grids ---------- */
+.adm-raport-edit-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.75rem;
+}
+
+.adm-raport-sub-card {
+  display: grid;
+  gap: 0.65rem;
+  padding: 0.9rem 1rem;
+  border-radius: 13px;
+  background: #F8FAFC;
+  border: 1px solid #E2E8F0;
+}
+
+.adm-roster-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 0.6rem;
+}
+
+.adm-roster-item {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.65rem 0.75rem;
+  border-radius: 12px;
+  border: 1px solid #E2E8F0;
+  background: #FFFFFF;
+  cursor: pointer;
+  transition: border-color 0.14s ease, background-color 0.14s ease;
+}
+
+.adm-roster-item.is-on {
+  border-color: #1782DC;
+  background: #EFF7FF;
+}
+
+.adm-roster-item input[type="checkbox"] {
+  width: 17px;
+  height: 17px;
+  accent-color: #1782DC;
+  flex-shrink: 0;
+}
+
+.adm-roster-item strong {
+  display: block;
+  font-size: 0.84rem;
+}
+
+.adm-roster-item small {
+  display: block;
+  font-size: 0.73rem;
+  color: #64748B;
+}

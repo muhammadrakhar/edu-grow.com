@@ -84,7 +84,7 @@ ID_PHRASES = [
     "Mode tulis di kanvas aktif!",
     "Tulis dulu jawabanmu di kanvas, ya.",
     "Ayo tulis lagi pelan-pelan.",
-    "Kak Zidan belum dengar. Coba bicara lebih dekat, ya.",
+    "Suaramu belum terdengar jelas. Coba bicara lebih dekat, ya.",
     "Mikrofonnya belum bisa dipakai. Coba mengetik atau menulis, ya.",
     "Ada berapa gambarnya? Ayo hitung bersama!",
     "Coba baca kata ini. Sentuh suku katanya kalau mau dengar.",
@@ -148,6 +148,11 @@ ID_PHRASES = [
     "Wah suaramu sudah terekam! Tekan putar untuk mendengarkan bacaanmu.",
     "Mikrofon belum diizinkan. Tidak apa-apa, kamu tetap bisa mengaji langsung bersama ayah atau bunda!",
     "Posisimu sudah siap! Sekarang klik Cek Gerakanku!",
+    # Tahsin lesson intros & titles
+    "Makhraj Tenggorokan (Al-Halq). Yuk kenali huruf tenggorokan! Rasakan aliran udara halus dari leher tanpa tergesa-gesa.",
+    "Makhraj Lidah (Al-Lisan). Sekarang kita melatih ketepatan lidah pada huruf Qaf, Shad, dan Dzal!",
+    "Makhraj Bibir (Asy-Syafatan). Huruf bibir paling seru dilatih sambil melihat gerakan bibir kita sendiri!",
+    "Sifat Huruf: Qalqalah & Hams. Ingat lima huruf Qalqalah yang memantul saat sukun: Ba, Jim, Dal, Tho, dan Qaf!",
 ]
 
 # Arabic prayer readings: (display_key_matching_shalat_ts, waqf_tts_text_for_correct_tajwid)
@@ -221,11 +226,115 @@ IQRO_AR_LIST = [
 
 
 def prep_id_text(text: str) -> str:
-    t = re.sub(r"[۞✦✧★☆→←↔·•]", " ", text)
-    # Natural Indonesian phrasing so Assalamualaikum & Islamic words sound smooth & warm
-    t = re.sub(r"Assalamu[’'`]?alaikum[!.,]?", "Assalamualaikum,", t, flags=re.I)
-    t = re.sub(r"Masya\s*Allah", "Masya Allah", t, flags=re.I)
-    t = re.sub(r"\bBarakallah\b", "Barokalloh", t, flags=re.I)
+    """
+    Natural Indonesian + Islamic phonetic normalizer for Edge Neural TTS (id-ID-GadisNeural).
+    Mirrors `naturalizeIndonesian()` in `src/lib/voice.ts` so static & dynamic voices stay consistent.
+    Visible UI text is never modified; manifest keys remain the original Indonesian display strings.
+    """
+    t = re.sub(r"[۞✦✧★☆→←↔•]", " ", text)
+    t = re.sub(r"\s*·\s*", ", ", t)
+    t = re.sub(r"\(\s*[\u0600-\u06FF\s]+\s*\)", "", t)
+    t = re.sub(r"[\u0600-\u06FF]+", " ", t)
+    t = re.sub(r"[’‘`]", "'", t)
+
+    # 1) Salam & ungkapan Islami (majemuk & tarqiq sebelum tafkhim Allah -> Awloh)
+    rules = [
+        (r"Assalamu'?alaikum[!.,]?", "Assalaamu alaikum,"),
+        (r"Wa'?alaikumussala+m[!.,]?", "Wa alaikumussalaam,"),
+        (r"\bBismilla+h\b", "Bismillaah"),
+        (r"\bAlhamdulilla+h\b", "Alhamdulillaah"),
+        (r"\bLilla+hi\s+ta'?a+la\b", "Lillaahi Taala"),
+        (r"\bLilla+hi\b", "Lillaahi"),
+        (r"\bLilla+h\b", "Lillaah"),
+        (r"\bMa+syaa?\s*Allah\b", "Masya Awloh"),
+        (r"\bIn\s*syaa?\s*Allah\b", "Insya Awloh"),
+        (r"\bSubha+nallah\b", "Subhanawloh"),
+        (r"\bBa+rakallah\b", "Barokawloh"),
+        (r"\bAstaghfirullah\b", "Astaghfiruwloh"),
+        (r"\bJaza+kallah\b", "Jazakawloh"),
+        (r"\bAllahu\s*Akbar\b", "Awlohu Akbar"),
+        (r"\bAllahumma\b", "Awlohumma"),
+        (r"\bAllah\s+Ta'?ala\b", "Awloh Taala"),
+        (r"\bYa+\s+Allah\b", "Yaa Awloh"),
+        (r"\bAllah\b", "Awloh"),
+        (r"\bMahabesar\b", "Maha Besar"),
+        (r"\bMahasuci\b", "Maha Suci"),
+        # 2) Salat, doa & waktu salat
+        (r"\bRakaat\s*1\.", "Rokaat pertama,"),
+        (r"\bRakaat\s*2\.", "Rokaat kedua,"),
+        (r"\bRakaat\s*3\.", "Rokaat ketiga,"),
+        (r"\bRakaat\s*4\.", "Rokaat keempat,"),
+        (r"\bke-2\b", "kedua"),
+        (r"\bke-3\b", "ketiga"),
+        (r"\bke-4\b", "keempat"),
+        (r"\b2\s+rakaat\b", "dua rokaat"),
+        (r"\b3\s+rakaat\b", "tiga rokaat"),
+        (r"\b4\s+rakaat\b", "empat rokaat"),
+        (r"\b1\s+rakaat\b", "satu rokaat"),
+        (r"\bShalat\b|\bSalat\b", "Solat"),
+        (r"\bShalawat\b|\bSalawat\b", "Solawat"),
+        (r"\bIbrahimiyah\b", "Ibrohimiyah"),
+        (r"\bTakbiratul\s+ihram\b", "Takbirotul ihrom"),
+        (r"\bIftitah\b", "Iftitaah"),
+        (r"\bRakaat\b", "Rokaat"),
+        (r"\bDzuhur\b", "Zuhur"),
+        (r"\bAshar\b", "Asar"),
+        (r"\bMaghrib\b", "Magrib"),
+        (r"\bRukuk\b", "Ruku"),
+        (r"\bI'?tidal\b", "Itidal"),
+        (r"\bTasyahud\b", "Tasyahhud"),
+        (r"\bAl-Fatihah\b", "Al Fatihah"),
+        (r"\bAl-Ikhlas\b", "Al Ikhlas"),
+        (r"\bAl-Kautsar\b", "Al Kausar"),
+        (r"\bAl-Falaq\b", "Al Falaq"),
+        (r"\bAn-Nas\b", "An Nas"),
+        # 3) Ngaji, Iqro & Tahsin
+        (r"\bAl-Halq\b", "Al Halq"),
+        (r"\bAl-Lisan\b", "Al Lisan"),
+        (r"\bAsy-Syafatan\b", "Asy Syafatan"),
+        (r"\bMakharijul\b", "Makhorijul"),
+        (r"\bMakhraj\b", "Makhroj"),
+        (r"\bHarakat\b", "Harokat"),
+        (r"\bKasrah\b", "Kasroh"),
+        (r"\bDhammah\b|\bDhommah\b", "Dommah"),
+        (r"\bQalqalah\b", "Qolqolah"),
+        (r"\bGhunnah\b", "Gunnah"),
+        (r"\bThabi'?i\b", "Tobii"),
+        (r"\bTawassuth\b", "Tawasut"),
+        (r"\bIsti'?la\b", "Istila"),
+        (r"\bHijaiyah\b", "Hijaiyyah"),
+        (r"\bQaf\b", "Qof"),
+        (r"\bShad\b", "Sod"),
+        (r"\bDzal\b", "Zal"),
+        (r"\bTho\b", "To"),
+        (r"\bWawu\b", "Wau"),
+        # 4) Bahasa Indonesia natural & singkatan
+        (r"\bEduGrow\b", "Edu Grou"),
+        (r"\braport\b", "rapor"),
+        (r"\bpraktek\b", "praktik"),
+        (r"\bTahap\s*1\b", "Tahap satu"),
+        (r"\bTahap\s*2\b", "Tahap dua"),
+        (r"\bTahap\s*3\b", "Tahap tiga"),
+        (r"\bTahap\s*4\b", "Tahap empat"),
+        (r"\bTahap\s*5\b", "Tahap lima"),
+        (r"\b2\s+ketukan\b", "dua ketukan"),
+        (r"\b1\s+ketukan\b", "satu ketukan"),
+        (r"\b(Yeay|Hore|Wah|Nah|Yuk|Ayo)\b(?!,)", r"\1,"),
+        (r"(\d+)\s*[×x]\b", r"\1 kali"),
+        (r"(\d+)\s*[–-]\s*(\d+)", r"\1 sampai \2"),
+        (r"/100\b", " dari seratus"),
+        (r"\bthn\b", "tahun"),
+    ]
+    for pat, repl in rules:
+        t = re.sub(pat, repl, t, flags=re.I)
+
+    t = re.sub(r"\bRPP\b", "R P P", t)
+    t = re.sub(r"\bXP\b", "poin semangat", t)
+    t = re.sub(r"\bAI\b", "pintar", t)
+    t = re.sub(r":\s*$", ".", t)
+    t = re.sub(r":\s+", ", ", t)
+    t = re.sub(r"\s+,", ",", t)
+    t = re.sub(r",+", ",", t)
     t = re.sub(r"\s+", " ", t).strip()
     return t
 
@@ -256,17 +365,19 @@ async def main():
     tasks = []
     id_jobs = []
     for txt in unique_id:
-        h = slug_hash(txt)
+        spoken = prep_id_text(txt)
+        h = slug_hash(f"v3|{spoken}")
         dest = ID_CERIA_DIR / f"{h}.mp3"
         id_jobs.append((txt, dest))
-        tasks.append(gen_clip(sem, prep_id_text(txt), "id-ID-GadisNeural", "+5%", "+3Hz", dest))
+        tasks.append(gen_clip(sem, spoken, "id-ID-GadisNeural", "+2%", "+2Hz", dest))
 
     hangat_jobs = []
     for txt in ID_HANGAT_ONLY:
-        h = slug_hash(txt)
+        spoken = prep_id_text(txt)
+        h = slug_hash(f"v3|{spoken}")
         dest = ID_HANGAT_DIR / f"{h}.mp3"
         hangat_jobs.append((txt, dest))
-        tasks.append(gen_clip(sem, prep_id_text(txt), "id-ID-GadisNeural", "-3%", "+0Hz", dest))
+        tasks.append(gen_clip(sem, spoken, "id-ID-GadisNeural", "-3%", "+0Hz", dest))
 
     ar_jobs = []
     for disp_key, spoken_waqf in PRAYER_AR_PAIRS:
@@ -294,6 +405,16 @@ async def main():
     manifest_ceria = {txt: f"/audio/id-ceria/{dest.name}" for txt, dest in id_jobs if dest.exists() and dest.stat().st_size > 800}
     manifest_hangat = {txt: f"/audio/id-hangat/{dest.name}" for txt, dest in hangat_jobs if dest.exists() and dest.stat().st_size > 800}
     manifest_ar = {txt: f"/audio/ar/{dest.name}" for txt, dest in ar_jobs if dest.exists() and dest.stat().st_size > 800}
+
+    # Bersihkan file MP3 lama yang tidak lagi dipakai di id-ceria / id-hangat
+    keep_ceria = {dest.name for _, dest in id_jobs}
+    for old in ID_CERIA_DIR.glob("*.mp3"):
+        if old.name not in keep_ceria:
+            old.unlink(missing_ok=True)
+    keep_hangat = {dest.name for _, dest in hangat_jobs}
+    for old in ID_HANGAT_DIR.glob("*.mp3"):
+        if old.name not in keep_hangat:
+            old.unlink(missing_ok=True)
 
     manifest = {
         "murottal": manifest_murottal,

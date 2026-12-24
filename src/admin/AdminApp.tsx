@@ -1,7 +1,7 @@
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import { Link, NavLink, Route, Routes, useNavigate } from 'react-router-dom';
 import { Icon } from '../components/Icon';
-import { AvatarArt, AVATAR_LIST } from '../components/ArtBadges';
+import { AvatarArt } from '../components/ArtBadges';
 import {
   exportAll,
   importAll,
@@ -20,20 +20,23 @@ import {
   type Platform,
 } from '../lib/store';
 import {
-  deleteUserAccount,
   logoutAdmin,
-  registerUserAsync,
   updateAdminCredentials,
+  useAdminAccounts,
   useAdminSession,
   useUserAccounts,
 } from '../lib/auth';
+import { useClassrooms, useTeachers } from '../services/userService';
+import { ADMIN_INTERNAL_DESTINATIONS, sortModulesByPriority } from '../services/navigationService';
 import { ADMINER_URL, useDbStatus } from '../lib/db';
+import { AdminRaportPage } from './AdminRaportPage';
+import { AdminUsersPage } from './AdminUsersPage';
 import '../styles/admin.css';
 
 const AGE_OPTS: AgeGroup[] = ['4-5', '6-7', '8-9'];
 const CAT_META: Record<Module['category'], { label: string; color: string; bg: string }> = {
-  calistung: { label: 'Calistung', color: '#16793B', bg: '#DCFCE7' },
   shalat: { label: 'Salat Kids', color: '#0F766E', bg: '#CCFBF1' },
+  calistung: { label: 'Calistung', color: '#16793B', bg: '#DCFCE7' },
   ngaji: { label: 'Ngaji Kids', color: '#5B21B6', bg: '#EDE9FE' },
   tahsin: { label: 'Tahsin', color: '#B45309', bg: '#FEF3C7' },
   umum: { label: 'Tematik / Umum', color: '#1D4ED8', bg: '#DBEAFE' },
@@ -47,6 +50,8 @@ function DashboardHome() {
   const platforms = usePlatforms();
   const peserta = usePeserta();
   const accounts = useUserAccounts();
+  const teachers = useTeachers();
+  const classrooms = useClassrooms();
   const raports = useRaport();
 
   const totalStudents = Math.max(peserta.length, accounts.length);
@@ -58,16 +63,21 @@ function DashboardHome() {
     <div className="adm-page">
       <section className="adm-welcome">
         <div>
-          <span className="adm-eyebrow">Dashboard Pendidik EduGrow</span>
+          <span className="adm-eyebrow">
+            {admin?.badgeLabel ?? 'Dashboard Admin EduGrow'} · {admin?.roleTitle ?? 'Pengelola'}
+          </span>
           <h1>Selamat bertugas, {admin?.name.split(',')[0] ?? 'Admin'}!</h1>
-          <p>Kelola modul belajar, tautan bahan ajar, platform eksternal klien, serta pantau perkembangan siswa dari satu tempat.</p>
+          <p>Kelola penilaian & raport, akun siswa/guru, kelas, modul belajar, serta platform eksternal klien dari satu tempat.</p>
         </div>
         <div className="adm-quick-btns">
-          <Link to="/admin/modul?new=1" className="adm-btn is-primary">
-            <Icon name="plus" size={17} /> Tambah Modul
+          <Link to="/admin/raport" className="adm-btn is-primary">
+            <Icon name="trophy" size={17} /> Penilaian & Raport
           </Link>
-          <Link to="/admin/peserta" className="adm-btn is-soft">
-            <Icon name="users" size={17} /> Data Siswa
+          <Link to="/admin/users" className="adm-btn is-soft">
+            <Icon name="users" size={17} /> Kelola User & Kelas
+          </Link>
+          <Link to="/admin/modul?new=1" className="adm-btn is-soft">
+            <Icon name="plus" size={17} /> Tambah Modul
           </Link>
           <a href={db.adminerUrl || ADMINER_URL} target="_blank" rel="noreferrer" className="adm-btn is-soft">
             <Icon name="out" size={17} /> {db.connected ? 'Adminer DB (Online)' : 'Buka Adminer DB'}
@@ -78,11 +88,11 @@ function DashboardHome() {
       <section className="adm-stats-row">
         <div className="adm-stat-card is-blue">
           <div className="adm-stat-top">
-            <span>Siswa Terdaftar</span>
+            <span>Siswa & Guru</span>
             <div className="adm-stat-icon"><Icon name="users" size={19} /></div>
           </div>
           <strong>{totalStudents}</strong>
-          <small>{accounts.length} akun login aktif</small>
+          <small>{teachers.length} guru · {classrooms.length} kelas aktif</small>
         </div>
         <div className="adm-stat-card is-green">
           <div className="adm-stat-top">
@@ -117,7 +127,7 @@ function DashboardHome() {
             <Link to="/admin/modul" className="adm-link">Kelola semua →</Link>
           </div>
           <div className="adm-compact-list">
-            {modules.slice(0, 4).map((m) => {
+            {sortModulesByPriority(modules).slice(0, 4).map((m) => {
               const cm = CAT_META[m.category];
               return (
                 <div key={m.id} className="adm-compact-row">
@@ -138,7 +148,7 @@ function DashboardHome() {
         <section className="adm-panel">
           <div className="adm-panel-head">
             <h2>Akun Siswa Terbaru</h2>
-            <Link to="/admin/peserta" className="adm-link">Lihat semua →</Link>
+            <Link to="/admin/users" className="adm-link">Kelola semua →</Link>
           </div>
           <div className="adm-compact-list">
             {accounts.slice(0, 4).map((u) => (
@@ -172,11 +182,11 @@ function ModulManager() {
   const emptyForm = () => ({
     id: '' as string,
     title: '',
-    category: 'calistung' as Module['category'],
+    category: 'shalat' as Module['category'],
     ages: ['4-5', '6-7'] as AgeGroup[],
     summary: '',
     destKind: 'internal' as DestKind,
-    internalPath: '/calistung',
+    internalPath: '/salat',
     platformId: platforms[0]?.id ?? '',
     materials: [{ label: '', url: '' }] as Material[],
     published: true,
@@ -244,10 +254,12 @@ function ModulManager() {
     setToast(`Modul “${item.title}” berhasil disimpan.`);
   };
 
-  const shown = modules.filter(
-    (m) =>
-      (catFilter === 'all' || m.category === catFilter) &&
-      (m.title.toLowerCase().includes(search.toLowerCase()) || m.summary.toLowerCase().includes(search.toLowerCase())),
+  const shown = sortModulesByPriority(
+    modules.filter(
+      (m) =>
+        (catFilter === 'all' || m.category === catFilter) &&
+        (m.title.toLowerCase().includes(search.toLowerCase()) || m.summary.toLowerCase().includes(search.toLowerCase())),
+    ),
   );
 
   return (
@@ -361,9 +373,11 @@ function ModulManager() {
               <label className="adm-input">
                 <span>Pilih Halaman Interaktif Tujuan</span>
                 <select value={form.internalPath} onChange={(e) => setForm({ ...form, internalPath: e.target.value })}>
-                  <option value="/calistung">Calistung (Baca, Tulis, Hitung — 3 Mode)</option>
-                  <option value="/salat">Salat Kids (Alur Berurutan + Kamera AI)</option>
-                  <option value="/ngaji">Ngaji Kids (Lentera Iqro 5 Jilid)</option>
+                  {ADMIN_INTERNAL_DESTINATIONS.map((dest) => (
+                    <option key={dest.value} value={dest.value}>
+                      {dest.label}
+                    </option>
+                  ))}
                 </select>
               </label>
             )}
@@ -625,298 +639,11 @@ function PlatformManager() {
   );
 }
 
-/* ==================== 4. DATA SISWA & AKUN PESERTA ==================== */
-function PesertaViewer() {
-  const peserta = usePeserta();
-  const accounts = useUserAccounts();
-  const [q, setQ] = useState('');
-  const [ageFilter, setAgeFilter] = useState<'all' | AgeGroup>('all');
-  const [adding, setAdding] = useState(false);
-
-  // Quick register student account from Admin
-  const [sName, setSName] = useState('');
-  const [sUser, setSUser] = useState('');
-  const [sPin, setSPin] = useState('1234');
-  const [sAge, setSAge] = useState<AgeGroup>('6-7');
-  const [sAvatar, setSAvatar] = useState('kucing');
-  const [msg, setMsg] = useState('');
-
-  // Merge accounts + peserta cleanly
-  const rows = useMemo(() => {
-    const map = new Map<string, {
-      id: string;
-      name: string;
-      username?: string;
-      parentName?: string;
-      age: AgeGroup;
-      avatar: string;
-      lastActive: string;
-      cal: number;
-      sha: number;
-      nga: number;
-    }>();
-
-    peserta.forEach((p) => {
-      const getAvg = (a: 'calistung' | 'shalat' | 'ngaji') => p.summary?.find((s) => s.area === a)?.avg ?? 0;
-      map.set(p.id, {
-        id: p.id,
-        name: p.name,
-        age: p.age,
-        avatar: p.avatar,
-        lastActive: p.lastActive.slice(0, 10),
-        cal: getAvg('calistung'),
-        sha: getAvg('shalat'),
-        nga: getAvg('ngaji'),
-      });
-    });
-
-    accounts.forEach((u) => {
-      const ex = map.get(u.id);
-      map.set(u.id, {
-        id: u.id,
-        name: u.name,
-        username: u.username,
-        parentName: u.parentName,
-        age: u.age,
-        avatar: u.avatar,
-        lastActive: ex?.lastActive ?? u.createdAt.slice(0, 10),
-        cal: ex?.cal ?? 0,
-        sha: ex?.sha ?? 0,
-        nga: ex?.nga ?? 0,
-      });
-    });
-
-    return Array.from(map.values()).filter(
-      (r) =>
-        (ageFilter === 'all' || r.age === ageFilter) &&
-        (r.name.toLowerCase().includes(q.toLowerCase()) || (r.username ?? '').toLowerCase().includes(q.toLowerCase())),
-    );
-  }, [peserta, accounts, ageFilter, q]);
-
-  const createStudent = async (e: React.FormEvent) => {
-    e.preventDefault();
-    const res = await registerUserAsync({
-      name: sName,
-      username: sUser,
-      password: sPin,
-      age: sAge,
-      avatar: sAvatar,
-      autoLogin: false,
-    });
-    if (!res.ok) {
-      setMsg(res.error);
-      return;
-    }
-    setMsg(`Akun siswa ${res.user.name} (@${res.user.username}) berhasil disimpan ke database MySQL!`);
-    setSName('');
-    setSUser('');
-    setAdding(false);
-  };
-
-  const downloadCsv = () => {
-    const header = 'Nama,Username,Usia,Rata Calistung,Rata Salat,Rata Ngaji,Terakhir Aktif';
-    const csvRows = rows.map(
-      (r) => `"${r.name.replace(/"/g, '""')}",${r.username ?? '-'},${r.age},${r.cal},${r.sha},${r.nga},${r.lastActive}`,
-    );
-    const blob = new Blob([[header, ...csvRows].join('\n')], { type: 'text/csv;charset=utf-8;' });
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(blob);
-    a.download = `data-siswa-edugrow-${new Date().toISOString().slice(0, 10)}.csv`;
-    a.click();
-  };
-
-  return (
-    <div className="adm-page">
-      <div className="adm-page-head">
-        <div>
-          <h1>Data Siswa & Capaian Belajar</h1>
-          <p>Pantau daftar akun siswa terdaftar, kelompok usia, serta ringkasan nilai rata-rata tiap bidang belajar.</p>
-        </div>
-        <div className="adm-quick-btns">
-          <button type="button" className="adm-btn is-soft" onClick={downloadCsv} disabled={!rows.length}>
-            Unduh CSV
-          </button>
-          <button type="button" className="adm-btn is-primary" onClick={() => setAdding((a) => !a)}>
-            <Icon name="plus" size={18} /> Buat Akun Siswa
-          </button>
-        </div>
-      </div>
-
-      {msg && <div className="adm-toast">{msg}</div>}
-
-      {adding && (
-        <form className="adm-panel adm-wizard" onSubmit={createStudent}>
-          <div className="adm-panel-head">
-            <h2>Daftarkan Akun Login Siswa Baru</h2>
-            <button type="button" className="adm-btn is-soft" onClick={() => setAdding(false)}>Tutup</button>
-          </div>
-          <div className="adm-grid-2">
-            <label className="adm-input">
-              <span>Nama Lengkap / Panggilan Siswa *</span>
-              <input value={sName} onChange={(e) => setSName(e.target.value)} placeholder="Contoh: Zahra Humaira" required />
-            </label>
-            <label className="adm-input">
-              <span>Username Login *</span>
-              <input value={sUser} onChange={(e) => setSUser(e.target.value)} placeholder="contoh: zahra01" required />
-            </label>
-            <label className="adm-input">
-              <span>PIN Login Siswa *</span>
-              <input value={sPin} onChange={(e) => setSPin(e.target.value)} placeholder="1234" required />
-            </label>
-            <label className="adm-input">
-              <span>Kelompok Usia</span>
-              <select value={sAge} onChange={(e) => setSAge(e.target.value as AgeGroup)}>
-                {AGE_OPTS.map((a) => (
-                  <option key={a} value={a}>Usia {a} Tahun</option>
-                ))}
-              </select>
-            </label>
-          </div>
-          <div className="adm-input">
-            <span>Karakter Avatar</span>
-            <div className="adm-chip-group">
-              {AVATAR_LIST.map((av) => (
-                <button
-                  type="button"
-                  key={av.id}
-                  className={`adm-choice-chip ${sAvatar === av.id ? 'is-on' : ''}`}
-                  onClick={() => setSAvatar(av.id)}
-                >
-                  {av.label}
-                </button>
-              ))}
-            </div>
-          </div>
-          <button type="submit" className="adm-btn is-primary">Simpan Akun Siswa</button>
-        </form>
-      )}
-
-      <div className="adm-filter-bar">
-        <input
-          className="adm-search"
-          value={q}
-          onChange={(e) => setQ(e.target.value)}
-          placeholder="Cari nama atau username siswa…"
-        />
-        <div className="adm-chip-group">
-          <button type="button" className={`adm-choice-chip ${ageFilter === 'all' ? 'is-on' : ''}`} onClick={() => setAgeFilter('all')}>
-            Semua Usia
-          </button>
-          {AGE_OPTS.map((a) => (
-            <button key={a} type="button" className={`adm-choice-chip ${ageFilter === a ? 'is-on' : ''}`} onClick={() => setAgeFilter(a)}>
-              {a} Tahun
-            </button>
-          ))}
-        </div>
-      </div>
-
-      <section className="adm-panel adm-students-panel">
-        {/* Desktop Table View */}
-        <div className="adm-table-wrap adm-desktop-only">
-          <table className="adm-table">
-            <thead>
-              <tr>
-                <th>Siswa</th>
-                <th>Usia</th>
-                <th>Calistung</th>
-                <th>Salat Kids</th>
-                <th>Ngaji Kids</th>
-                <th>Aktif</th>
-                <th></th>
-              </tr>
-            </thead>
-            <tbody>
-              {rows.map((r) => (
-                <tr key={r.id}>
-                  <td>
-                    <div className="adm-student-cell">
-                      <AvatarArt id={r.avatar} size={36} />
-                      <div>
-                        <strong>{r.name}</strong>
-                        <small>{r.username ? `@${r.username}` : 'Profil lokal'} {r.parentName ? `· ${r.parentName}` : ''}</small>
-                      </div>
-                    </div>
-                  </td>
-                  <td><span className="adm-pill">{r.age} thn</span></td>
-                  <td><ScoreBar val={r.cal} color="#22C55E" /></td>
-                  <td><ScoreBar val={r.sha} color="#14B8A6" /></td>
-                  <td><ScoreBar val={r.nga} color="#8B5CF6" /></td>
-                  <td className="adm-date-cell">{r.lastActive}</td>
-                  <td className="adm-act-col">
-                    <button
-                      type="button"
-                      className="adm-del-btn"
-                      title="Hapus akun siswa dari database"
-                      onClick={() => deleteUserAccount(r.id)}
-                    >
-                      <Icon name="trash" size={15} />
-                    </button>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-
-        {/* Clean Natural Mobile Student Cards (Zero forced table-cell stretching) */}
-        <div className="adm-student-cards adm-mobile-only">
-          {rows.map((r) => (
-            <article key={r.id} className="adm-stu-card">
-              <div className="adm-stu-head">
-                <div className="adm-student-cell">
-                  <AvatarArt id={r.avatar} size={38} />
-                  <div>
-                    <strong>{r.name}</strong>
-                    <small>{r.username ? `@${r.username}` : 'Lokal'} · {r.age} thn</small>
-                  </div>
-                </div>
-                <button
-                  type="button"
-                  className="adm-del-btn"
-                  title="Hapus siswa"
-                  onClick={() => deleteUserAccount(r.id)}
-                >
-                  <Icon name="trash" size={15} />
-                </button>
-              </div>
-              <div className="adm-stu-scores">
-                <div>
-                  <span>Calistung</span>
-                  <b style={{ color: r.cal ? '#15803D' : '#94A3B8' }}>{r.cal ? `${r.cal}` : '—'}</b>
-                </div>
-                <div>
-                  <span>Salat</span>
-                  <b style={{ color: r.sha ? '#0F766E' : '#94A3B8' }}>{r.sha ? `${r.sha}` : '—'}</b>
-                </div>
-                <div>
-                  <span>Ngaji</span>
-                  <b style={{ color: r.nga ? '#6D28D9' : '#94A3B8' }}>{r.nga ? `${r.nga}` : '—'}</b>
-                </div>
-              </div>
-            </article>
-          ))}
-        </div>
-      </section>
-    </div>
-  );
-}
-
-function ScoreBar({ val, color }: { val: number; color: string }) {
-  if (!val) return <span className="adm-muted">Belum mulai</span>;
-  return (
-    <div className="adm-scorebar">
-      <div className="adm-scorebar-track">
-        <div className="adm-scorebar-fill" style={{ width: `${val}%`, background: color }} />
-      </div>
-      <b>{val}</b>
-    </div>
-  );
-}
-
-/* ==================== 5. PENGATURAN & AKUN ADMIN ==================== */
+/* ==================== 4. PENGATURAN & AKUN ADMIN ==================== */
 function PengaturanAdmin() {
   const settings = useSettings();
   const admin = useAdminSession();
+  const allAdmins = useAdminAccounts();
 
   const [teacher, setTeacher] = useState(settings.teacher);
   const [address, setAddress] = useState(settings.address);
@@ -1008,6 +735,31 @@ function PengaturanAdmin() {
         </form>
       </div>
 
+      <section className="adm-panel">
+        <div className="adm-panel-head">
+          <h2>Daftar Akun Admin Terdaftar ({allAdmins.length} Akun)</h2>
+          <span className="adm-pill">RBAC Role Admin</span>
+        </div>
+        <div className="adm-compact-list">
+          {allAdmins.map((a) => (
+            <div key={a.id} className="adm-compact-row">
+              <div>
+                <span className="adm-pill" style={{ background: a.id === admin?.id ? '#DCFCE7' : '#E0F2FE', color: a.id === admin?.id ? '#15803D' : '#0369A1' }}>
+                  {a.badgeLabel}
+                </span>
+                <strong>{a.name}</strong>
+                <small>
+                  Kode: <code>{a.code}</code> · {a.email} · {a.roleTitle}
+                </small>
+              </div>
+              <span className={`adm-status-dot ${a.id === admin?.id ? 'is-live' : ''}`}>
+                {a.id === admin?.id ? 'Sedang Aktif' : 'Terdaftar'}
+              </span>
+            </div>
+          ))}
+        </div>
+      </section>
+
       <section className="adm-panel adm-backup-bar">
         <div>
           <h2>Cadangkan / Pindahkan Paket Data</h2>
@@ -1078,14 +830,17 @@ export default function AdminApp() {
           <NavLink to="/admin" end>
             <Icon name="grid" size={19} /> Ringkasan
           </NavLink>
+          <NavLink to="/admin/raport">
+            <Icon name="trophy" size={19} /> Penilaian & Raport
+          </NavLink>
+          <NavLink to="/admin/users">
+            <Icon name="users" size={19} /> Kelola User & Kelas
+          </NavLink>
           <NavLink to="/admin/modul">
             <Icon name="bag" size={19} /> Modul & Bahan Ajar
           </NavLink>
           <NavLink to="/admin/platform">
             <Icon name="out" size={19} /> Platform Eksternal
-          </NavLink>
-          <NavLink to="/admin/peserta">
-            <Icon name="users" size={19} /> Data Siswa
           </NavLink>
           <NavLink to="/admin/pengaturan">
             <Icon name="gear" size={19} /> Pengaturan
@@ -1098,9 +853,10 @@ export default function AdminApp() {
         <div className="adm-side-foot">
           <div className="adm-user-box">
             <strong>{admin?.name ?? 'Admin EduGrow'}</strong>
+            <small>{admin?.badgeLabel ?? 'Portal Admin'} ({admin?.code ?? 'admin'})</small>
             <small>{admin?.email}</small>
             <small style={{ color: db.connected ? '#15803D' : '#B45309', fontWeight: 600 }}>
-              {db.connected ? `● MySQL: ${db.dbName}` : '○ Mode Cache Lokal'}
+              {db.connected ? `● MySQL: ${db.dbName}` : '○ Mode Service Lokal'}
             </small>
           </div>
           <div className="adm-foot-btns">
@@ -1124,30 +880,32 @@ export default function AdminApp() {
       <main className="adm-content">
         <Routes>
           <Route index element={<DashboardHome />} />
+          <Route path="raport" element={<AdminRaportPage />} />
+          <Route path="users" element={<AdminUsersPage />} />
+          <Route path="peserta" element={<AdminUsersPage />} />
           <Route path="modul" element={<ModulManager />} />
           <Route path="platform" element={<PlatformManager />} />
-          <Route path="peserta" element={<PesertaViewer />} />
           <Route path="pengaturan" element={<PengaturanAdmin />} />
         </Routes>
       </main>
 
-      {/* Mobile Bottom Navigation Bar for Admin (5 clear tabs, zero hidden horizontal scrolling) */}
+      {/* Mobile Bottom Navigation Bar for Admin (5 clear tabs) */}
       <nav className="adm-bottomnav" aria-label="Menu bawah admin">
         <NavLink to="/admin" end>
           <Icon name="grid" size={20} />
           <span>Ringkasan</span>
         </NavLink>
+        <NavLink to="/admin/raport">
+          <Icon name="trophy" size={20} />
+          <span>Raport</span>
+        </NavLink>
+        <NavLink to="/admin/users">
+          <Icon name="users" size={20} />
+          <span>User</span>
+        </NavLink>
         <NavLink to="/admin/modul">
           <Icon name="bag" size={20} />
           <span>Modul</span>
-        </NavLink>
-        <NavLink to="/admin/platform">
-          <Icon name="out" size={20} />
-          <span>Platform</span>
-        </NavLink>
-        <NavLink to="/admin/peserta">
-          <Icon name="users" size={20} />
-          <span>Siswa</span>
         </NavLink>
         <NavLink to="/admin/pengaturan">
           <Icon name="gear" size={20} />

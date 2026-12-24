@@ -1,19 +1,15 @@
 import { useEffect } from 'react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
-import { Icon, type IconName } from './Icon';
+import { Icon } from './Icon';
 import { AvatarArt } from './ArtBadges';
 import { SoundWaveBars } from './IslamicDecor';
 import { isMuted, replay, setMuted, stop, toggleVoiceStyle, useVoice } from '../lib/voice';
 import { useProfile, useRaport } from '../lib/store';
-import { useAdminSession, useUserSession } from '../lib/auth';
+import { useUserSession } from '../lib/auth';
+import { MAIN_NAV_ITEMS, MOBILE_NAV_ITEMS, resolveNavZone } from '../services/navigationService';
 
-const NAV: { to: string; label: string; icon: IconName; zone: string; public?: boolean }[] = [
-  { to: '/', label: 'Beranda', icon: 'home', zone: 'home', public: true },
-  { to: '/calistung', label: 'Calistung', icon: 'abc', zone: 'calistung' },
-  { to: '/salat', label: 'Salat', icon: 'mosque', zone: 'shalat' },
-  { to: '/ngaji', label: 'Ngaji', icon: 'lantern', zone: 'ngaji' },
-  { to: '/modul', label: 'Modul', icon: 'bag', zone: 'modul' },
-];
+const NAV = MAIN_NAV_ITEMS;
+const MOBILE_NAV = MOBILE_NAV_ITEMS;
 
 export function VoiceControls({ compact = false }: { compact?: boolean }) {
   const v = useVoice();
@@ -60,7 +56,6 @@ export function VoiceControls({ compact = false }: { compact?: boolean }) {
 export function KidLayout() {
   const loc = useLocation();
   const user = useUserSession();
-  const admin = useAdminSession();
   const profile = useProfile();
   const raports = useRaport();
 
@@ -68,9 +63,7 @@ export function KidLayout() {
   const gems = mine.reduce((a, r) => a + r.stars * 15, 0) + (user ? 30 : 0);
   const xp = mine.reduce((a, r) => a + r.score, 0);
 
-  const zone =
-    NAV.find((n) => n.to !== '/' && loc.pathname.startsWith(n.to))?.zone ??
-    (loc.pathname === '/' ? 'home' : 'misc');
+  const zone = resolveNavZone(loc.pathname);
 
   useEffect(() => {
     stop();
@@ -136,9 +129,6 @@ export function KidLayout() {
                 <Icon name="user" size={16} />
                 <span>Masuk</span>
               </Link>
-              <Link to={admin ? '/admin' : '/masuk?role=admin'} className="btn btn-white btn-sm hide-sm">
-                Admin
-              </Link>
             </div>
           )}
         </div>
@@ -154,7 +144,7 @@ export function KidLayout() {
 
       {/* Mobile Floating Capsule Bottom Dock — strictly 5 balanced items */}
       <nav className="bottomnav" aria-label="Menu bawah">
-        {NAV.map((n) => (
+        {MOBILE_NAV.map((n) => (
           <NavLink key={n.to} to={n.to} end={n.to === '/'} className="bottomnav-link">
             <span className="bn-icon">
               <Icon name={n.icon} size={23} />

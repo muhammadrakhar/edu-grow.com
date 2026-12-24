@@ -55,7 +55,7 @@ export function Mascot({
       height={size * 1.14}
       viewBox="-4 0 144 156"
       role="img"
-      aria-label={isGirl ? 'Kak Aisyah' : 'Kak Zidan'}
+      aria-label={isGirl ? 'Karakter Santriwati EduGrow' : 'Karakter Santri EduGrow'}
     >
       <defs>
         <radialGradient id={`cheek-${uid}`} cx="50%" cy="50%" r="50%">

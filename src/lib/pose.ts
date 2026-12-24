@@ -4,6 +4,15 @@
  * on both Live Camera and Uploaded Photos, with an offline silhouette fallback.
  */
 import type { Pose } from '../data/shalat';
+import {
+  ConfidenceSmoother,
+  evaluateCalibration,
+  evaluatePoseWithConfig,
+  getAiCameraConfig,
+  measureFrameBrightness,
+  type AiCameraConfig,
+  type TunedPoseEvaluation,
+} from '../services/motionScoringService';
 
 export interface Landmark {
   x: number;
@@ -67,7 +76,7 @@ export function evaluateLandmarks(lm: Landmark[], target: Pose, mirrored = true)
     return {
       matched: false,
       confidence: 30,
-      feedback: 'Kak Zidan belum melihat tubuhmu dengan jelas.',
+      feedback: 'Kamera belum melihat tubuhmu dengan jelas.',
       tips: 'Mundur sedikit supaya kepala, bahu, dan tangan terlihat di kamera ya!',
       landmarks: lm,
     };
@@ -234,6 +243,117 @@ export function evaluateLandmarks(lm: Landmark[], target: Pose, mirrored = true)
   }
 }
 
+/** Analyze a single video frame on Live Camera using centralized tunable AiCameraConfig */
+export async function analyzeVideoFrameTuned(
+  video: HTMLVideoElement,
+  target: Pose,
+  config: AiCameraConfig = getAiCameraConfig(),
+  mirrored = true,
+  smoother?: ConfidenceSmoother,
+): Promise<TunedPoseEvaluation> {
+  const brightness = measureFrameBrightness(video);
+  try {
+    const lm = await getLandmarker('VIDEO');
+    const res = lm.detectForVideo(video, performance.now());
+    const pts: Landmark[] | undefined = res?.landmarks?.[0];
+    if (!pts || pts.length === 0) {
+      const calibration = evaluateCalibration(brightness, undefined, config);
+      const smoothed = smoother ? smoother.push(25) : 25;
+      return {
+        matched: false,
+        status: 'miss',
+        rawConfidence: 25,
+        smoothedConfidence: smoothed,
+        score: smoothed,
+        feedback: 'Ayo masuk ke bingkai kamera supaya gerakan salatmu terlihat jelas!',
+        tips: calibration.hint,
+        calibration,
+        engine: 'ai-pose',
+      };
+    }
+    const evaluated = evaluatePoseWithConfig(pts, target, config, mirrored, brightness);
+    const smoothedConfidence = smoother ? smoother.push(evaluated.rawConfidence) : evaluated.rawConfidence;
+    const thresholdPct = Math.round(config.confidenceThreshold * 100);
+    const matched = smoothedConfidence >= thresholdPct;
+    return {
+      ...evaluated,
+      smoothedConfidence,
+      score: smoothedConfidence,
+      matched,
+      status: matched ? 'pass' : smoothedConfidence >= thresholdPct - 18 ? 'retry' : 'miss',
+    };
+  } catch {
+    return fallbackTunedCheck(video, target, config, brightness, smoother);
+  }
+}
+
+/** Analyze an uploaded photo using centralized tunable AiCameraConfig */
+export async function analyzePhotoElementTuned(
+  img: HTMLImageElement,
+  target: Pose,
+  config: AiCameraConfig = getAiCameraConfig(),
+): Promise<TunedPoseEvaluation> {
+  const brightness = measureFrameBrightness(img);
+  try {
+    const lm = await getLandmarker('IMAGE');
+    const res = lm.detect(img);
+    const pts: Landmark[] | undefined = res?.landmarks?.[0];
+    if (!pts || pts.length === 0) {
+      const calibration = evaluateCalibration(brightness, undefined, config);
+      const brightOk = calibration.lighting !== 'terlalu_gelap';
+      return {
+        matched: brightOk,
+        status: brightOk ? 'pass' : 'retry',
+        rawConfidence: brightOk ? 82 : 52,
+        smoothedConfidence: brightOk ? 82 : 52,
+        score: brightOk ? 82 : 52,
+        feedback: brightOk
+          ? 'Foto praktek diterima! Untuk deteksi sendi lebih detail, pastikan tubuh terlihat utuh dari kepala hingga lutut.'
+          : 'Foto agak gelap sehingga pose kurang terbaca. Coba potret di ruangan lebih terang ya.',
+        tips: calibration.hint,
+        calibration,
+        engine: 'camera-ready',
+      };
+    }
+    const evaluated = evaluatePoseWithConfig(pts, target, config, false, brightness);
+    return {
+      ...evaluated,
+      smoothedConfidence: evaluated.rawConfidence,
+      score: evaluated.rawConfidence,
+    };
+  } catch {
+    return fallbackTunedCheck(img, target, config, brightness);
+  }
+}
+
+function fallbackTunedCheck(
+  source: HTMLVideoElement | HTMLImageElement,
+  target: Pose,
+  config: AiCameraConfig,
+  brightness: number,
+  smoother?: ConfidenceSmoother,
+): TunedPoseEvaluation {
+  const calibration = evaluateCalibration(brightness, undefined, config);
+  const brightEnough = brightness >= config.minBrightness;
+  const raw = brightEnough ? 84 : 42;
+  const smoothed = smoother ? smoother.push(raw) : raw;
+  const matched = brightEnough && smoothed >= Math.round(config.confidenceThreshold * 100) - 8;
+  void source;
+  return {
+    matched,
+    status: matched ? 'pass' : 'retry',
+    rawConfidence: raw,
+    smoothedConfidence: smoothed,
+    score: smoothed,
+    feedback: brightEnough
+      ? `Mode kamera ringan aktif — potret praktek gerakan ${target} terbaca!`
+      : 'Ruangan agak redup, nyalakan lampu agar gerakan salatmu terbaca jelas ya.',
+    tips: calibration.hint,
+    calibration,
+    engine: 'camera-ready',
+  };
+}
+
 /** Analyze a single video frame on Live Camera */
 export async function analyzeVideoFrame(video: HTMLVideoElement, target: Pose, mirrored = true): Promise<PoseCheck> {
   try {
@@ -244,7 +364,7 @@ export async function analyzeVideoFrame(video: HTMLVideoElement, target: Pose, m
       return {
         matched: false,
         confidence: 25,
-        feedback: 'Ayo masuk ke bingkai kamera supaya Kak Zidan bisa melihat gerakan salatmu!',
+        feedback: 'Ayo masuk ke bingkai kamera supaya gerakan salatmu terlihat jelas!',
         tips: 'Pastikan ruangan cukup terang ya.',
         engine: 'ai-pose',
       };

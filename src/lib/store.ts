@@ -6,7 +6,7 @@ import { useSyncExternalStore } from 'react';
 import { apiRequest } from './db';
 
 export type AgeGroup = '4-5' | '6-7' | '8-9';
-export type Area = 'calistung' | 'shalat' | 'ngaji';
+export type Area = 'calistung' | 'shalat' | 'ngaji' | 'tahsin';
 
 export interface Profile {
   id: string;
@@ -136,7 +136,7 @@ export function saveProfile(p: Omit<Profile, 'id' | 'createdAt'> & Partial<Profi
 function touchPeserta(p: Profile) {
   const list = read<Peserta[]>(K.peserta, []);
   const raports = read<RaportEntry[]>(K.raport, []).filter((r) => r.profileId === p.id);
-  const summary = (['calistung', 'shalat', 'ngaji'] as Area[]).map((area) => {
+  const summary = (['shalat', 'tahsin', 'calistung', 'ngaji'] as Area[]).map((area) => {
     const rs = raports.filter((r) => r.area === area);
     return { area, sessions: rs.length, avg: rs.length ? Math.round(rs.reduce((a, r) => a + r.score, 0) / rs.length) : 0 };
   });
@@ -176,10 +176,10 @@ const seedPlatforms: Platform[] = [
   { id: 'artikel', name: 'Artikel Edugrow', url: 'https://edu-grow.com/category/artikel/', note: 'Bacaan untuk orang tua dan guru.' },
 ];
 const seedModules: Module[] = [
+  { id: 'm-shalat', title: 'Mengenal Ibadah Salat: Takbir sampai Salam', category: 'shalat', ages: ['4-5', '6-7', '8-9'], summary: 'Ikuti gerakan dan bacaan salat secara berurutan dengan panduan interaktif EduGrow.', internalPath: '/salat', materials: [], published: true, updatedAt: now() },
   { id: 'm-calistung', title: 'Petualangan Calistung', category: 'calistung', ages: ['4-5', '6-7', '8-9'], summary: 'Membaca, menulis, dan berhitung dengan suara, ketikan, atau coretan sendiri.', internalPath: '/calistung', materials: [], published: true, updatedAt: now() },
-  { id: 'm-shalat', title: 'Mengenal Ibadah Salat: Takbir sampai Salam', category: 'shalat', ages: ['4-5', '6-7', '8-9'], summary: 'Ikuti gerakan dan bacaan salat secara berurutan bersama Kak Zidan & Kak Aisyah.', internalPath: '/salat', materials: [], published: true, updatedAt: now() },
   { id: 'm-ngaji', title: 'Ngaji Kids: Lentera Iqro', category: 'ngaji', ages: ['4-5', '6-7', '8-9'], summary: 'Nyalakan lentera huruf hijaiyah, jilid demi jilid.', internalPath: '/ngaji', materials: [], published: true, updatedAt: now() },
-  { id: 'm-tahsin', title: 'Tahsin Kids (Juz 30)', category: 'tahsin', ages: ['8-9'], summary: 'Memperbaiki bacaan surat pendek. Dibuka di platform Edugrow Tahsin.', platformId: 'tahsin', materials: [], published: true, updatedAt: now() },
+  { id: 'm-tahsin', title: 'Tahsin Kids: Makhraj & Tajwid', category: 'tahsin', ages: ['6-7', '8-9'], summary: 'Perbaiki makharijul huruf, sifat qalqalah, dan panjang mad Juz 30 lewat latihan audio & mic.', internalPath: '/tahsin', materials: [], published: true, updatedAt: now() },
 ];
 const seedSettings: Settings = { phone: '(+62) 856-5890-9808', address: 'Kota Metro, Lampung', teacher: 'Anindita Cahyani, S.Pd.' };
 
@@ -202,8 +202,12 @@ export const getSettings = () => read<Settings>(K.settings, seedSettings);
 
 export interface BootstrapPayload {
   ok?: boolean;
-  users?: unknown[];
+  classrooms?: unknown[];
+  subjects?: unknown[];
+  students?: unknown[];
+  teachers?: unknown[];
   admins?: unknown[];
+  grades?: unknown[];
   modules?: Module[];
   platforms?: Platform[];
   raports?: RaportEntry[];
@@ -215,8 +219,12 @@ export interface BootstrapPayload {
 export async function hydrateFromDb() {
   const data = await apiRequest<BootstrapPayload>('bootstrap');
   if (!data?.ok) return false;
-  if (Array.isArray(data.users) && data.users.length) write('eg.auth.users', data.users);
-  if (Array.isArray(data.admins) && data.admins.length) write('eg.auth.admins', data.admins);
+  if (Array.isArray(data.classrooms) && data.classrooms.length) write('eg.repo.classrooms.v3', data.classrooms);
+  if (Array.isArray(data.subjects) && data.subjects.length) write('eg.repo.subjects.v3', data.subjects);
+  if (Array.isArray(data.students)) write('eg.repo.students.v3', data.students);
+  if (Array.isArray(data.teachers)) write('eg.repo.teachers.v3', data.teachers);
+  if (Array.isArray(data.admins) && data.admins.length) write('eg.repo.admins.v3', data.admins);
+  if (Array.isArray(data.grades)) write('eg.repo.grades.v3', data.grades);
   if (Array.isArray(data.modules)) write(K.modules, data.modules);
   if (Array.isArray(data.platforms)) write(K.platforms, data.platforms);
   if (Array.isArray(data.raports)) write(K.raport, data.raports);
@@ -225,8 +233,8 @@ export async function hydrateFromDb() {
 
   // Sync active logged-in student's Iqro progress if present in DB
   const prof = getProfile();
-  if (prof && Array.isArray(data.users)) {
-    const me = (data.users as { id: string; name: string; age: AgeGroup; avatar: string; iqroLevel?: number }[]).find(
+  if (prof && Array.isArray(data.students)) {
+    const me = (data.students as { id: string; name: string; age: AgeGroup; avatar: string; iqroLevel?: number }[]).find(
       (u) => u.id === prof.id,
     );
     if (me?.iqroLevel) {

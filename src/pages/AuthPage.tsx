@@ -1,100 +1,85 @@
 import { useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { Mascot } from '../components/Mascot';
-import { AvatarArt, AVATAR_LIST } from '../components/ArtBadges';
 import { BismillahBadge, FestiveGarland } from '../components/IslamicDecor';
 import { Icon } from '../components/Icon';
-import { loginAdminAsync, loginUserAsync, registerUserAsync } from '../lib/auth';
-import type { AgeGroup } from '../lib/store';
+import { loginStaff, loginStudent, normalizeBirthDate } from '../services/authService';
+import { useClassrooms } from '../services/userService';
 import { chime, speak } from '../lib/voice';
 
-const AGES: { v: AgeGroup; label: string }[] = [
-  { v: '4-5', label: '4–5 thn' },
-  { v: '6-7', label: '6–7 thn' },
-  { v: '8-9', label: '8–9 thn' },
-];
+type PortalRole = 'siswa' | 'staff';
+
+function resolveInitialRole(raw: string | null): PortalRole {
+  if (raw === 'admin' || raw === 'guru' || raw === 'teacher' || raw === 'staff') return 'staff';
+  return 'siswa';
+}
 
 export default function AuthPage() {
   const [params] = useSearchParams();
   const nav = useNavigate();
+  const classrooms = useClassrooms();
 
-  const initialRole = params.get('role') === 'admin' ? 'admin' : 'user';
-  const nextPath = params.get('next') || (initialRole === 'admin' ? '/admin' : '/');
+  const initialRole = resolveInitialRole(params.get('role'));
+  const nextPath = params.get('next') || '/';
 
-  const [role, setRole] = useState<'user' | 'admin'>(initialRole);
-  const [tab, setTab] = useState<'login' | 'register'>(params.get('mode') === 'register' ? 'register' : 'login');
+  const [role, setRole] = useState<PortalRole>(initialRole);
 
-  // User login state
-  const [uIdent, setUIdent] = useState('');
-  const [uPin, setUPin] = useState('');
+  // Siswa login: Nama Lengkap + Kelas + Tanggal Lahir (DDMMYYYY)
+  const [sFullName, setSFullName] = useState('');
+  const [sClassId, setSClassId] = useState(() => classrooms[0]?.id ?? 'cls-3-abdullah');
+  const [sBirthDate, setSBirthDate] = useState('');
 
-  // User register state
-  const [rName, setRName] = useState('');
-  const [rUser, setRUser] = useState('');
-  const [rPin, setRPin] = useState('');
-  const [rParent, setRParent] = useState('');
-  const [rAge, setRAge] = useState<AgeGroup>('6-7');
-  const [rAvatar, setRAvatar] = useState('zidan');
-
-  // Admin login state
-  const [aEmail, setAEmail] = useState('');
-  const [aPass, setAPass] = useState('');
+  // Guru & Admin unified login
+  const [staffIdent, setStaffIdent] = useState('');
+  const [staffPass, setStaffPass] = useState('');
 
   const [err, setErr] = useState('');
 
-  const switchRole = (r: 'user' | 'admin') => {
+  const switchRole = (r: PortalRole) => {
     setRole(r);
     setErr('');
   };
 
-  const handleUserLogin = async (e: React.FormEvent) => {
+  const handleStudentLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     setErr('');
-    const res = await loginUserAsync(uIdent, uPin);
-    if (!res.ok) return setErr(res.error);
-    chime('good');
-    speak(`Selamat datang kembali, ${res.user.name}! Ayo kita mulai belajar!`);
-    nav(nextPath.startsWith('/admin') ? '/' : nextPath, { replace: true });
-  };
 
-  const handleUserRegister = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setErr('');
-    const res = await registerUserAsync({
-      name: rName,
-      username: rUser,
-      password: rPin,
-      age: rAge,
-      avatar: rAvatar,
-      parentName: rParent,
+    const normalized = normalizeBirthDate(sBirthDate);
+    if (!normalized.ok) {
+      setErr(normalized.error);
+      return;
+    }
+
+    const res = await loginStudent({
+      fullName: sFullName,
+      classId: sClassId,
+      birthDate: normalized.iso,
     });
-    if (!res.ok) return setErr(res.error);
+
+    if (!res.ok) {
+      setErr(res.error);
+      return;
+    }
+
     chime('good');
-    speak(`Hore! Akun ${res.user.name} sudah siap. Ayo berpetualang!`);
-    nav(nextPath.startsWith('/admin') ? '/' : nextPath, { replace: true });
+    speak(`Selamat datang kembali, ${res.student.name}! Ayo kita mulai belajar!`);
+    const safeNext = nextPath.startsWith('/admin') || nextPath.startsWith('/guru') ? '/' : nextPath;
+    nav(safeNext, { replace: true });
   };
 
-  const handleAdminLogin = async (e: React.FormEvent) => {
+  const handleStaffLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     setErr('');
-    const res = await loginAdminAsync(aEmail, aPass);
-    if (!res.ok) return setErr(res.error);
+    const res = await loginStaff(staffIdent, staffPass);
+    if (!res.ok) {
+      setErr(res.error);
+      return;
+    }
+    if (res.role === 'guru') {
+      nav(nextPath.startsWith('/guru') ? nextPath : '/guru', { replace: true });
+      return;
+    }
     nav(nextPath.startsWith('/admin') ? nextPath : '/admin', { replace: true });
-  };
-
-  const fillDemoUser = (uname: string, pin: string) => {
-    setRole('user');
-    setTab('login');
-    setUIdent(uname);
-    setUPin(pin);
-    setErr('');
-  };
-
-  const fillDemoAdmin = () => {
-    setRole('admin');
-    setAEmail('admin@edugrow.id');
-    setAPass('admin123');
-    setErr('');
   };
 
   return (
@@ -119,208 +104,114 @@ export default function AuthPage() {
       <div className="auth-wrap">
         <section className="auth-card has-garland is-islamic-auth">
           <FestiveGarland />
-          {/* Role Switcher: Siswa vs Admin */}
-          <div className="auth-role-switch" role="tablist" aria-label="Pilih jenis pengguna">
+
+          <div className="auth-role-switch" role="tablist" aria-label="Pilih portal masuk">
             <button
               type="button"
               role="tab"
-              aria-selected={role === 'user'}
-              className={role === 'user' ? 'is-active' : ''}
-              onClick={() => switchRole('user')}
+              aria-selected={role === 'siswa'}
+              className={role === 'siswa' ? 'is-active' : ''}
+              onClick={() => switchRole('siswa')}
             >
               <span>🎒</span> Siswa & Orang Tua
             </button>
             <button
               type="button"
               role="tab"
-              aria-selected={role === 'admin'}
-              className={role === 'admin' ? 'is-active' : ''}
-              onClick={() => switchRole('admin')}
+              aria-selected={role === 'staff'}
+              className={role === 'staff' ? 'is-active' : ''}
+              onClick={() => switchRole('staff')}
             >
               <span>👩‍🏫</span> Guru & Admin
             </button>
           </div>
 
-          {role === 'user' ? (
+          {role === 'siswa' && (
             <>
               <div className="auth-hero">
-                <Mascot character={tab === 'login' ? 'zidan' : 'aisyah'} mood="cheer" size={92} />
+                <Mascot character="zidan" mood="cheer" size={92} />
                 <div>
                   <span className="pill-tag is-warm">۞ Assalamu’alaikum Sahabat!</span>
-                  <h1>{tab === 'login' ? 'Masuk ke Taman Belajar!' : 'Buat Akun Petualang Baru'}</h1>
-                  <p>
-                    {params.get('next')
-                      ? 'Masuk dulu yuk supaya bintang, progres, dan raport belajarmu tersimpan aman!'
-                      : 'Simpan koleksi stiker, bintang XP, dan raport perkembangan anak.'}
-                  </p>
+                  <h1>Masuk ke Taman Belajar!</h1>
+                  <p>Simpan koleksi stiker, bintang XP, dan raport perkembangan anak.</p>
                 </div>
               </div>
 
-              <div className="auth-mode-pills">
-                <button
-                  type="button"
-                  className={tab === 'login' ? 'is-on' : ''}
-                  onClick={() => { setTab('login'); setErr(''); }}
-                >
-                  Masuk Akun
-                </button>
-                <button
-                  type="button"
-                  className={tab === 'register' ? 'is-on' : ''}
-                  onClick={() => { setTab('register'); setErr(''); }}
-                >
-                  Daftar Baru
-                </button>
-              </div>
-
-              {err && <div className="auth-alert" role="alert">{err}</div>}
-
-              {tab === 'login' ? (
-                <form className="auth-form" onSubmit={handleUserLogin}>
-                  <label className="clean-field">
-                    <span>Username Anak</span>
-                    <input
-                      value={uIdent}
-                      onChange={(e) => setUIdent(e.target.value)}
-                      placeholder="Contoh: aisyah"
-                      required
-                      autoComplete="username"
-                    />
-                  </label>
-                  <label className="clean-field">
-                    <span>PIN Belajar (4+ digit)</span>
-                    <input
-                      type="password"
-                      value={uPin}
-                      onChange={(e) => setUPin(e.target.value)}
-                      placeholder="••••"
-                      required
-                      autoComplete="current-password"
-                    />
-                  </label>
-
-                  <button type="submit" className="btn btn-leaf btn-big auth-submit">
-                    Mulai Belajar Sekarang
-                  </button>
-
-                  <div className="demo-box">
-                    <span>Coba cepat akun siswa contoh:</span>
-                    <div className="demo-chips">
-                      <button type="button" onClick={() => fillDemoUser('aisyah', '1234')}>
-                        🧕 Aisyah (PIN: 1234)
-                      </button>
-                      <button type="button" onClick={() => fillDemoUser('rafa', '1234')}>
-                        👳 Rafa (PIN: 1234)
-                      </button>
-                    </div>
-                  </div>
-                </form>
-              ) : (
-                <form className="auth-form" onSubmit={handleUserRegister}>
-                  <div className="auth-grid2">
-                    <label className="clean-field">
-                      <span>Nama Panggilan Anak *</span>
-                      <input
-                        value={rName}
-                        onChange={(e) => setRName(e.target.value)}
-                        placeholder="Contoh: Bilal"
-                        maxLength={24}
-                        required
-                      />
-                    </label>
-                    <label className="clean-field">
-                      <span>Nama Orang Tua (opsional)</span>
-                      <input
-                        value={rParent}
-                        onChange={(e) => setRParent(e.target.value)}
-                        placeholder="Contoh: Bunda Sarah"
-                      />
-                    </label>
-                  </div>
-
-                  <div className="auth-grid2">
-                    <label className="clean-field">
-                      <span>Username Login *</span>
-                      <input
-                        value={rUser}
-                        onChange={(e) => setRUser(e.target.value)}
-                        placeholder="contoh: bilal01"
-                        required
-                      />
-                    </label>
-                    <label className="clean-field">
-                      <span>Buat PIN Belajar *</span>
-                      <input
-                        type="password"
-                        value={rPin}
-                        onChange={(e) => setRPin(e.target.value)}
-                        placeholder="Min. 4 angka/huruf"
-                        required
-                      />
-                    </label>
-                  </div>
-
-                  <div className="clean-field">
-                    <span>Kelompok Usia Anak</span>
-                    <div className="auth-age-row">
-                      {AGES.map((a) => (
-                        <button
-                          type="button"
-                          key={a.v}
-                          className={rAge === a.v ? 'is-on' : ''}
-                          onClick={() => setRAge(a.v)}
-                        >
-                          {a.label}
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-
-                  <div className="clean-field">
-                    <span>Pilih Teman Karakter</span>
-                    <div className="auth-av-row">
-                      {AVATAR_LIST.map((av) => (
-                        <button
-                          type="button"
-                          key={av.id}
-                          className={rAvatar === av.id ? 'is-on' : ''}
-                          onClick={() => setRAvatar(av.id)}
-                          title={av.label}
-                        >
-                          <AvatarArt id={av.id} size={42} />
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-
-                  <button type="submit" className="btn btn-leaf btn-big auth-submit">
-                    Daftar & Masuk Taman Belajar
-                  </button>
-                </form>
+              {err && (
+                <div className="auth-alert" role="alert">
+                  {err}
+                </div>
               )}
+
+              <form className="auth-form" onSubmit={handleStudentLogin}>
+                <label className="clean-field">
+                  <span>Nama Lengkap Anak</span>
+                  <input
+                    value={sFullName}
+                    onChange={(e) => setSFullName(e.target.value)}
+                    placeholder="Masukkan nama lengkap siswa"
+                    required
+                    autoComplete="name"
+                  />
+                </label>
+
+                <label className="clean-field">
+                  <span>Kelas</span>
+                  <select value={sClassId} onChange={(e) => setSClassId(e.target.value)} required>
+                    {classrooms.map((c) => (
+                      <option key={c.id} value={c.id}>
+                        {c.name}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+
+                <label className="clean-field">
+                  <span>Kata Sandi (Tanggal Lahir)</span>
+                  <input
+                    type="password"
+                    inputMode="numeric"
+                    value={sBirthDate}
+                    onChange={(e) => setSBirthDate(e.target.value)}
+                    placeholder="DDMMYYYY (contoh: 12012019)"
+                    required
+                  />
+                </label>
+
+                <button type="submit" className="btn btn-leaf btn-big auth-submit">
+                  Mulai Belajar Sekarang
+                </button>
+              </form>
             </>
-          ) : (
+          )}
+
+          {role === 'staff' && (
             <>
               <div className="auth-hero is-admin">
                 <div className="admin-badge-icon">
                   <Icon name="grid" size={28} />
                 </div>
                 <div>
-                  <h1>Portal Guru & Admin EduGrow</h1>
-                  <p>Kelola modul pembelajaran, bahan ajar, platform eksternal klien, dan pantau data siswa dengan mudah.</p>
+                  <span className="pill-tag is-sky">Portal Pendidik & Pengelola</span>
+                  <h1>Masuk Guru & Admin EduGrow</h1>
+                  <p>Masuk menggunakan akun Wali Kelas, Guru Mapel, atau Admin.</p>
                 </div>
               </div>
 
-              {err && <div className="auth-alert" role="alert">{err}</div>}
+              {err && (
+                <div className="auth-alert" role="alert">
+                  {err}
+                </div>
+              )}
 
-              <form className="auth-form" onSubmit={handleAdminLogin}>
+              <form className="auth-form" onSubmit={handleStaffLogin}>
                 <label className="clean-field">
-                  <span>Email Pendidik / Admin</span>
+                  <span>Username / Email</span>
                   <input
                     type="text"
-                    value={aEmail}
-                    onChange={(e) => setAEmail(e.target.value)}
-                    placeholder="admin@edugrow.id"
+                    value={staffIdent}
+                    onChange={(e) => setStaffIdent(e.target.value)}
+                    placeholder="Masukkan username atau email"
                     required
                     autoComplete="username"
                   />
@@ -329,26 +220,17 @@ export default function AuthPage() {
                   <span>Kata Sandi</span>
                   <input
                     type="password"
-                    value={aPass}
-                    onChange={(e) => setAPass(e.target.value)}
-                    placeholder="••••••••"
+                    value={staffPass}
+                    onChange={(e) => setStaffPass(e.target.value)}
+                    placeholder="Masukkan kata sandi"
                     required
                     autoComplete="current-password"
                   />
                 </label>
 
                 <button type="submit" className="btn btn-sky btn-big auth-submit">
-                  Masuk ke Dashboard Admin
+                  Masuk ke Dashboard
                 </button>
-
-                <div className="demo-box">
-                  <span>Akses cepat akun Admin bawaan:</span>
-                  <div className="demo-chips">
-                    <button type="button" onClick={fillDemoAdmin}>
-                      👩‍🏫 admin@edugrow.id (Sandi: admin123)
-                    </button>
-                  </div>
-                </div>
               </form>
             </>
           )}

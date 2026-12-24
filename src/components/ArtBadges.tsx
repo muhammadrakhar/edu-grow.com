@@ -5,12 +5,12 @@
 export type AvatarKey = 'kucing' | 'kelinci' | 'rubah' | 'panda' | 'ayam' | 'kura';
 
 export const AVATAR_LIST: { id: AvatarKey; label: string }[] = [
-  { id: 'kucing', label: 'Zidan Peci' },
-  { id: 'kelinci', label: 'Aisyah Hijab' },
-  { id: 'rubah', label: 'Bilal Koko' },
-  { id: 'panda', label: 'Zahra Mukena' },
+  { id: 'kucing', label: 'Santri Peci' },
+  { id: 'kelinci', label: 'Santriwati Hijab' },
+  { id: 'rubah', label: 'Anak Koko' },
+  { id: 'panda', label: 'Anak Mukena' },
   { id: 'ayam', label: 'Kucing Masjid' },
-  { id: 'kura', label: 'Hafiz Sorban' },
+  { id: 'kura', label: 'Anak Sorban' },
 ];
 
 const LEGACY_MAP: Record<string, AvatarKey> = {
@@ -137,15 +137,17 @@ export function StickerSeal({
   size = 36,
 }: {
   label: string;
-  area?: 'shalat' | 'calistung' | 'ngaji';
+  area?: 'shalat' | 'calistung' | 'ngaji' | 'tahsin';
   size?: number;
 }) {
   const palette =
     area === 'shalat'
       ? { ring: '#199E8E', core: '#117A6D', icon: '#FFE680' }
-      : area === 'ngaji'
-        ? { ring: '#7856EE', core: '#5838C9', icon: '#FFE680' }
-        : { ring: '#2DA85C', core: '#1E8244', icon: '#FFF6BF' };
+      : area === 'tahsin'
+        ? { ring: '#D97706', core: '#B45309', icon: '#FFF9DB' }
+        : area === 'ngaji'
+          ? { ring: '#7856EE', core: '#5838C9', icon: '#FFE680' }
+          : { ring: '#2DA85C', core: '#1E8244', icon: '#FFF6BF' };
 
   return (
     <span className={`sticker-seal seal-${area}`}>
