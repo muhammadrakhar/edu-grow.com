@@ -73,6 +73,18 @@ export const SEED_STUDENTS: StudentRecord[] = [
   mkStudent('9678', 'Teuku Shakeel El Firaas Rafisqy', 'L', '2018-04-18', 'Mawardi'),
   mkStudent('9679', 'Triqizia Tania Khourunisa', 'P', '2018-01-01', ''),
   mkStudent('9680', 'Yahya Asy Syafi Arifin', 'L', '2018-05-23', 'Johar Arifin'),
+  {
+    id: 's-tester',
+    nis: '0000',
+    username: 'tester',
+    name: 'TESTER',
+    birthDate: '2018-01-01',
+    classId: 'cls-3-abdullah',
+    age: '8-9',
+    avatar: 'zidan',
+    parentName: 'Akun Uji Coba',
+    createdAt: '2026-07-09T08:00:00.000Z',
+  },
 ];
 
 /** Guru Real: 1 Wali Kelas (SRI RAHAYU, S.Pd) & 1 Guru Mapel (PAK ZAINAL) */

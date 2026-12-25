@@ -89,6 +89,26 @@ const subs = new Set<() => void>();
 const cache = new Map<string, unknown>();
 const emit = () => subs.forEach((f) => f());
 
+// Reset satu kali cache pengerjaan & raport siswa agar semua akun mulai bersih seperti akun baru
+const RESET_EPOCH_KEY = 'eg.reset.epoch';
+const RESET_EPOCH_VAL = '2026-12-25-fresh';
+try {
+  if (typeof localStorage !== 'undefined' && localStorage.getItem(RESET_EPOCH_KEY) !== RESET_EPOCH_VAL) {
+    [
+      K.raport,
+      K.progress,
+      'eg.repo.grades.v3',
+      'eg.curriculum.progress.v1',
+      'eg.curriculum.self_habits.v1',
+      'eg.motion.sessions.v1',
+      'eg.recitation.logs.v1',
+    ].forEach((k) => localStorage.removeItem(k));
+    localStorage.setItem(RESET_EPOCH_KEY, RESET_EPOCH_VAL);
+  }
+} catch {
+  /* ignore storage errors */
+}
+
 export function read<T>(key: string, fallback: T): T {
   if (cache.has(key)) return cache.get(key) as T;
   let v = fallback;
